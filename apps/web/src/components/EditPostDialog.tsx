@@ -35,12 +35,12 @@ interface Props {
   open: boolean;
   job: EditableJob;
   accounts: Account[];
-  onSave: (text: string, commentText: string, scheduledFor: Date, mediaUrls: string[], accountIds: string[], perAccount: Record<string, PerAccountOverride>, mediaType?: "post" | "reel" | "story", youtubeType?: "short" | "video", youtubeVideoMode?: "upload" | "url", youtubeVideoUrl?: string, youtubeThumbnailUrl?: string, pixelfedSensitive?: boolean, pixelfedVisibility?: "public" | "unlisted" | "private", youtubeVisibility?: "public" | "unlisted" | "private", youtubeTags?: string[], youtubeMadeForKids?: boolean, linkedinVisibility?: "PUBLIC" | "CONNECTIONS", blueskyContentWarning?: string, instagramTrialReel?: boolean, instagramTrialGraduation?: "MANUAL" | "SS_PERFORMANCE", instagramCoverUrl?: string) => Promise<void>;
+  onSave: (text: string, commentText: string, scheduledFor: Date, mediaUrls: string[], accountIds: string[], perAccount: Record<string, PerAccountOverride>, mediaType?: "post" | "reel" | "story", youtubeType?: "short" | "video", youtubeVideoMode?: "upload" | "url", youtubeVideoUrl?: string, youtubeThumbnailUrl?: string, pixelfedSensitive?: boolean, pixelfedVisibility?: "public" | "unlisted" | "private", youtubeVisibility?: "public" | "unlisted" | "private", youtubeTags?: string[], youtubeMadeForKids?: boolean, linkedinVisibility?: "PUBLIC" | "CONNECTIONS", blueskyContentWarning?: string, instagramTrialReel?: boolean, instagramTrialGraduation?: "MANUAL" | "SS_PERFORMANCE", instagramCoverUrl?: string, youtubePaidPromotion?: boolean) => Promise<void>;
   onClose: () => void;
 }
 
 export function EditPostDialog({ open, job, accounts, onSave, onClose }: Props) {
-  const parsedContent = JSON.parse(job.content) as { text: string; mediaUrls?: string[]; mediaType?: "post" | "reel" | "story"; youtubeType?: "short" | "video"; youtubeVideoMode?: "upload" | "url"; youtubeVideoUrl?: string; youtubeThumbnailUrl?: string; perAccount?: Record<string, PerAccountOverride>; pixelfedSensitive?: boolean; pixelfedVisibility?: "public" | "unlisted" | "private"; linkedinVisibility?: "PUBLIC" | "CONNECTIONS"; blueskyContentWarning?: string; instagramTrialReel?: boolean; instagramTrialGraduation?: "MANUAL" | "SS_PERFORMANCE"; instagramCoverUrl?: string };
+  const parsedContent = JSON.parse(job.content) as { text: string; mediaUrls?: string[]; mediaType?: "post" | "reel" | "story"; youtubeType?: "short" | "video"; youtubeVideoMode?: "upload" | "url"; youtubeVideoUrl?: string; youtubeThumbnailUrl?: string; perAccount?: Record<string, PerAccountOverride>; pixelfedSensitive?: boolean; pixelfedVisibility?: "public" | "unlisted" | "private"; linkedinVisibility?: "PUBLIC" | "CONNECTIONS"; blueskyContentWarning?: string; instagramTrialReel?: boolean; instagramTrialGraduation?: "MANUAL" | "SS_PERFORMANCE"; instagramCoverUrl?: string; youtubePaidPromotion?: boolean };
 
   const [text, setText] = useState(parsedContent.text);
   const [commentText, setCommentText] = useState(job.commentText ?? "");
@@ -94,6 +94,7 @@ export function EditPostDialog({ open, job, accounts, onSave, onClose }: Props) 
   const [youtubeVisibility, setYoutubeVisibility] = useState<"public" | "unlisted" | "private">((parsedContent as {youtubeVisibility?: "public" | "unlisted" | "private"}).youtubeVisibility ?? "public");
   const [youtubeTags, setYoutubeTags] = useState(((parsedContent as {youtubeTags?: string[]}).youtubeTags ?? []).join(", "));
   const [youtubeMadeForKids, setYoutubeMadeForKids] = useState((parsedContent as {youtubeMadeForKids?: boolean}).youtubeMadeForKids ?? false);
+  const [youtubePaidPromotion, setYoutubePaidPromotion] = useState(parsedContent.youtubePaidPromotion ?? false);
 
   // Pinterest: init title/description from the first Pinterest account's override
   const initPinOverride = (() => {
@@ -342,7 +343,7 @@ export function EditPostDialog({ open, job, accounts, onSave, onClose }: Props) 
     try {
       const hasLinkedin = selectedAccounts.some(a => a.platform === "linkedin");
       const hasBluesky = selectedAccounts.some(a => a.platform === "bluesky");
-      await onSave(text.trim(), commentText.trim(), date, mediaUrls, selectedIds, cleanOverrides, hasInstagram ? igMediaType : undefined, hasYoutube ? youtubeType : undefined, hasYoutube ? youtubeVideoMode : undefined, hasYoutube ? (youtubeVideoMode === "url" ? youtubeVideoUrl.trim() : "") : undefined, hasYoutube && youtubeThumbnailUrl ? youtubeThumbnailUrl : undefined, pixelfedSelected ? pixelfedSensitive : undefined, pixelfedSelected ? pixelfedVisibility : undefined, hasYoutube ? youtubeVisibility : undefined, hasYoutube && youtubeTags.trim() ? youtubeTags.split(",").map(t => t.trim()).filter(Boolean) : undefined, hasYoutube ? youtubeMadeForKids : undefined, hasLinkedin ? linkedinVisibility : undefined, hasBluesky ? (blueskyContentWarning || undefined) : undefined, hasInstagram && igMediaType === "reel" ? instagramTrialReel : undefined, hasInstagram && igMediaType === "reel" ? instagramTrialGraduation : undefined, hasInstagram && igMediaType === "reel" ? (instagramCoverUrl ?? undefined) : undefined);
+      await onSave(text.trim(), commentText.trim(), date, mediaUrls, selectedIds, cleanOverrides, hasInstagram ? igMediaType : undefined, hasYoutube ? youtubeType : undefined, hasYoutube ? youtubeVideoMode : undefined, hasYoutube ? (youtubeVideoMode === "url" ? youtubeVideoUrl.trim() : "") : undefined, hasYoutube && youtubeThumbnailUrl ? youtubeThumbnailUrl : undefined, pixelfedSelected ? pixelfedSensitive : undefined, pixelfedSelected ? pixelfedVisibility : undefined, hasYoutube ? youtubeVisibility : undefined, hasYoutube && youtubeTags.trim() ? youtubeTags.split(",").map(t => t.trim()).filter(Boolean) : undefined, hasYoutube ? youtubeMadeForKids : undefined, hasLinkedin ? linkedinVisibility : undefined, hasBluesky ? (blueskyContentWarning || undefined) : undefined, hasInstagram && igMediaType === "reel" ? instagramTrialReel : undefined, hasInstagram && igMediaType === "reel" ? instagramTrialGraduation : undefined, hasInstagram && igMediaType === "reel" ? (instagramCoverUrl ?? undefined) : undefined, hasYoutube ? youtubePaidPromotion : undefined);
       onClose();
     } catch (e) {
       setSaveError(e instanceof Error ? e.message.replace(/^API PATCH.*→ \d+: /, "") : "Save failed");
@@ -633,6 +634,7 @@ export function EditPostDialog({ open, job, accounts, onSave, onClose }: Props) 
               youtubeVisibility={youtubeVisibility} onVisibilityChange={setYoutubeVisibility}
               youtubeTags={youtubeTags} onTagsChange={setYoutubeTags}
               youtubeMadeForKids={youtubeMadeForKids} onMadeForKidsChange={setYoutubeMadeForKids}
+              youtubePaidPromotion={youtubePaidPromotion} onPaidPromotionChange={setYoutubePaidPromotion}
               youtubeThumbnailUrl={youtubeThumbnailUrl}
               youtubeThumbnailPreview={youtubeThumbnailPreview}
               onThumbnailUpload={uploadThumbnail}

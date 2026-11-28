@@ -112,7 +112,7 @@ export const youtubeAdapter: PlatformAdapter = {
     return refreshIfNeeded(account);
   },
 
-  async createPost(account, { text, mediaUrls, youtubeType, youtubeVideoUrl, youtubeThumbnailUrl, youtubeVisibility, youtubeTags, youtubeMadeForKids }) {
+  async createPost(account, { text, mediaUrls, youtubeType, youtubeVideoUrl, youtubeThumbnailUrl, youtubeVisibility, youtubeTags, youtubeMadeForKids, youtubePaidPromotion }) {
     const { accessToken } = getCredentials(account);
 
     const PUBLIC_API_URL = process.env.PUBLIC_API_URL ?? "";
@@ -165,6 +165,7 @@ export const youtubeAdapter: PlatformAdapter = {
       status: {
         privacyStatus: youtubeVisibility ?? "public",
         selfDeclaredMadeForKids: youtubeMadeForKids ?? false,
+        paidProductPlacementDetails: { hasPaidProductPlacement: youtubePaidPromotion ?? false },
       },
     };
 

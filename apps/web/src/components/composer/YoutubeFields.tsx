@@ -22,6 +22,9 @@ interface Props {
   // Made for Kids
   youtubeMadeForKids: boolean;
   onMadeForKidsChange: (v: boolean) => void;
+  // Paid promotion
+  youtubePaidPromotion: boolean;
+  onPaidPromotionChange: (v: boolean) => void;
   // Thumbnail
   youtubeThumbnailUrl: string | null;
   youtubeThumbnailPreview: string | null;
@@ -39,6 +42,7 @@ export function YoutubeFields({
   youtubeVisibility, onVisibilityChange,
   youtubeTags, onTagsChange,
   youtubeMadeForKids, onMadeForKidsChange,
+  youtubePaidPromotion, onPaidPromotionChange,
   youtubeThumbnailUrl, youtubeThumbnailPreview,
   onThumbnailUpload, onThumbnailRemove,
   thumbnailUploading,
@@ -164,6 +168,24 @@ export function YoutubeFields({
           <span
             className="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform mt-0.5"
             style={{ transform: youtubeMadeForKids ? "translateX(18px)" : "translateX(2px)" }}
+          />
+        </button>
+      </div>
+
+      {/* Paid promotion */}
+      <div className="mb-3 flex items-center justify-between">
+        <div>
+          <span className="text-[10px] font-semibold uppercase tracking-wide">Includes Paid Promotion</span>
+          <p className="text-[10px] mt-0.5" style={{ color: "#777" }}>Sponsorship, endorsement, or paid product placement.</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => onPaidPromotionChange(!youtubePaidPromotion)}
+          className="relative inline-flex h-5 w-9 flex-shrink-0 rounded-full transition-colors"
+          style={{ backgroundColor: youtubePaidPromotion ? "#ff0000" : "#2a2a2a" }}>
+          <span
+            className="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform mt-0.5"
+            style={{ transform: youtubePaidPromotion ? "translateX(18px)" : "translateX(2px)" }}
           />
         </button>
       </div>

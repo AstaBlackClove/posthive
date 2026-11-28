@@ -59,6 +59,7 @@ export interface PlatformAdapter {
       youtubeVisibility?: "public" | "unlisted" | "private"; // YouTube: privacy status
       youtubeTags?: string[];          // YouTube: search tags (max 500 chars total)
       youtubeMadeForKids?: boolean;    // YouTube: self-declared made for kids
+      youtubePaidPromotion?: boolean; // YouTube: self-declared paid product placement / sponsorship
       locationId?: string;           // Instagram: Facebook Place ID for location tagging
       userTags?: string[];           // Instagram: usernames to tag in the post
       collaborators?: string[];      // Instagram: usernames to add as collaborators

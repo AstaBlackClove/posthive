@@ -54,6 +54,7 @@ type JobContent = {
   youtubeVisibility?: "public" | "unlisted" | "private";
   youtubeTags?: string[];
   youtubeMadeForKids?: boolean;
+  youtubePaidPromotion?: boolean;
   locationId?: string;
   userTags?: string[];
   collaborators?: string[];
@@ -153,6 +154,7 @@ export async function runJob(
         youtubeVisibility: content.youtubeVisibility,
         youtubeTags: content.youtubeTags,
         youtubeMadeForKids: content.youtubeMadeForKids,
+        youtubePaidPromotion: content.youtubePaidPromotion,
         locationId: content.locationId,
         userTags: content.userTags,
         collaborators: content.collaborators,
@@ -360,6 +362,7 @@ type EffectiveContent = {
   youtubeVisibility?: "public" | "unlisted" | "private";
   youtubeTags?: string[];
   youtubeMadeForKids?: boolean;
+  youtubePaidPromotion?: boolean;
   linkedinVisibility?: "PUBLIC" | "CONNECTIONS";
   blueskyLanguage?: string;
   blueskyContentWarning?: string;

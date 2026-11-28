@@ -71,6 +71,7 @@ export default function ComposePage() {
   const [tiktokBrandedContent, setTiktokBrandedContent] = useState(false);
   const [tiktokConsentChecked, setTiktokConsentChecked] = useState(false);
   const [youtubeMadeForKids, setYoutubeMadeForKids] = useState(false);
+  const [youtubePaidPromotion, setYoutubePaidPromotion] = useState(false);
   const [pinterestTitle, setPinterestTitle] = useState("");
   const [pinterestDescription, setPinterestDescription] = useState("");
   const [instagramTrialReel, setInstagramTrialReel] = useState(false);
@@ -582,6 +583,7 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
             ...(youtubeSelected ? { youtubeVisibility } : {}),
             ...(youtubeSelected && youtubeTags.trim() ? { youtubeTags: youtubeTags.split(",").map(t => t.trim()).filter(Boolean) } : {}),
             ...(youtubeSelected && youtubeMadeForKids ? { youtubeMadeForKids } : {}),
+            ...(youtubeSelected && youtubePaidPromotion ? { youtubePaidPromotion } : {}),
             ...(hasInstagram && igMediaType === "reel" && instagramTrialReel ? { instagramTrialReel, instagramTrialGraduation } : {}),
             ...(hasInstagram && igMediaType === "reel" && instagramCoverUrl ? { instagramCoverUrl } : {}),
             ...(pixelfedSelected ? { pixelfedSensitive, pixelfedVisibility } : {}),
@@ -638,6 +640,7 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
             ...(youtubeSelected ? { youtubeVisibility } : {}),
             ...(youtubeSelected && youtubeTags.trim() ? { youtubeTags: youtubeTags.split(",").map(t => t.trim()).filter(Boolean) } : {}),
             ...(youtubeSelected && youtubeMadeForKids ? { youtubeMadeForKids } : {}),
+            ...(youtubeSelected && youtubePaidPromotion ? { youtubePaidPromotion } : {}),
             ...(hasInstagram && igMediaType === "reel" && instagramTrialReel ? { instagramTrialReel, instagramTrialGraduation } : {}),
             ...(hasInstagram && igMediaType === "reel" && instagramCoverUrl ? { instagramCoverUrl } : {}),
             ...(pixelfedSelected ? { pixelfedSensitive, pixelfedVisibility } : {}),
@@ -1250,6 +1253,7 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
               youtubeVisibility={youtubeVisibility} onVisibilityChange={setYoutubeVisibility}
               youtubeTags={youtubeTags} onTagsChange={setYoutubeTags}
               youtubeMadeForKids={youtubeMadeForKids} onMadeForKidsChange={setYoutubeMadeForKids}
+              youtubePaidPromotion={youtubePaidPromotion} onPaidPromotionChange={setYoutubePaidPromotion}
               youtubeThumbnailUrl={youtubeThumbnailUrl}
               youtubeThumbnailPreview={youtubeThumbnailPreview}
               onThumbnailUpload={uploadThumbnail}
