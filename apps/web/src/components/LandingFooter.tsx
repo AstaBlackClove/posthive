@@ -212,6 +212,7 @@ export function LandingFooter() {
             {(
               [
                 ["/tools/character-counter", "Character Counter"],
+                ["/tools/image-size-guide", "Image Size Guide"],
               ] as [string, string][]
             ).map(([href, label]) => (
               <Link

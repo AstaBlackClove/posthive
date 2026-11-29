@@ -1,4 +1,6 @@
 import type { MetadataRoute } from "next";
+import { CHAR_LIMIT_PLATFORMS } from "../lib/characterLimits";
+import { IMAGE_SIZE_PLATFORMS } from "../lib/imageSizes";
 
 const FEATURE_SLUGS = [
   "multi-platform-posting",
@@ -64,6 +66,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
     })),
     { url: `${base}/tools/character-counter`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+    ...CHAR_LIMIT_PLATFORMS.map(p => ({
+      url: `${base}/tools/character-counter/${p.id}`,
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
+    { url: `${base}/tools/image-size-guide`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+    ...IMAGE_SIZE_PLATFORMS.map(p => ({
+      url: `${base}/tools/image-size-guide/${p.id}`,
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
     { url: `${base}/login`,       lastModified: now, changeFrequency: "yearly",  priority: 0.4 },
     { url: `${base}/register`,    lastModified: now, changeFrequency: "yearly",  priority: 0.5 },
   ];
