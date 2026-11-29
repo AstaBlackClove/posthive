@@ -46,6 +46,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/blog/how-to-schedule-first-comment-instagram`,     lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/blog/storrito-alternative`,                        lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/blog/open-source-social-media-scheduler`,          lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${base}/blog/postiz-alternative-open-source`,              lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/for-developers`,                   lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/agent`,                            lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/privacy`,     lastModified: now, changeFrequency: "yearly",  priority: 0.3 },

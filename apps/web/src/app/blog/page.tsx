@@ -5,6 +5,14 @@ import Link from "next/link";
 
 const POSTS = [
   {
+    slug: "postiz-alternative-open-source",
+    title: "The Best Postiz Alternative in 2026 (Open Source, Lower Price)",
+    date: "November 29, 2026",
+    readTime: "6 min read",
+    category: "Comparison",
+    excerpt: "Postiz starts at $29/month with no free tier and metered AI add-ons. Posthive starts at $9/month with a 14-day free trial and covers platforms Postiz doesn't publish support for.",
+  },
+  {
     slug: "open-source-social-media-scheduler",
     title: "The Best Open-Source Social Media Schedulers in 2026",
     date: "July 17, 2026",
