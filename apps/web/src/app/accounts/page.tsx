@@ -777,7 +777,7 @@ interface PlanStatus {
 export default function AccountsPage() {
   const { user } = useAuth();
   const isAdmin = !user || user.role === "owner" || user.role === "admin";
-  const { success, error: toastError } = useToast();
+  const { success, error: toastError, toast } = useToast();
   const searchParams = useSearchParams();
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [loading, setLoading] = useState(true);
@@ -835,6 +835,9 @@ export default function AccountsPage() {
     if (oauthConnected && !_shownConnectedToasts.has(oauthConnected)) {
       _shownConnectedToasts.add(oauthConnected);
       success(`${oauthConnected.charAt(0).toUpperCase() + oauthConnected.slice(1)} connected successfully!`);
+      if (oauthConnected === "youtube") {
+        toast("YouTube only posts actual video files — connect a text platform too (Bluesky, Threads) so you can schedule something right now.", "info", 8000);
+      }
       window.dispatchEvent(new CustomEvent("ph:account-connected"));
       window.history.replaceState({}, "", "/accounts");
     }

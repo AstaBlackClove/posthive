@@ -835,6 +835,7 @@ function OnboardingContent() {
               </svg>
               <p className="text-sm" style={{ color: "#4ade80" }}>
                 {connected.charAt(0).toUpperCase() + connected.slice(1)} connected!
+                {connected === "youtube" && " YouTube only posts actual video files — connect a text platform too (Bluesky, Threads) so you can schedule something right now."}
               </p>
             </div>
           )}
