@@ -7,7 +7,7 @@ import { sendSubscriptionOnHoldEmail } from "../lib/mailer.js";
 import { PLANS, getPlan, dodoProductIdFor, resolvePlanByDodoProductId, type PlanId, type BillingInterval } from "../lib/plans.js";
 import crypto from "node:crypto";
 
-const dodo = new DodoPayments({
+export const dodo = new DodoPayments({
   bearerToken: process.env.DODO_API_KEY ?? "",
   environment: (process.env.DODO_ENV as "test_mode" | "live_mode") ?? "test_mode",
 });

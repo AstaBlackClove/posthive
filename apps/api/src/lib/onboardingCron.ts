@@ -1,6 +1,63 @@
 import cron from "node-cron";
+import * as Sentry from "@sentry/node";
 import { prisma } from "./prisma.js";
 import { sendDay3NudgeEmail, sendDay7NudgeEmail, sendTrialExpiryEmail, sendDay14WinbackEmail } from "./mailer.js";
+import { dodo } from "../routes/billing.js";
+
+// Dodo retries a failed renewal for up to 13 days, then leaves the subscription
+// on_hold forever with no webhook — nothing else ever moves it off on_hold.
+const ON_HOLD_EXPIRY_MS = 14 * 24 * 60 * 60 * 1000;
+
+let isExpiringOnHold = false;
+
+export async function expireStaleOnHold(): Promise<void> {
+  if (isExpiringOnHold) {
+    console.log("[onboarding-cron] on_hold expiry — previous run still in progress, skipping");
+    return;
+  }
+  isExpiringOnHold = true;
+  try {
+    const cutoff = new Date(Date.now() - ON_HOLD_EXPIRY_MS);
+    const stale = await prisma.workspace.findMany({
+      where: { planStatus: "on_hold", onHoldSince: { lte: cutoff } },
+      select: { id: true, dodoSubId: true },
+    });
+    if (!stale.length) return;
+
+    let cancelled = 0;
+    for (const ws of stale) {
+      // Atomic claim: only proceed if the workspace is still on_hold right now.
+      // Guards against a customer paying between the findMany above and this
+      // write — a bare update would overwrite a subscription just renewed.
+      const claimed = await prisma.workspace.updateMany({
+        where: { id: ws.id, planStatus: "on_hold" },
+        data: { plan: "cancelled", planStatus: "cancelled" },
+      });
+      if (claimed.count === 0) continue; // renewed or already handled elsewhere
+
+      cancelled++;
+
+      // Local state is already cancelled at this point — 14 days past on_hold,
+      // the subscription is dead on Dodo's side regardless. A failure here (e.g.
+      // already cancelled remotely) must not undo the local cleanup above.
+      if (ws.dodoSubId) {
+        try {
+          await dodo.subscriptions.update(ws.dodoSubId, {
+            status: "cancelled",
+            cancel_reason: "cancelled_by_merchant",
+            cancellation_comment: "Payment retries exhausted — on_hold for 14+ days with no resolution",
+          } as Parameters<typeof dodo.subscriptions.update>[1]);
+        } catch (err) {
+          console.error(`[onboarding-cron] Dodo cancel failed for workspace ${ws.id} (local state already cancelled):`, err);
+          Sentry.captureException(err, { tags: { component: "onboarding-cron", workspaceId: ws.id } });
+        }
+      }
+    }
+    if (cancelled > 0) console.log(`[onboarding-cron] on_hold expiry: ${cancelled}/${stale.length} workspace(s) cancelled`);
+  } finally {
+    isExpiringOnHold = false;
+  }
+}
 
 async function runOnboardingNudges(): Promise<void> {
   const now = Date.now();
@@ -121,13 +178,14 @@ async function runOnboardingNudges(): Promise<void> {
 }
 
 export function runOnboardingNudgesNow(): Promise<void> {
-  return runOnboardingNudges();
+  return runOnboardingNudges().then(() => expireStaleOnHold());
 }
 
 export function startOnboardingCron(): void {
   // Run every 12 hours — catches both day3 and day12 windows reliably
   cron.schedule("0 */12 * * *", () => {
     runOnboardingNudges().catch((e) => console.error("[onboarding-cron] error:", e));
+    expireStaleOnHold().catch((e) => console.error("[onboarding-cron] on_hold expiry error:", e));
   });
   console.log("[onboarding-cron] started — every 12h");
 }
