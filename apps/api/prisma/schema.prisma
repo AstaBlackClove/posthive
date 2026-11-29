@@ -360,6 +360,7 @@ model Session {
   exit      String?
   pages     Json
   referrer  String?
+  attribution Json?   // first-touch UTM params + ref code — set only on create, never overwritten
   converted Boolean  @default(false)
   duration  Int?
   createdAt DateTime @default(now())

@@ -17,6 +17,29 @@ function getVisitorId(): string {
   return id;
 }
 
+// First-touch attribution — captured once from the URL that brought the
+// visitor in, kept in localStorage so it survives a reload or a return visit
+// before signup. Never overwritten once set.
+// Keep in sync with ATTRIBUTION_KEYS in apps/api/src/routes/track.ts — a key
+// added here but not there gets silently dropped on write.
+const ATTRIBUTION_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "ref"];
+
+function getAttribution(): Record<string, string> {
+  if (typeof window === "undefined") return {};
+  const stored = localStorage.getItem("ph_attr");
+  if (stored) {
+    try { return JSON.parse(stored); } catch { /* fall through and recapture */ }
+  }
+  const params = new URLSearchParams(window.location.search);
+  const found: Record<string, string> = {};
+  for (const key of ATTRIBUTION_KEYS) {
+    const v = params.get(key);
+    if (v) found[key] = v;
+  }
+  if (Object.keys(found).length) localStorage.setItem("ph_attr", JSON.stringify(found));
+  return found;
+}
+
 // ── Session state (in-memory, flushed to API) ─────────────────────────────────
 
 interface SessionState {
@@ -24,6 +47,7 @@ interface SessionState {
   entry: string;
   pages: string[];
   referrer: string;
+  attribution: Record<string, string>;
   startedAt: number;
   converted: boolean;
 }
@@ -38,6 +62,7 @@ function getSession(): SessionState {
       entry: window.location.pathname,
       pages: [window.location.pathname],
       referrer: document.referrer,
+      attribution: getAttribution(),
       startedAt: Date.now(),
       converted: false,
     };
@@ -61,6 +86,7 @@ async function flushSession(exit?: string) {
         pages: s.pages,
         exit: exit ?? s.pages[s.pages.length - 1],
         referrer: s.referrer || undefined,
+        attribution: Object.keys(s.attribution).length ? s.attribution : undefined,
         duration,
         converted: s.converted,
       }),

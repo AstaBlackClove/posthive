@@ -14,6 +14,9 @@ const ALLOWED_EVENTS = new Set([
 
 const MAX_PAGES = 50;
 const MAX_STR = 500;
+// Keep in sync with ATTRIBUTION_KEYS in apps/web/src/lib/track.ts — a key
+// added there but not here gets silently dropped on write.
+const ATTRIBUTION_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "ref"] as const;
 
 const ENABLED = process.env.ENABLE_ANALYTICS === "true";
 
@@ -28,11 +31,12 @@ export async function trackRoutes(app: FastifyInstance): Promise<void> {
       referrer?: string;
       duration?: number;
       converted?: boolean;
+      attribution?: Record<string, string>;
     };
   }>("/track/session", async (req, reply) => {
     if (!ENABLED) return reply.status(204).send();
 
-    const { visitorId, pages, entry, exit, referrer, duration } = req.body;
+    const { visitorId, pages, entry, exit, referrer, duration, attribution } = req.body;
     if (!visitorId || !pages?.length) return reply.status(204).send();
 
     // Sanitise inputs — clamp lengths to prevent DB bloat
@@ -45,6 +49,13 @@ export async function trackRoutes(app: FastifyInstance): Promise<void> {
     const safeReferrer = referrer ? String(referrer).slice(0, MAX_STR) : undefined;
     const safeDuration = typeof duration === "number" && duration >= 0 && duration < 86400
       ? Math.round(duration) : undefined;
+    const safeAttribution = attribution && typeof attribution === "object"
+      ? Object.fromEntries(
+          ATTRIBUTION_KEYS
+            .filter((k) => typeof attribution[k] === "string" && attribution[k].length > 0)
+            .map((k) => [k, String(attribution[k]).slice(0, MAX_STR)])
+        )
+      : {};
 
     // Try to resolve userId from auth cookie (optional — session can be anonymous).
     // Uses the token check directly, not withAuth — withAuth sends its own 401 reply
@@ -73,6 +84,7 @@ export async function trackRoutes(app: FastifyInstance): Promise<void> {
         exit: safeExit,
         pages: safePages,
         referrer: safeReferrer,
+        attribution: Object.keys(safeAttribution).length ? safeAttribution : undefined,
         duration: safeDuration,
         converted: false, // only set server-side via trackConversion()
       },
