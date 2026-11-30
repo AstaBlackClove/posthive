@@ -102,6 +102,15 @@ async function refreshIfNeeded(account: Account): Promise<Account> {
   }
 }
 
+// Known IG container error subcodes (Meta's ig-container reference has no
+// human-readable error field, just a numeric code under `status`).
+const CONTAINER_ERROR_MESSAGES: Record<string, string> = {
+  "2207026": "unsupported video format, use H.264/HEVC video with AAC audio",
+  "2207009": "image aspect ratio outside Instagram's 4:5 to 1.91:1 range",
+  "2207027": "media not ready yet",
+  "2207020": "container expired before publishing",
+};
+
 // Poll until container is ready — videos need up to 5 min, images ~2s
 async function waitForContainer(userId: string, token: string, containerId: string, maxWait = 300_000): Promise<void> {
   const start = Date.now();
@@ -110,11 +119,15 @@ async function waitForContainer(userId: string, token: string, containerId: stri
       `/${containerId}`, token, { fields: "status_code,status" }
     );
     if (res.status_code === "FINISHED") return;
-    // On ERROR, `status` holds an error subcode (not a message — Meta's ig-container
-    // reference has no human-readable error field), e.g. 2207027 = media not ready,
-    // 2207020 = container expired. Surfacing the code beats a blind generic string.
-    if (res.status_code === "ERROR") {
-      throw new Error(`Instagram media container processing failed${res.status ? ` (code ${res.status})` : ""}`);
+    if (res.status_code === "ERROR" || res.status_code === "EXPIRED") {
+      // On ERROR, `status` is meant to hold a numeric error subcode — but Meta
+      // sometimes just duplicates "ERROR"/"EXPIRED" into it with no real detail,
+      // a known gap in their API (confirmed independently by Postiz hitting the
+      // same thing). Only trust `status` when it's genuinely different.
+      const hasRealDetail = res.status && res.status !== res.status_code;
+      const detail = hasRealDetail ? (CONTAINER_ERROR_MESSAGES[res.status!] ?? `code ${res.status}`) : null;
+      const verb = res.status_code === "EXPIRED" ? "expired" : "processing failed";
+      throw new Error(`Instagram media container ${verb}${detail ? ` (${detail})` : ""}`);
     }
     await new Promise((r) => setTimeout(r, 3000));
   }
