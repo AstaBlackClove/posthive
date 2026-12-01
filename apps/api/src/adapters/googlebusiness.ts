@@ -88,7 +88,7 @@ export async function listGBPLocations(
     const locData = await locRes.json() as { locations?: { name: string; title?: string }[] };
     for (const loc of locData.locations ?? []) {
       locations.push({
-        locationName: loc.name,
+        locationName: `${account.name}/${loc.name}`,
         displayName: loc.title ?? loc.name,
       });
     }
@@ -96,6 +96,25 @@ export async function listGBPLocations(
 
   if (locations.length === 0) throw new Error("No Business Profile locations found — verify your profile first");
   return locations;
+}
+
+/** Best-effort fetch of the location's profile photo. Returns null on any failure or if none is set. */
+export async function getGBPProfilePhoto(accessToken: string, locationName: string): Promise<string | null> {
+  try {
+    // shortcut: confirmed live that media only resolves on the legacy v4 API with the full
+    // "accounts/{id}/locations/{id}" path — the v1 Business Information API's media endpoint
+    // 404s even though it's what Postiz's gmb.provider.ts uses, likely stale against current API.
+    const res = await fetch(`${GBP_BASE}/${locationName}/media`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (!res.ok) return null;
+    const data = await res.json() as { mediaItems?: { googleUrl?: string; mediaFormat?: string; locationAssociation?: { category?: string } }[] };
+    const items = data.mediaItems ?? [];
+    const profile = items.find((m) => m.mediaFormat === "PHOTO" && m.locationAssociation?.category === "PROFILE");
+    return profile?.googleUrl ?? items[0]?.googleUrl ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export const googleBusinessAdapter: PlatformAdapter = {
@@ -125,7 +144,9 @@ export const googleBusinessAdapter: PlatformAdapter = {
 
     const imageUrl = content.mediaUrls.find((u) => !isVideo(u));
     if (imageUrl) {
-      body.media = [{ mediaFormat: "PHOTO", sourceUrl: imageUrl }];
+      const PUBLIC_API_URL = process.env.PUBLIC_API_URL ?? "";
+      const absUrl = imageUrl.startsWith("http") ? imageUrl : `${PUBLIC_API_URL}${imageUrl}`;
+      body.media = [{ mediaFormat: "PHOTO", sourceUrl: absUrl }];
     }
 
     const res = await fetch(`${GBP_BASE}/${locationName}/localPosts`, {

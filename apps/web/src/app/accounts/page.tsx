@@ -18,6 +18,7 @@ const LINKEDIN_AUTH_URL = `${API_BASE}/auth/linkedin`;
 const MASTODON_AUTH_URL = `${API_BASE}/auth/mastodon`;
 const PIXELFED_AUTH_URL = `${API_BASE}/auth/pixelfed`;
 const YOUTUBE_AUTH_URL = `${API_BASE}/auth/youtube`;
+const GOOGLEBUSINESS_AUTH_URL = `${API_BASE}/auth/googlebusiness`;
 const FACEBOOK_AUTH_URL = `${API_BASE}/auth/facebook`;
 const TWITTER_AUTH_URL  = `${API_BASE}/auth/twitter`;
 const PINTEREST_AUTH_URL = `${API_BASE}/auth/pinterest`;
@@ -110,7 +111,7 @@ const RECONNECT_URLS: Record<string, string> = {
 };
 
 // Platforms where the token refresh cron handles silent renewal — no user action needed
-const AUTO_REFRESH_PLATFORMS = new Set(["threads", "instagram", "facebook", "youtube", "tiktok"]);
+const AUTO_REFRESH_PLATFORMS = new Set(["threads", "instagram", "facebook", "youtube", "tiktok", "googlebusiness"]);
 
 // Flip to true once TikTok app review is approved
 const TIKTOK_REVIEW_PENDING = false;
@@ -943,6 +944,7 @@ export default function AccountsPage() {
   const mastodonAccounts = accounts.filter((a) => a.platform === "mastodon");
   const pixelfedAccounts = accounts.filter((a) => a.platform === "pixelfed");
   const youtubeAccounts = accounts.filter((a) => a.platform === "youtube");
+  const googlebusinessAccounts = accounts.filter((a) => a.platform === "googlebusiness");
   const facebookAccounts = accounts.filter((a) => a.platform === "facebook");
   const twitterAccounts   = accounts.filter((a) => a.platform === "twitter");
   const pinterestAccounts = accounts.filter((a) => a.platform === "pinterest");
@@ -1739,19 +1741,32 @@ export default function AccountsPage() {
                 <p className="font-semibold text-sm" style={{ color: TEXT }}>Google Business Profile</p>
                 <p className="text-xs" style={{ color: MUTED }}>Google OAuth 2.0 · post updates to your listing</p>
               </div>
-              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full"
-                style={{ backgroundColor: "#1c1008", color: "#fb923c", border: "1px solid #7c2d12" }}>⚠ Unavailable</span>
             </div>
             <div className="p-5 space-y-3">
-              <button disabled
-                className="flex items-center justify-center gap-2 w-full py-2.5 text-sm font-semibold rounded-xl opacity-40 cursor-not-allowed"
-                style={{ backgroundColor: "#ffffff", color: "#0a0a0a" }}>
-                <PlatformIcon platform="googlebusiness" size={16} />
-                Connect Google Business Profile
-              </button>
-              <p className="text-xs font-medium" style={{ color: "#fb923c" }}>
-                ⚠ Cannot connect awaiting Google Business Profile API approval.
-              </p>
+              {!loading && googlebusinessAccounts.length > 0 && (
+                <div className="space-y-2">
+                  {googlebusinessAccounts.map((a) => (
+                    <ConnectedAccountRow key={a.id} account={a} onDisconnect={disconnect} disconnecting={disconnecting} postsThisMonth={stats[a.id]} onRefreshed={handleRefreshed} isAdmin={isAdmin} />
+                  ))}
+                </div>
+              )}
+              {connectDisabled ? (
+                <button disabled title={limitMsg ?? undefined}
+                  className="flex items-center justify-center gap-2 w-full py-2.5 text-sm font-semibold rounded-xl opacity-40 cursor-not-allowed"
+                  style={{ backgroundColor: "#ffffff", color: "#0a0a0a" }}>
+                  <PlatformIcon platform="googlebusiness" size={16} />
+                  {googlebusinessAccounts.length > 0 ? "Add another Business Profile" : "Connect Google Business Profile"}
+                </button>
+              ) : (
+                <button
+                  onClick={() => { setConnectingPlatform("googlebusiness"); window.location.href = GOOGLEBUSINESS_AUTH_URL; }}
+                  disabled={connectingPlatform === "googlebusiness"}
+                  className="flex items-center justify-center gap-2 w-full py-2.5 text-sm font-semibold rounded-xl transition-colors hover:bg-gray-100 disabled:opacity-60 disabled:cursor-not-allowed"
+                  style={{ backgroundColor: "#ffffff", color: "#0a0a0a" }}>
+                  {connectingPlatform === "googlebusiness" ? <span className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" /> : <PlatformIcon platform="googlebusiness" size={16} />}
+                  {connectingPlatform === "googlebusiness" ? "Connecting…" : googlebusinessAccounts.length > 0 ? "Add another Business Profile" : "Connect Google Business Profile"}
+                </button>
+              )}
             </div>
           </div>
 

@@ -11,7 +11,7 @@ import { createLocalTokens } from "../lib/auth/localAuth.js";
 import { getDiscordChannels, encryptDiscordCredentials } from "../adapters/discord.js";
 import { tumblrRequestTokenAuth, tumblrAccessTokenAuth, tumblrApiAuthHeader, encryptTumblrCredentials } from "../adapters/tumblr.js";
 import { downloadAndStoreAvatar } from "../lib/avatarStore.js";
-import { listGBPLocations } from "../adapters/googlebusiness.js";
+import { getGBPProfilePhoto, listGBPLocations } from "../adapters/googlebusiness.js";
 import { encryptTikTokCredentials } from "../adapters/tiktok.js";
 import { isSsrfBlocked } from "../lib/ssrf.js";
 
@@ -1035,6 +1035,8 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       return reply.redirect(buildRedirect(redirectBase, { error: "no_gbp_locations" }));
     }
 
+    const avatarUrl = await downloadAndStoreAvatar(await getGBPProfilePhoto(accessToken, locationName));
+
     const credentials = encrypt(JSON.stringify({
       accessToken,
       refreshToken,
@@ -1059,8 +1061,8 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     }
     await prisma.account.upsert({
       where: { id: existing?.id ?? "new" },
-      create: { platform: "googlebusiness", displayName, credentials, expiresAt, userId, ...(workspaceId ? { workspaceId } : {}) },
-      update: { credentials, expiresAt },
+      create: { platform: "googlebusiness", displayName, credentials, avatarUrl, expiresAt, userId, ...(workspaceId ? { workspaceId } : {}) },
+      update: { credentials, avatarUrl: avatarUrl ?? existing?.avatarUrl ?? null, expiresAt },
     });
 
     console.log(`[googlebusiness oauth] connected ${displayName} → user ${userId}`);
