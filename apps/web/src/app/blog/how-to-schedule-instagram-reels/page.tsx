@@ -357,7 +357,7 @@ export default function HowToScheduleInstagramReelsPage() {
                   ["Schedule Stories", "✓", "✓", "✗", "✓"],
                   ["Carousel scheduling", "✓", "✓", "✓", "✓"],
                   ["First comment scheduling", "✓", "✗", "✗", "✗"],
-                  ["Cross-platform posting", "✓ (14 platforms)", "Facebook only", "✓ (6 platforms)", "✓ (6 platforms)"],
+                  ["Cross-platform posting", "✓ (17 platforms)", "Facebook only", "✓ (6 platforms)", "✓ (6 platforms)"],
                   ["Bulk CSV scheduling", "✓", "✗", "✗", "✗"],
                   ["Open source / self-host", "✓", "✗", "✗", "✗"],
                   ["Free tier", "14-day trial", "Free forever", "Free (3 channels)", "Free (1 channel)"],

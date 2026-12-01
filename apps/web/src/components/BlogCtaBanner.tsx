@@ -17,7 +17,7 @@ export function BlogCtaBanner() {
           Try Posthive free — no credit card required
         </p>
         <p style={{ fontSize: 13, color: "#666", margin: 0 }}>
-          14 platforms, flat pricing, 14-day trial.
+          17 platforms, flat pricing, 14-day trial.
         </p>
       </div>
       <Link

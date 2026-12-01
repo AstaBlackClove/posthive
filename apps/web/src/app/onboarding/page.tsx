@@ -1159,7 +1159,7 @@ function OnboardingContent() {
                   {[
                     { icon: "🔗", text: "3 connected accounts" },
                     { icon: "📅", text: "30 posts during trial" },
-                    { icon: "🌐", text: "All 15 platforms" },
+                    { icon: "🌐", text: "All 17 platforms" },
                     { icon: "📋", text: "Bulk CSV scheduling" },
                     { icon: "💬", text: "First comment automation" },
                   ].map(({ icon, text }) => (

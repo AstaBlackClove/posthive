@@ -444,7 +444,7 @@ const PLATFORMS: Record<string, PlatformData> = {
     domain: "discord.com",
     color: "#5865F2",
     headline: "Schedule Discord announcements without staying online",
-    subheadline: "Post to your Discord server channels on a consistent schedule. Write your message in Posthive, pick a time, and let it publish via webhook — no manual posting needed.",
+    subheadline: "Post to your Discord server channels on a consistent schedule. Write your message in Posthive, pick a time, and let it publish via webhook no manual posting needed.",
     metaTitle: "Schedule Discord Posts | Posthive",
     metaDescription: "Schedule Discord server announcements with a free 14-day trial, no credit card required. Write a message, pick a time, publish via webhook.",
     supports: [
@@ -617,6 +617,40 @@ const PLATFORMS: Record<string, PlatformData> = {
       { q: "How do I connect my X account?", a: "Click Connect X in the Accounts page. You're redirected to X's OAuth page to approve access. The connection uses OAuth 1.0a, which is what X requires for posting via the API." },
     ],
   },
+  googlebusiness: {
+    name: "Google Business Profile",
+    domain: "business.google.com",
+    color: "#4285f4",
+    headline: "Schedule Google Business Profile updates automatically",
+    subheadline: "Keep your Business Profile active on Google Search and Maps. Write your update in Posthive, pick a time, and let it publish to your listing no manual posting needed.",
+    metaTitle: "Schedule Google Business Profile Posts | Posthive",
+    metaDescription: "Schedule Google Business Profile updates with a free 14-day trial, no credit card required. Write once, pick a time, publish to your listing.",
+    supports: [
+      { label: "Text updates up to 1,500 chars", icon: "text" as IconKey },
+      { label: "Single image per update", icon: "image" as IconKey },
+      { label: "Google OAuth 2.0 connect", icon: "lock" as IconKey },
+      { label: "Per-account text override", icon: "override" as IconKey },
+    ],
+    steps: [
+      { n: "01", title: "Connect with Google OAuth", desc: "Go to Accounts → Connect Google Business Profile and sign in with the Google account that manages your listing." },
+      { n: "02", title: "Posthive finds your listing", desc: "Posthive pulls your Business Profile location automatically — no manual ID entry needed." },
+      { n: "03", title: "Compose and schedule", desc: "Write your update in Posthive, attach an image if you want one, pick a time, and schedule. It posts straight to your Google listing." },
+    ],
+    note: "Your listing must be verified on Google for at least 60 days before Google grants API access to post updates. Updates show under the \"Updates\" tab on your Business Profile in Search and Maps.",
+    image: "/screenshots/platform-googlebusiness.png",
+    imageAlt: "Posthive composer Google Business Profile update scheduling",
+    why: [
+      { title: "Show up as active on Search and Maps", desc: "Google favors Business Profiles that post regularly. Keeping your listing updated with offers, news, and events helps your profile stand out when customers search for your business." },
+      { title: "No separate app to manage", desc: "Write your Google Business update alongside every other platform in the same Posthive composer. One post, scheduled once, instead of a separate login to business.google.com." },
+      { title: "Image support out of the box", desc: "Attach a photo to your update and Posthive handles the upload automatically — no manual resizing or separate image hosting required." },
+    ],
+    faq: [
+      { q: "Do I need Google Business Profile API access to use this?", a: "Yes. Google requires a verified listing at least 60 days old before granting API access for posting updates. Apply at support.google.com/business/contact/api_default." },
+      { q: "Can I attach images to my Google Business Profile updates?", a: "Yes. Posthive supports one image per update, uploaded automatically when you schedule your post." },
+      { q: "Where do my updates show up?", a: "Updates post to the \"Updates\" tab on your Business Profile, visible to anyone who finds your business on Google Search or Google Maps." },
+      { q: "Can I schedule to multiple business locations?", a: "Yes. Each verified location you connect becomes a separate account in Posthive, so you can post the same update to multiple locations at once." },
+    ],
+  },
   tiktok: {
     name: "TikTok",
     domain: "tiktok.com",
@@ -682,9 +716,12 @@ const PLATFORM_SAMPLES: Record<string, { text: string; count: number; limit: num
   tumblr:    { text: "new post: why I switched from Buffer to a self-hosted scheduler (and what I learned)", count: 82, limit: 4096, showImages: true, authLabel: "OAuth 1.0a", mediaLabel: "NPF images" },
   twitter:   { text: "shipped: drag-to-reschedule calendar is live. move posts around with one drag — no more manual edits", count: 97, limit: 280, showImages: true, authLabel: "OAuth 1.0a", mediaLabel: "4 images" },
   tiktok:    { text: "New tutorial just dropped — 60 seconds to understand why async content beats live posting every time 🎬", count: 107, limit: 2200, showImages: false, authLabel: "TikTok OAuth", mediaLabel: "Video required" },
+  googlebusiness: { text: "Shipping features faster than ever with Posthive. The async workflow is a game-changer.", count: 88, limit: 1500, showImages: true, authLabel: "Google OAuth", mediaLabel: "1 image" },
 };
 
 // ── Platform hero mockup card ──────────────────────────────────────────────
+
+const NO_COMMENT_MOCKUP_PLATFORMS = new Set(["pinterest", "telegram", "tumblr", "linkedin", "tiktok", "googlebusiness"]);
 
 function PlatformMockup({ platform, name, color }: { platform: string; name: string; color: string }) {
   const s = PLATFORM_SAMPLES[platform] ?? PLATFORM_SAMPLES.bluesky;
@@ -736,11 +773,13 @@ function PlatformMockup({ platform, name, color }: { platform: string; name: str
         </div>
       </div>
 
-      {/* first comment section */}
-      <div style={{ margin: "0 14px 14px", borderRadius: 10, border: `1px solid ${divClr}`, background: "rgba(91,99,211,0.06)", padding: "12px 14px" }}>
-        <div style={{ fontSize: 10, letterSpacing: "0.12em", color: color, fontWeight: 600, marginBottom: 6 }}>FIRST COMMENT · AUTO-POSTED</div>
-        <div style={{ fontSize: 13, color: "rgba(237,237,237,0.6)" }}>Full changelog and screenshots → posthive.co/blog</div>
-      </div>
+      {/* first comment section — not shown for platforms with no comment API */}
+      {!NO_COMMENT_MOCKUP_PLATFORMS.has(platform) && (
+        <div style={{ margin: "0 14px 14px", borderRadius: 10, border: `1px solid ${divClr}`, background: "rgba(91,99,211,0.06)", padding: "12px 14px" }}>
+          <div style={{ fontSize: 10, letterSpacing: "0.12em", color: color, fontWeight: 600, marginBottom: 6 }}>FIRST COMMENT · AUTO-POSTED</div>
+          <div style={{ fontSize: 13, color: "rgba(237,237,237,0.6)" }}>Full changelog and screenshots → posthive.co/blog</div>
+        </div>
+      )}
     </div>
   );
 }
@@ -1026,7 +1065,7 @@ export default async function PlatformPage({ params }: { params: Promise<{ platf
       <section className="plat-wrap" style={{ padding: "calc(3*28px) clamp(20px,5vw,72px)" }}>
         <span className="plat-kicker">Part of a bigger picture</span>
         <h2 style={{ fontSize: "clamp(28px,3.2vw,40px)", letterSpacing: "-0.02em", lineHeight: 1.1, margin: "0 0 16px", fontWeight: 500 }}>
-          {data.name} is one of thirteen platforms.
+          {data.name} is one of 17 platforms.
         </h2>
         <p style={{ fontSize: 16, color: muted75, lineHeight: 1.6, margin: "0 0 32px", maxWidth: "60ch" }}>
           Posthive also posts to Bluesky, Threads, Instagram, LinkedIn, Mastodon, Pixelfed, YouTube, Facebook Pages, Pinterest, Telegram, Nostr, Discord, and Tumblr — all from the same composer.

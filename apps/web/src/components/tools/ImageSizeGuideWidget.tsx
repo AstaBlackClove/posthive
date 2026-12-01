@@ -176,7 +176,7 @@ export function ImageSizeGuideWidget({ highlightPlatform }: { highlightPlatform?
           <div style={{ marginTop: 24, backgroundColor: "#0d0f1f", border: "1px solid #3a3a5a", borderRadius: 12, padding: 18 }}>
             <p style={{ fontSize: 14, fontWeight: 700, color: "#ededed", margin: "0 0 4px" }}>Schedule this image with Posthive</p>
             <p style={{ fontSize: 13, color: "#888", margin: "0 0 12px", lineHeight: 1.5 }}>
-              Posthive handles per-platform formatting automatically when you schedule to 14 platforms at once.
+              Posthive handles per-platform formatting automatically when you schedule to 17 platforms at once.
             </p>
             <Link
               href="/register"

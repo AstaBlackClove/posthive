@@ -22,6 +22,7 @@ export const PLATFORMS_NAV = [
   { platform: "tumblr",    label: "Tumblr",         desc: "4,096 chars, OAuth 1.0a" },
   { platform: "lemmy",     label: "Lemmy",          desc: "Federated · username + password" },
   { platform: "tiktok",   label: "TikTok",         desc: "Videos · Content Posting API" },
+  { platform: "googlebusiness", label: "Google Business", desc: "1,500 chars, Google OAuth" },
 ];
 
 const SparklesNavIcon = () => (

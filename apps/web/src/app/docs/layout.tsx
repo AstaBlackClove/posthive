@@ -23,7 +23,7 @@ const docsSchema = {
 export const metadata: Metadata = {
   title: "Posthive Docs — Self-Host, API & MCP Setup Guide",
   description:
-    "Complete docs for Posthive — self-host with Docker, connect 14 platforms, use the REST API, and integrate Claude or ChatGPT via MCP server.",
+    "Complete docs for Posthive — self-host with Docker, connect 17 platforms, use the REST API, and integrate Claude or ChatGPT via MCP server.",
   openGraph: {
     title: "Posthive Docs — Setup, Platforms & API Reference",
     description:

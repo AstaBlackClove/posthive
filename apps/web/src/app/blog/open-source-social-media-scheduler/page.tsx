@@ -29,7 +29,7 @@ const faqSchema = {
     {
       "@type": "Question",
       name: "What is the best self-hosted social media scheduler?",
-      acceptedAnswer: { "@type": "Answer", text: "Posthive is the best self-hosted social media scheduler in 2026 for most use cases. It covers 14 platforms including fediverse platforms (Bluesky, Mastodon, Pixelfed, Nostr, Lemmy), supports bulk CSV scheduling, first comment scheduling, and MCP agent integration. It runs with one Docker Compose command." },
+      acceptedAnswer: { "@type": "Answer", text: "Posthive is the best self-hosted social media scheduler in 2026 for most use cases. It covers 17 platforms including fediverse platforms (Bluesky, Mastodon, Pixelfed, Nostr, Lemmy), supports bulk CSV scheduling, first comment scheduling, and MCP agent integration. It runs with one Docker Compose command." },
     },
     {
       "@type": "Question",
@@ -157,7 +157,7 @@ export default function OpenSourceSocialMediaSchedulerPage() {
                 rank: "01",
                 name: "Posthive",
                 license: "AGPL-3.0",
-                platforms: "14 platforms",
+                platforms: "17 platforms",
                 tag: "Best overall",
                 tagColor: "#5cb88a",
                 desc: "The most platform-comprehensive open-source scheduler available. Covers Bluesky, Mastodon, Pixelfed, Nostr, Lemmy (the full fediverse stack) alongside mainstream platforms: Instagram, LinkedIn, YouTube, Facebook, Threads, Pinterest, Telegram, Discord, Tumblr. Built with Next.js + Fastify + BullMQ. Ships with Docker Compose for one-command self-hosting. Includes bulk CSV scheduling, first comment scheduling, per-platform content overrides, drag-to-reschedule calendar, and an MCP server for AI agent integration.",

@@ -41,7 +41,7 @@ export default function GetStartedPage() {
         <h1 className="font-bold mb-3" style={{ color: "#ededed", fontSize: 28 }}>Paperclip runs the agent. Posthive does the posting.</h1>
         <p className="mb-10" style={{ color: "#888", fontSize: 15, lineHeight: 1.6 }}>
           <a href="https://github.com/paperclipai/paperclip" target="_blank" rel="noopener noreferrer" className="font-semibold hover:underline" style={{ color: "#5b63d3" }}>Paperclip</a> schedules your agent, caps its spend, and gates it behind your approval.
-          Posthive takes what it writes and publishes it to 14 platforms. Both self-hostable and open source Paperclip is MIT, Posthive is AGPL-3.0.
+          Posthive takes what it writes and publishes it to 17 platforms. Both self-hostable and open source Paperclip is MIT, Posthive is AGPL-3.0.
         </p>
 
         <Step n={1} title="Set up Posthive">

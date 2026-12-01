@@ -124,6 +124,13 @@ const PLATFORMS_GRID = [
     accent: "#ff6314",
     platform: "lemmy",
   },
+  {
+    name: "Google Business",
+    domain: "business.google.com",
+    meta: "1,500 chars · Google OAuth",
+    accent: "#4285f4",
+    platform: "googlebusiness",
+  },
 ];
 
 // Hero card cycling data — one array per card slot

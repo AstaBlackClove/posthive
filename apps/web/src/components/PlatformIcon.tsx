@@ -40,7 +40,7 @@ export function PlatformIcon({ platform, size = 16, className }: Props) {
   if (platform === "telegram") return <TelegramSvg size={size} />;
   if (platform === "googlebusiness") return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src="/googlemybusinesslogo.svg" alt="google business profile" width={size} height={size}
+    <img src="/googlebusiness-icon.svg" alt="google business profile" width={size} height={size}
       style={{ objectFit: "contain", display: "inline-block", borderRadius: size * 0.18 }} />
   );
 

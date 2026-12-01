@@ -42,7 +42,7 @@ export function BlogStickyCtaBanner() {
       <style>{`@keyframes slideUp { from { opacity: 0; transform: translateX(-50%) translateY(12px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }`}</style>
       <div style={{ minWidth: 0 }}>
         <p style={{ fontSize: 14, fontWeight: 600, color: "#ededed", margin: "0 0 2px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-          Schedule posts across 15 platforms
+          Schedule posts across 17 platforms
         </p>
         <p style={{ fontSize: 12, color: "#666", margin: 0 }}>
           14-day free trial · no credit card

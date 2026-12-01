@@ -79,6 +79,12 @@ const NAV_GROUPS = [
 
 const WHATS_NEW_TIPS = [
   {
+    key: "googlebusiness-platform",
+    title: "Google Business Profile is here",
+    body: "Schedule updates straight to your Business Profile listing. Connect it on the Accounts page.",
+    href: "/accounts",
+  },
+  {
     key: "rss-autopost",
     title: "RSS auto-posting",
     body: "Point a content library at an RSS feed and new articles get queued and posted automatically.",

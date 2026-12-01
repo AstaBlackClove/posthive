@@ -29,7 +29,7 @@ const faqSchema = {
     {
       "@type": "Question",
       name: "What platforms does Posthive support compared to Buffer?",
-      acceptedAnswer: { "@type": "Answer", text: "Posthive supports 15 platforms: Bluesky, Threads, Instagram, LinkedIn, Mastodon, YouTube, Facebook Pages, Pinterest, Telegram, Nostr, X (Twitter), Discord, Tumblr, TikTok, and Lemmy. Buffer supports Instagram, Facebook, X, LinkedIn, Pinterest, TikTok, and YouTube — and does not support Bluesky, Mastodon, Threads, Telegram, Discord, Tumblr, Nostr, or Lemmy." },
+      acceptedAnswer: { "@type": "Answer", text: "Posthive supports 17 platforms: Bluesky, Threads, Instagram, LinkedIn, Mastodon, Pixelfed, YouTube, Facebook Pages, Pinterest, Telegram, Nostr, X (Twitter), Discord, Tumblr, TikTok, Lemmy, and Google Business Profile. Buffer supports Instagram, Facebook, X, LinkedIn, Pinterest, TikTok, and YouTube — and does not support Bluesky, Mastodon, Pixelfed, Threads, Telegram, Discord, Tumblr, Nostr, Lemmy, or Google Business Profile." },
     },
     {
       "@type": "Question",

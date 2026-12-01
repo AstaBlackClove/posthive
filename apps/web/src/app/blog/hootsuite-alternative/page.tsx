@@ -230,7 +230,7 @@ export default function HootsuiteAlternativePage() {
                 tag: "Best overall",
                 tagColor: "#5cb88a",
                 price: "From $9/mo · Free to self-host",
-                desc: "Covers 14 platforms including Bluesky, Mastodon, Pixelfed, Threads, Telegram, and Nostr — platforms Hootsuite ignores entirely. Open source (AGPL-3.0), self-hostable, per-platform overrides, bulk CSV scheduling, and first comment scheduling. Best pick if you post to the fediverse or want to own your data.",
+                desc: "Covers 17 platforms including Bluesky, Mastodon, Pixelfed, Threads, Telegram, and Nostr — platforms Hootsuite ignores entirely. Open source (AGPL-3.0), self-hostable, per-platform overrides, bulk CSV scheduling, and first comment scheduling. Best pick if you post to the fediverse or want to own your data.",
               },
               {
                 rank: "02",
