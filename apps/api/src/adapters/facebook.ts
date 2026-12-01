@@ -15,6 +15,7 @@ import { decrypt, encrypt } from "../lib/encryption.js";
 import { prisma } from "../lib/prisma.js";
 import { getMediaBuffer, type StorageAdapter } from "../lib/storage.js";
 import { isDeadTokenError } from "../lib/tokenRevocation.js";
+import { retry } from "../lib/threadsRetry.js";
 import type { AnalyticsResult, CommentResult, PlatformAdapter, PostResult } from "./types.js";
 
 const GRAPH = "https://graph.facebook.com/v27.0";
@@ -23,6 +24,13 @@ const GRAPH = "https://graph.facebook.com/v27.0";
 const FB_SUPPORTED = new Set(["image/jpeg", "image/png"]);
 // Above this, Graph API rejects large photo uploads with "reduce the amount of data" — stay well under its ~10MB cap
 const MAX_FB_PHOTO_BYTES = 8_000_000;
+
+// Meta flags some Graph API errors as transient itself ("please retry your
+// request later") — e.g. OAuthException code 2. Retrying beats failing the
+// post outright for something Meta's own response says to just try again.
+function isTransientFacebookError(message: string): boolean {
+  return message.includes('"is_transient":true');
+}
 
 let storageAdapter: StorageAdapter | null = null;
 export function setFacebookStorage(s: StorageAdapter): void { storageAdapter = s; }
@@ -139,23 +147,27 @@ async function uploadPhotoBuffer(
     const params: Record<string, string> = { url: imageUrl, access_token: pageAccessToken };
     if (published !== null) params.published = published;
     if (caption) params.caption = caption;
-    const res = await graphPost(`/${pageId}/photos`, params);
-    if (!res.ok) throw new Error(`Facebook photo post failed: ${await res.text()}`);
-    const data = await res.json() as { post_id?: string; id: string };
+    const data = await retry(async () => {
+      const res = await graphPost(`/${pageId}/photos`, params);
+      if (!res.ok) throw new Error(`Facebook photo post failed: ${await res.text()}`);
+      return res.json() as Promise<{ post_id?: string; id: string }>;
+    }, (err) => isTransientFacebookError(err instanceof Error ? err.message : String(err)), 2); // 2, not the retry() default 3 — the BullMQ job itself already retries 3x (queue.ts), so this just needs one extra try, not a second nested 3x loop
     return data.post_id ?? data.id;
   }
 
   const { buffer, mimeType } = await getProcessedFacebookPhoto(storageAdapter, imageUrl);
 
-  const form = new FormData();
-  form.append("source", new Blob([new Uint8Array(buffer)], { type: mimeType }), "photo.jpg");
-  form.append("access_token", pageAccessToken);
-  if (published !== null) form.append("published", published);
-  if (caption) form.append("caption", caption);
+  const data = await retry(async () => {
+    const form = new FormData();
+    form.append("source", new Blob([new Uint8Array(buffer)], { type: mimeType }), "photo.jpg");
+    form.append("access_token", pageAccessToken);
+    if (published !== null) form.append("published", published);
+    if (caption) form.append("caption", caption);
 
-  const res = await fetch(`${GRAPH}/${pageId}/photos`, { method: "POST", body: form });
-  if (!res.ok) throw new Error(`Facebook photo post failed: ${await res.text()}`);
-  const data = await res.json() as { post_id?: string; id: string };
+    const res = await fetch(`${GRAPH}/${pageId}/photos`, { method: "POST", body: form });
+    if (!res.ok) throw new Error(`Facebook photo post failed: ${await res.text()}`);
+    return res.json() as Promise<{ post_id?: string; id: string }>;
+  }, (err) => isTransientFacebookError(err instanceof Error ? err.message : String(err)), 2);
   return data.post_id ?? data.id;
 }
 
