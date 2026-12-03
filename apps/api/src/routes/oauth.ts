@@ -80,6 +80,13 @@ export async function oauthRoutes(app: FastifyInstance): Promise<void> {
     return reply.type("text/plain").send(token);
   });
 
+  // ── Muse MCP connector domain verification ─────────────────────────────────
+  // Token comes from the URL itself during Muse's MCP submission flow — just echo it back.
+  app.get("/.well-known/muse-challenge/:token", async (req, reply) => {
+    const { token } = req.params as { token: string };
+    return reply.type("text/plain").send(`muse-challenge=${token}`);
+  });
+
   // ── Discovery ──────────────────────────────────────────────────────────────
   app.get("/.well-known/oauth-authorization-server", async (_req, reply) => {
     return reply.send({
