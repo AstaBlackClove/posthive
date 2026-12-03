@@ -1,0 +1,14 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "posthive",
+  "version": "1.0.0",
+  "description": "Schedule posts to 17 social platforms — Bluesky, Threads, Instagram, LinkedIn, Mastodon, Pixelfed, YouTube, Facebook, Pinterest, Telegram, Nostr, X, Discord, Tumblr, TikTok, Lemmy, Google Business Profile — from your agent.",
+  "author": {
+    "name": "Posthive",
+    "url": "https://posthive.co"
+  },
+  "homepage": "https://posthive.co",
+  "repository": "https://github.com/AstaBlackClove/posthive",
+  "license": "AGPL-3.0",
+  "keywords": ["social media", "scheduling", "posting", "content"]
+}
