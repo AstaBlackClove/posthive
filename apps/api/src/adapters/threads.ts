@@ -212,6 +212,9 @@ export const threadsAdapter: PlatformAdapter = {
           image_url: url,
           is_carousel_item: "true",
         });
+        // Carousel items must finish processing before the wrapping CAROUSEL
+        // container is created, or Meta rejects the child id as invalid/expired.
+        await waitForContainer(userId, accessToken, itemId, 30);
         itemIds.push(itemId);
       }
       containerId = await createContainer(userId, accessToken, {
