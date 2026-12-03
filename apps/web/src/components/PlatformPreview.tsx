@@ -55,6 +55,8 @@ export interface Account {
   platform: string;
   displayName: string;
   avatarUrl?: string | null;
+  expiresAt?: string | null;
+  shortLivedFallback?: boolean; // Instagram only — long-lived exchange failed (Meta bug); token expires in ~1h
 }
 
 export interface PerAccountOverride {

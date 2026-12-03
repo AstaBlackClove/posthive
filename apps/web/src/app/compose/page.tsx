@@ -38,6 +38,16 @@ function defaultScheduledFor(): string {
   return d.toISOString().slice(0, 16);
 }
 
+// Mirrors apps/web/src/app/accounts/page.tsx — platforms whose token refresh cron
+// handles silent renewal, so their expiresAt isn't a real warning.
+const AUTO_REFRESH_PLATFORMS = new Set(["threads", "instagram", "facebook", "youtube", "tiktok", "googlebusiness"]);
+
+function isExpiringSoon(account: Account): boolean {
+  if (account.shortLivedFallback) return true; // Instagram short-lived fallback — always near expiry
+  if (!account.expiresAt || AUTO_REFRESH_PLATFORMS.has(account.platform)) return false;
+  return new Date(account.expiresAt).getTime() - Date.now() < 7 * 24 * 60 * 60 * 1000;
+}
+
 export default function ComposePage() {
   const router = useRouter();
   const [accounts, setAccounts] = useState<Account[]>([]);
@@ -691,6 +701,7 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
     : accounts;
 
   const selectedAccounts = accounts.filter((a) => selectedIds.includes(a.id));
+  const expiringAccounts = accounts.filter(isExpiringSoon);
   // YouTube doesn't use the shared Post box — it has its own dedicated Title/Description
   // counters — so it's excluded here to avoid showing a misleading/duplicate limit.
   const platformLimits = selectedAccounts.filter((a) => a.platform !== "youtube" && a.platform !== "pinterest").map((a) => {
@@ -893,6 +904,11 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
         {!loadingAccounts && accounts.length === 0 && (
           <a href="/accounts" className="text-xs text-amber-600 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-lg font-medium flex-shrink-0">
             ⚠️ Connect an account first
+          </a>
+        )}
+        {!loadingAccounts && accounts.length > 0 && expiringAccounts.length > 0 && (
+          <a href="/accounts" className="text-xs text-amber-600 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-lg font-medium flex-shrink-0">
+            ⚠️ {expiringAccounts.length === 1 ? "1 account needs reconnecting soon" : `${expiringAccounts.length} accounts need reconnecting soon`}
           </a>
         )}
       </div>
