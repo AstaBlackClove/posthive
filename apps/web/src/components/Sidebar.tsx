@@ -84,6 +84,12 @@ const NAV_GROUPS = [
 
 const WHATS_NEW_TIPS = [
   {
+    key: "media-library",
+    title: "Media Library is here",
+    body: "Reuse images and videos across posts without re-uploading, or import straight from Google Drive.",
+    href: "/media",
+  },
+  {
     key: "googlebusiness-platform",
     title: "Google Business Profile is here",
     body: "Schedule updates straight to your Business Profile listing. Connect it on the Accounts page.",
