@@ -1386,6 +1386,12 @@ export default function RootPage() {
                 href: "/features/ai-caption-assist",
                 body: "Fix grammar, make it concise, expand, rephrase, or polish your caption in one click. Powered by Claude, built into the composer.",
               },
+              {
+                icon: <MediaIcon />,
+                title: "Media Library",
+                href: "/media",
+                body: "Reuse images and videos across posts without re-uploading. Import straight from Google Drive, organize into folders and tags, and track storage usage at a glance.",
+              },
             ].map(({ icon, title, href, body }) => (
               <Link
                 key={title}
@@ -4609,6 +4615,20 @@ function RssIcon() {
     >
       <path d="M4 11a9 9 0 019 9M4 4a16 16 0 0116 16" strokeLinecap="round" />
       <circle cx="5" cy="19" r="1.5" />
+    </svg>
+  );
+}
+function MediaIcon() {
+  return (
+    <svg
+      width="21"
+      height="21"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+    >
+      <path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M14 8h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
