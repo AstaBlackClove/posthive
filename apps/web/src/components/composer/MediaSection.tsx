@@ -41,6 +41,8 @@ interface Props {
   onFileUpload: (files: File[]) => void;
   // Called for explicit reel video pick
   onVideoUpload: (file: File) => void;
+  // Opens the Media Library picker — omitted hides the button (e.g. not wired in EditPostDialog yet)
+  onPickFromLibrary?: () => void;
 
   // Config
   maxImageSizeMb?: number;
@@ -56,7 +58,7 @@ export function MediaSection({
   images, video, onRemoveImage, onRemoveVideo,
   instagramSelected, threadsSelected, igMediaType, onIgMediaTypeChange,
   altTexts, onAltTextChange,
-  uploading, uploadProgress, uploadError, fileInputRef, onFileUpload, onVideoUpload,
+  uploading, uploadProgress, uploadError, fileInputRef, onFileUpload, onVideoUpload, onPickFromLibrary,
   maxImageSizeMb, maxVideoSizeMb, showPasteHint, maxImages,
 }: Props) {
   const uid = useId();
@@ -247,6 +249,13 @@ export function MediaSection({
                 : igMediaType === "story" ? (images.length > 0 ? "Change media" : "Add story image / video")
                 : images.length > 0 ? `${images.length} item${images.length > 1 ? "s" : ""}` : "Add photo / video"}
             </label>
+            {onPickFromLibrary && igMediaType !== "reel" && !(igMediaType === "story" && images.length >= 1) && (images.length < maxImg) && (
+              <button type="button" onClick={onPickFromLibrary}
+                className="text-xs font-medium px-2.5 py-1.5 rounded-lg hover:opacity-80"
+                style={{ border: "1px solid #2a2a2a", backgroundColor: "#111111", color: "#888" }}>
+                From Library
+              </button>
+            )}
             {showPasteHint && images.length === 0 && !video && (
               <span className="text-xs" style={{ color: "#999" }}>or Ctrl+V to paste</span>
             )}

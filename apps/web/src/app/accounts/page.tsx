@@ -805,7 +805,14 @@ export default function AccountsPage() {
   const [disconnecting, setDisconnecting] = useState<string | null>(null);
   const [platformSearch, setPlatformSearch] = useState("");
 
+  const reconnectParam = searchParams.get("reconnect");
+  const [reconnectFilterDismissed, setReconnectFilterDismissed] = useState(false);
+  const reconnectPlatforms = !reconnectFilterDismissed && reconnectParam ? reconnectParam.split(",") : null;
+
   const show = (platform: string) => {
+    if (reconnectPlatforms) {
+      return reconnectPlatforms.includes(platform) ? {} : { display: "none" as const };
+    }
     const q = platformSearch.trim().toLowerCase();
     if (!q) return {};
     const label = (PLATFORM_META[platform]?.label ?? platform).toLowerCase();
@@ -1025,6 +1032,19 @@ export default function AccountsPage() {
                 <a href="/billing" className="underline font-semibold hover:opacity-80">upgrade your plan</a>.
               </span>
             </div>
+          </div>
+        )}
+
+        {reconnectPlatforms && (
+          <div className="mb-4 flex items-center justify-between gap-4 text-sm rounded-xl px-4 py-3"
+            style={{ backgroundColor: "#1c1209", border: "1px solid #78560a" }}>
+            <span style={{ color: "#fbbf24" }}>
+              Showing {reconnectPlatforms.length === 1 ? "the platform" : "platforms"} that need reconnecting soon.
+            </span>
+            <button onClick={() => setReconnectFilterDismissed(true)}
+              className="text-xs font-semibold underline hover:opacity-80 flex-shrink-0" style={{ color: "#fbbf24" }}>
+              Show all
+            </button>
           </div>
         )}
 

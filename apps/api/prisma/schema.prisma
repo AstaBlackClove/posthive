@@ -77,6 +77,7 @@ model Workspace {
   customMaxLibraries   Int?  // overrides plan.maxLibraries when set
   customMaxDripPerDay  Int?  // overrides plan.maxDripPerDay when set
   customMaxLibraryItems Int? // overrides plan.maxLibraryItems when set
+  customMaxMediaAssets  Int? // overrides plan.maxMediaAssets when set
 
   members          WorkspaceMember[]
   invites          WorkspaceInvite[]
@@ -87,6 +88,9 @@ model Workspace {
   feedbacks        Feedback[]
   contentLibraries ContentLibrary[]
   accountGroups    AccountGroup[]
+  mediaFolders     MediaFolder[]
+  mediaAssets      MediaAsset[]
+  storageConnections StorageConnection[]
 
   // Back-ref for users whose activeWorkspace points here
   activeForUsers User[] @relation("UserActiveWorkspace")
@@ -288,6 +292,56 @@ model PasswordReset {
 }
 
 // Tracks uploaded media files so orphans can be cleaned up.
+// Brand asset library — persistent, reusable media, distinct from Upload (transient,
+// auto-cleaned staging row for a file not yet attached to a post).
+model MediaFolder {
+  id          String   @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  name        String
+  assets      MediaAsset[]
+  createdAt   DateTime @default(now())
+
+  @@index([workspaceId])
+}
+
+model MediaAsset {
+  id          String   @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  folderId    String?
+  folder      MediaFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
+
+  url         String
+  filename    String
+  mimeType    String
+  size        Int                             // bytes
+  type        String                          // "image" | "video"
+  tags        Json     @default("[]")         // String[]
+  uploadedBy  String                          // userId
+
+  createdAt   DateTime @default(now())
+
+  @@index([workspaceId])
+  @@index([folderId])
+}
+
+// A connected external storage account (Google Drive, Dropbox, Canva) used to import
+// files into the Media Library. Separate from Account, which is reserved for
+// posting-platform credentials consumed by the adapter system.
+model StorageConnection {
+  id          String   @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  provider    String                          // "google-drive"
+  credentials String                          // encrypted JSON: {accessToken, refreshToken, expiresAt}
+  accountEmail String?                        // display label, e.g. connected Google account
+  createdAt   DateTime @default(now())
+
+  @@unique([workspaceId, provider])
+  @@index([workspaceId])
+}
+
 model Upload {
   id        String    @id @default(cuid())
   url       String    @unique

@@ -8,8 +8,8 @@ import { withAuth, getUser } from "../lib/auth/withAuth.js";
 import { compressForPlatform } from "../lib/compress.js";
 import { prisma } from "../lib/prisma.js";
 
-const ALLOWED_VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/mov"];
-const MAX_VIDEO_SIZE_BYTES = 100_000_000; // 100 MB (Instagram Reels limit)
+export const ALLOWED_VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/mov"];
+export const MAX_VIDEO_SIZE_BYTES = 100_000_000; // 100 MB (Instagram Reels limit)
 
 export async function uploadRoutes(
   app: FastifyInstance,

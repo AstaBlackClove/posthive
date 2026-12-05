@@ -18,6 +18,8 @@ export interface Plan {
   maxLibraries: number;                   // 0 = feature blocked
   maxLibraryItems: number;                // total items across all libraries
   maxDripPerDay: number;                  // hard cap on postsPerDay drip setting
+  maxMediaAssets: number;                 // Media Library — total assets per workspace
+  maxMediaStorageMb: number;               // Media Library — total storage across all assets
 }
 
 export const PLANS: Record<PlanId, Plan> = {
@@ -37,6 +39,8 @@ export const PLANS: Record<PlanId, Plan> = {
     maxLibraries: 0,
     maxLibraryItems: 0,
     maxDripPerDay: 0,
+    maxMediaAssets: 50,
+    maxMediaStorageMb: 500,
   },
   creator: {
     id: "creator",
@@ -54,6 +58,8 @@ export const PLANS: Record<PlanId, Plan> = {
     maxLibraries: 2,
     maxLibraryItems: 1000,
     maxDripPerDay: 10,
+    maxMediaAssets: 500,
+    maxMediaStorageMb: 1_000,
   },
   pro: {
     id: "pro",
@@ -71,6 +77,8 @@ export const PLANS: Record<PlanId, Plan> = {
     maxLibraries: 5,
     maxLibraryItems: 20000,
     maxDripPerDay: 40,
+    maxMediaAssets: 5000,
+    maxMediaStorageMb: 5_000,
   },
   team: {
     id: "team",
@@ -88,6 +96,8 @@ export const PLANS: Record<PlanId, Plan> = {
     maxLibraries: 20,
     maxLibraryItems: 100000,
     maxDripPerDay: 100,
+    maxMediaAssets: 20000,
+    maxMediaStorageMb: 10_000,
   },
   cancelled: {
     id: "cancelled",
@@ -105,6 +115,8 @@ export const PLANS: Record<PlanId, Plan> = {
     maxLibraries: 0,
     maxLibraryItems: 0,
     maxDripPerDay: 0,
+    maxMediaAssets: 0,
+    maxMediaStorageMb: 0,
   },
 };
 

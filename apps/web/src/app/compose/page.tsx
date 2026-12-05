@@ -25,6 +25,7 @@ import { FirstComment } from "../../components/composer/FirstComment";
 import { WarningsBar } from "../../components/composer/WarningsBar";
 import { TrialUrgentBanner } from "../../components/TrialUrgentBanner";
 import { MediaSection } from "../../components/composer/MediaSection";
+import { MediaLibraryPicker } from "../../components/composer/MediaLibraryPicker";
 import { RepeatPicker } from "../../components/RepeatPicker";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
@@ -59,6 +60,7 @@ export default function ComposePage() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [scheduledFor, setScheduledFor] = useState(defaultScheduledFor);
   const [mediaItems, setMediaItems] = useState<UploadedImage[]>([]);
+  const [libraryPickerOpen, setLibraryPickerOpen] = useState(false);
   const [altTexts, setAltTexts] = useState<string[]>([]);
   const [igMediaType, setIgMediaType] = useState<"post" | "reel" | "story">("post");
   const [youtubeTitle, setYoutubeTitle] = useState("");
@@ -413,6 +415,24 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
       return next;
     });
     setAltTexts((prev) => prev.filter((_, j) => j !== i));
+  }
+
+  function addFromLibrary(asset: { url: string; filename: string; type: "image" | "video" }) {
+    const previewUrl = asset.url.startsWith("http") ? asset.url : `${API_BASE}${asset.url}`;
+    setMediaItems((prev) => {
+      if (asset.type === "video") {
+        if (igMediaType === "post" && prev.length === 0) setIgMediaType("reel");
+        return [{ url: asset.url, previewUrl, name: asset.filename, isVideo: true }];
+      }
+      if (igMediaType === "story") {
+        setAltTexts([""]);
+        return [{ url: asset.url, previewUrl, name: asset.filename, isVideo: false }];
+      }
+      if (prev.length >= maxImagesPerPost) return prev;
+      setAltTexts((a) => [...a, ""]);
+      return [...prev, { url: asset.url, previewUrl, name: asset.filename, isVideo: false }];
+    });
+    setLibraryPickerOpen(false);
   }
 
   async function runAiAction(action: string) {
@@ -907,7 +927,8 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
           </a>
         )}
         {!loadingAccounts && accounts.length > 0 && expiringAccounts.length > 0 && (
-          <a href="/accounts" className="text-xs text-amber-600 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-lg font-medium flex-shrink-0">
+          <a href={`/accounts?reconnect=${encodeURIComponent([...new Set(expiringAccounts.map((a) => a.platform))].join(","))}`}
+            className="text-xs text-amber-600 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-lg font-medium flex-shrink-0">
             ⚠️ {expiringAccounts.length === 1 ? "1 account needs reconnecting soon" : `${expiringAccounts.length} accounts need reconnecting soon`}
           </a>
         )}
@@ -1370,6 +1391,7 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
               fileInputRef={fileInputRef}
               onFileUpload={uploadFiles}
               onVideoUpload={uploadReelVideo}
+              onPickFromLibrary={() => setLibraryPickerOpen(true)}
               maxImageSizeMb={MAX_IMAGE_SIZE_MB}
               maxVideoSizeMb={MAX_VIDEO_SIZE_MB}
               showPasteHint
@@ -1653,6 +1675,9 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
         </div>
       );
     })()}
+    {libraryPickerOpen && (
+      <MediaLibraryPicker onClose={() => setLibraryPickerOpen(false)} onPick={addFromLibrary} />
+    )}
     </>
   );
 }

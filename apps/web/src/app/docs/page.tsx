@@ -82,6 +82,7 @@ const NAV = [
       { label: "Tumblr", id: "tumblr" },
       { label: "Lemmy", id: "lemmy" },
       { label: "TikTok", id: "tiktok" },
+      { label: "Google Business Profile", id: "googlebusiness" },
     ],
   },
   {
@@ -623,6 +624,9 @@ pnpm install`}</CopyCode>
                   <tr><td><span className="doc-inline-code">TIKTOK_CLIENT_KEY</span></td><td>TikTok only</td><td>TikTok app client key from developers.tiktok.com.</td></tr>
                   <tr><td><span className="doc-inline-code">TIKTOK_CLIENT_SECRET</span></td><td>TikTok only</td><td>TikTok app client secret.</td></tr>
                   <tr><td><span className="doc-inline-code">TIKTOK_REDIRECT_URI</span></td><td>TikTok only</td><td>OAuth callback URL. Must match exactly what is registered in the TikTok developer portal.</td></tr>
+                  <tr><td><span className="doc-inline-code">GOOGLEBUSINESS_CLIENT_ID</span></td><td>Google Business Profile only</td><td>Google OAuth client ID, separate from <code>GOOGLE_CLIENT_ID</code> above.</td></tr>
+                  <tr><td><span className="doc-inline-code">GOOGLEBUSINESS_CLIENT_SECRET</span></td><td>Google Business Profile only</td><td>Google OAuth client secret.</td></tr>
+                  <tr><td><span className="doc-inline-code">GOOGLEBUSINESS_REDIRECT_URI</span></td><td>Google Business Profile only</td><td>OAuth callback URL registered in Google Cloud Console.</td></tr>
                 </tbody>
               </table></div>
 
@@ -1007,6 +1011,33 @@ TIKTOK_REDIRECT_URI="https://your-domain.com/auth/tiktok/callback"`}</pre>
               </ol>
               <Callout type="warn">
                 TikTok requires app review before posts can be made to public accounts. During review, your TikTok account must be set to <strong>Private</strong> and posts will be visible only to you. Once TikTok approves the app, posts go public and the account can be set back to public.
+              </Callout>
+
+              {/* ── Google Business Profile ── */}
+              <h3 className="doc-h2" id="googlebusiness">Google Business Profile</h3>
+              <p className="doc-p">
+                Posthive posts <strong>text updates</strong> (up to 1,500 characters) with an optional single image to a Google Business Profile <strong>location</strong>, using the Business Profile API v4.
+              </p>
+              <Callout type="warn">
+                The Business Profile API is gated by Google — you must apply and be approved before any API calls succeed, even with a valid OAuth client. Apply at <a href="https://support.google.com/business/contact/api_default" target="_blank" rel="noopener noreferrer" className="doc-link">support.google.com/business/contact/api_default</a>. This can take some time; do it before setting anything else up.
+              </Callout>
+              <ol className="doc-ol">
+                <li className="doc-li">Go to <a href="https://console.cloud.google.com" target="_blank" rel="noreferrer" className="doc-link">console.cloud.google.com</a> and open (or create) a project.</li>
+                <li className="doc-li">Enable the <strong>My Business Account Management API</strong>, <strong>My Business Business Information API</strong>, and <strong>My Business API</strong> (requires the approval above).</li>
+                <li className="doc-li">Create an OAuth 2.0 client (Web application). Under <strong>Authorized redirect URIs</strong> add <span className="doc-inline-code">https://your-domain.com/auth/googlebusiness/callback</span>.</li>
+                <li className="doc-li">Add to your <code>.env</code>:</li>
+              </ol>
+              <pre className="doc-pre">{`GOOGLEBUSINESS_CLIENT_ID="your-client-id.apps.googleusercontent.com"
+GOOGLEBUSINESS_CLIENT_SECRET="your-client-secret"
+GOOGLEBUSINESS_REDIRECT_URI="https://your-domain.com/auth/googlebusiness/callback"`}</pre>
+              <ol className="doc-ol" start={5}>
+                <li className="doc-li">Go to <strong>Accounts</strong> in Posthive → click <strong>Connect Google Business Profile</strong> → approve the OAuth prompt.</li>
+              </ol>
+              <p className="doc-p">
+                If your Google account manages multiple locations, Posthive connects the <strong>first location</strong> it finds. To post to a different location, connect that location's Google account instead.
+              </p>
+              <Callout type="info">
+                No video, carousel, or comment-automation support — Google's Local Posts API only accepts a single text + image post per call.
               </Callout>
 
               {/* ── Scheduling posts ── */}

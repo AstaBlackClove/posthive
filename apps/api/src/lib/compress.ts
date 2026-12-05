@@ -8,6 +8,9 @@ const PLATFORM_LIMITS: Record<string, CompressOptions> = {
   bluesky:  { maxBytes: 976_562,  maxWidth: 2048, maxHeight: 2048 }, // ~0.95 MB (Bluesky rejects at 1 MB)
   threads:  { maxBytes: 8_000_000, maxWidth: 4096, maxHeight: 4096 },
   linkedin: { maxBytes: 5_000_000, maxWidth: 4096, maxHeight: 4096 },
+  // Media Library isn't tied to one platform yet — keep near-original quality (generous cap,
+  // not the strictest platform's limit) so a later per-platform compress still has room to work with.
+  library:  { maxBytes: 10_000_000, maxWidth: 4096, maxHeight: 4096 },
 };
 
 /**
@@ -22,15 +25,21 @@ export async function compressForPlatform(
   const opts = PLATFORM_LIMITS[platform];
   if (!opts) return { buffer, mimeType }; // unknown platform — pass through
 
-  // Already fits — skip processing
-  if (buffer.length <= opts.maxBytes && !opts.maxWidth) {
-    return { buffer, mimeType };
-  }
-
   // lazy-load sharp: libvips native lib (~60MB) loads only on first actual upload
   const sharp = (await import("sharp")).default;
 
   const isGif = mimeType === "image/gif";
+
+  // Phone photos carry an EXIF orientation tag instead of rotating pixels. sharp drops that
+  // tag on output by default, so a buffer that's already small enough to skip processing would
+  // still render sideways. Check orientation before deciding whether to skip.
+  const meta = isGif ? undefined : await sharp(buffer).metadata();
+  const needsRotation = !isGif && (meta!.orientation ?? 1) !== 1;
+
+  // Already fits and upright — skip processing
+  if (buffer.length <= opts.maxBytes && !opts.maxWidth && !needsRotation) {
+    return { buffer, mimeType };
+  }
 
   // GIFs: can't compress without losing animation, just cap dimensions
   if (isGif) {
@@ -41,16 +50,15 @@ export async function compressForPlatform(
     return { buffer: resized, mimeType: "image/gif" };
   }
 
-  // For JPEG/PNG/WebP: resize first, then iteratively reduce quality until it fits
-  let img = sharp(buffer).resize(
+  // For JPEG/PNG/WebP: rotate upright per EXIF, resize, then iteratively reduce quality until it fits
+  let img = sharp(buffer).rotate().resize(
     opts.maxWidth ?? 4096,
     opts.maxHeight ?? 4096,
     { fit: "inside", withoutEnlargement: true }
   );
 
   // Convert PNG to JPEG for much better compression (unless it has transparency)
-  const meta = await sharp(buffer).metadata();
-  const hasAlpha = meta.hasAlpha && mimeType === "image/png";
+  const hasAlpha = meta!.hasAlpha && mimeType === "image/png";
 
   let quality = 85;
   let outputMime = hasAlpha ? "image/png" : "image/jpeg";

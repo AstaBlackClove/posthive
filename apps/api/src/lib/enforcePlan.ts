@@ -9,7 +9,7 @@ import type { PrismaClient } from "@prisma/client";
  * "overrides"  — checks allowOverrides flag (Pro/Team only)
  * "seats"      — checks team member seat limit (Team plan only allows invites)
  */
-export type PlanResource = "accounts" | "scheduling" | "reels" | "overrides" | "seats" | "libraries" | "libraryItems";
+export type PlanResource = "accounts" | "scheduling" | "reels" | "overrides" | "seats" | "libraries" | "libraryItems" | "mediaAssets";
 
 export interface PlanError {
   error: string;
@@ -39,6 +39,7 @@ export async function enforcePlan(
       allowOverrides: true,
       customMaxLibraries: true,
       customMaxLibraryItems: true,
+      customMaxMediaAssets: true,
       _count: { select: { accounts: true, members: true, contentLibraries: true } },
     },
   });
@@ -164,6 +165,47 @@ export async function enforcePlan(
     }
   }
 
+  if (resource === "mediaAssets") {
+    const maxMediaAssets = workspace.customMaxMediaAssets ?? plan.maxMediaAssets;
+    const assetCount = await db.mediaAsset.count({ where: { workspaceId } });
+    if (assetCount >= maxMediaAssets) {
+      return {
+        error: maxMediaAssets === 0
+          ? "Media Library is not available on your current plan. Upgrade to use this feature."
+          : `You've reached your media library limit of ${maxMediaAssets.toLocaleString()} assets. Delete some or upgrade your plan.`,
+        code: "PLAN_LIMIT",
+        upgradeRequired: true,
+      };
+    }
+  }
+
+  return null;
+}
+
+// Checked separately from enforcePlan("mediaAssets") because the file's byte size is only
+// known after the upload/download buffer is read, not at the cheap pre-check before it.
+export async function checkMediaStorageQuota(
+  workspaceId: string,
+  incomingBytes: number,
+  db: TxClient = prisma,
+): Promise<PlanError | null> {
+  if (process.env.ENABLE_BILLING !== "true") return null;
+
+  const workspace = await db.workspace.findUnique({ where: { id: workspaceId }, select: { plan: true } });
+  if (!workspace) return { error: "Workspace not found", code: "CANCELLED", upgradeRequired: false };
+
+  const plan = getPlan(workspace.plan);
+  const maxBytes = plan.maxMediaStorageMb * 1_000_000;
+  const { _sum } = await db.mediaAsset.aggregate({ where: { workspaceId }, _sum: { size: true } });
+  const usedBytes = _sum.size ?? 0;
+
+  if (usedBytes + incomingBytes > maxBytes) {
+    return {
+      error: `This would put you over your media library storage limit of ${(maxBytes / 1_000_000_000).toFixed(1)} GB. Delete some assets or upgrade your plan.`,
+      code: "PLAN_LIMIT",
+      upgradeRequired: true,
+    };
+  }
   return null;
 }
 
