@@ -117,6 +117,7 @@ const PLATFORMS: Record<string, PlatformData> = {
       { title: "First comment automation is a Bluesky superpower", desc: "Schedule a reply to your own post that fires the moment it goes live. Use it for a link you couldn't fit in 300 chars, a thread continuation, or a CTA. No other tool does this on Bluesky." },
     ],
     faq: [
+      { q: "Is Bluesky free to use?", a: "Yes, Bluesky itself is completely free with no paid tiers. Posthive, the scheduler on this page, is a separate tool with its own free 14-day trial — no credit card required — if you want to schedule your Bluesky posts in advance." },
       { q: "Does Posthive support Bluesky threads?", a: "Posthive supports first comment automation on Bluesky — you can schedule a reply that posts immediately after your main post. Full thread scheduling (multiple replies in sequence) is on the roadmap." },
       { q: "Do I need to share my Bluesky password?", a: "No. You generate an app password inside Bluesky settings (Settings → Privacy and Security → App Passwords). This is a separate, revocable credential — your main password is never shared." },
       { q: "What happens if my post fails to publish?", a: "Posthive retries automatically. If the post still fails, the job is marked as failed and you get a visible error in your Posts dashboard so you can re-schedule." },
@@ -256,6 +257,7 @@ const PLATFORMS: Record<string, PlatformData> = {
       { title: "First comment on Mastodon", desc: "Schedule a reply to your own toot that fires immediately after the main post. Use it for content warnings, links, or a thread continuation — exactly the way power users do it manually, but automated." },
     ],
     faq: [
+      { q: "Is Mastodon free to use?", a: "Yes, Mastodon is free and open-source — most instances don't charge, though some rely on donations. Posthive, the scheduler on this page, is a separate tool with its own free 14-day trial — no credit card required — for scheduling posts to your instance." },
       { q: "Which Mastodon instances does Posthive support?", a: "Any instance running Mastodon 3.0 or later. This includes mastodon.social, fosstodon.org, hachyderm.io, infosec.exchange, and thousands of others. Posthive registers an OAuth app on your instance automatically." },
       { q: "Is my Mastodon account safe?", a: "Yes. Posthive uses standard OAuth — no password is ever shared. You approve access directly on your instance's login page. You can revoke access anytime from your Mastodon settings." },
       { q: "Can I connect multiple Mastodon accounts from different instances?", a: "Yes. Each account is connected separately. You can have accounts on mastodon.social, fosstodon.org, and any other instance all active in Posthive at the same time." },
