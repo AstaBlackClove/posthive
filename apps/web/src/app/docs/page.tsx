@@ -752,15 +752,13 @@ GOOGLE_REDIRECT_URI="https://your-domain.com/auth/google/callback"`}</CopyCode>
               {/* ── Mastodon ── */}
               <h3 className="doc-h2" id="mastodon">Mastodon</h3>
               <p className="doc-p">
-                Posthive works with any Mastodon instance. You register an application within your own instance and paste the credentials into Posthive.
+                Posthive works with <strong>any Mastodon instance</strong> (mastodon.social, fosstodon.org, hachyderm.io, or your own self-hosted server).
               </p>
               <h4 className="doc-h3">How to connect</h4>
               <ol className="doc-ul" style={{ listStyle: "decimal" }}>
-                <li className="doc-li">Log in to your Mastodon instance (e.g. <span className="doc-inline-code">mastodon.social</span>).</li>
-                <li className="doc-li">Go to <strong>Settings → Development → New application</strong>.</li>
-                <li className="doc-li">Give it a name, set the redirect URI to your Posthive callback URL, and enable the <span className="doc-inline-code">write:statuses</span> and <span className="doc-inline-code">write:media</span> scopes.</li>
-                <li className="doc-li">Copy the <strong>Client key</strong> and <strong>Client secret</strong>.</li>
-                <li className="doc-li">Click <strong>Connect Mastodon</strong> in Posthive, enter your instance URL and the credentials.</li>
+                <li className="doc-li">Have an account on any Mastodon instance (e.g. <span className="doc-inline-code">mastodon.social</span>).</li>
+                <li className="doc-li">Set <span className="doc-inline-code">MASTODON_REDIRECT_URI</span> in your env to <span className="doc-inline-code">https://your-domain.com/auth/mastodon/callback</span>. No client ID/secret needed — Posthive registers an OAuth app dynamically on each instance.</li>
+                <li className="doc-li">Go to <strong>Accounts</strong>, click <strong>Connect Mastodon</strong>, enter your instance URL, and approve access.</li>
               </ol>
 
               {/* ── Pixelfed ── */}

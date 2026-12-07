@@ -365,6 +365,10 @@ model OAuthState {
   pixelfedClientId     String?
   pixelfedClientSecret String?
 
+  // Mastodon dynamic client registration — encrypted, set only for the mastodon flow
+  mastodonClientId     String?
+  mastodonClientSecret String?
+
   @@index([nonce])
 }
 

@@ -39,8 +39,6 @@ const LI_CLIENT_ID = process.env.LINKEDIN_CLIENT_ID!;
 const LI_CLIENT_SECRET = process.env.LINKEDIN_CLIENT_SECRET!;
 const LI_REDIRECT_URI = process.env.LINKEDIN_REDIRECT_URI!;
 
-const MASTO_CLIENT_ID = process.env.MASTODON_CLIENT_ID!;
-const MASTO_CLIENT_SECRET = process.env.MASTODON_CLIENT_SECRET!;
 const MASTO_REDIRECT_URI = process.env.MASTODON_REDIRECT_URI!;
 const MASTODON_SCOPES = "read:accounts write:statuses write:media";
 
@@ -583,14 +581,42 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       return reply.status(400).send({ error: "Invalid Mastodon instance" });
     }
 
+    // Dynamically register app on the instance — Mastodon client_id/secret are
+    // scoped to the instance that issued them and cannot be reused elsewhere.
+    console.log(`[mastodon] registering app on ${instanceUrl} with redirect_uri=${MASTO_REDIRECT_URI}`);
+    const appRes = await fetch(`${instanceUrl}/api/v1/apps`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        client_name: "Posthive",
+        redirect_uris: MASTO_REDIRECT_URI,
+        scopes: MASTODON_SCOPES,
+        website: process.env.WEB_URL ?? "https://posthive.co",
+      }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!appRes.ok) {
+      const body = await appRes.text();
+      console.error(`[mastodon] app registration failed: ${appRes.status} ${body}`);
+      return reply.redirect(`${WEB_URL}/accounts?error=mastodon_registration_failed`);
+    }
+    const mastoApp = await appRes.json() as { client_id: string; client_secret: string };
+
     const nonce = randomBytes(32).toString("hex");
     await prisma.oAuthState.create({
-      data: { userId, nonce, expiresAt: new Date(Date.now() + 10 * 60 * 1000) },
+      data: {
+        userId,
+        nonce,
+        expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+        // Store client credentials server-side — never put client_secret in the state URL
+        mastodonClientId: encrypt(mastoApp.client_id),
+        mastodonClientSecret: encrypt(mastoApp.client_secret),
+      },
     });
     const state = Buffer.from(JSON.stringify({ userId, nonce, instanceUrl })).toString("base64url");
 
     const url = new URL(`${instanceUrl}/oauth/authorize`);
-    url.searchParams.set("client_id", MASTO_CLIENT_ID);
+    url.searchParams.set("client_id", mastoApp.client_id);
     url.searchParams.set("redirect_uri", MASTO_REDIRECT_URI);
     url.searchParams.set("response_type", "code");
     url.searchParams.set("scope", MASTODON_SCOPES);
@@ -614,9 +640,11 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     }
 
     const storedState = await prisma.oAuthState.findFirst({ where: { userId, nonce } });
-    if (!storedState || storedState.expiresAt < new Date()) {
+    if (!storedState || storedState.expiresAt < new Date() || !storedState.mastodonClientId || !storedState.mastodonClientSecret) {
       return reply.redirect(`${WEB_URL}/accounts?error=state_expired`);
     }
+    const clientId = decrypt(storedState.mastodonClientId);
+    const clientSecret = decrypt(storedState.mastodonClientSecret);
     await prisma.oAuthState.delete({ where: { id: storedState.id } });
 
     // Re-validate instanceUrl from state — state is unsigned, so must re-check SSRF blocklist
@@ -628,8 +656,8 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        client_id: MASTO_CLIENT_ID,
-        client_secret: MASTO_CLIENT_SECRET,
+        client_id: clientId,
+        client_secret: clientSecret,
         redirect_uri: MASTO_REDIRECT_URI,
         grant_type: "authorization_code",
         code,
