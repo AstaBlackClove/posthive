@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "User" ADD COLUMN "reviewAskCount" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "User" ADD COLUMN "lastReviewAskAt" TIMESTAMP(3);
+ALTER TABLE "User" ADD COLUMN "reviewOptOutAt" TIMESTAMP(3);

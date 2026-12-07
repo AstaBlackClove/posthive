@@ -32,6 +32,11 @@ model User {
   expiryNudgeSentAt  DateTime?
   day14WinbackSentAt DateTime?
 
+  // Review/testimonial ask — shown in-app to paying users, throttled like the Postiz blueprint
+  reviewAskCount  Int       @default(0)
+  lastReviewAskAt DateTime?
+  reviewOptOutAt  DateTime?
+
   // Active workspace — which workspace is currently selected for this user
   activeWorkspaceId String?
   activeWorkspace   Workspace? @relation("UserActiveWorkspace", fields: [activeWorkspaceId], references: [id])

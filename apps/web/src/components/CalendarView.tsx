@@ -271,6 +271,7 @@ const DARK_CSS = `
     border-radius: 12px !important;
     overflow: hidden !important;
     box-shadow: 0 8px 32px rgba(0,0,0,0.5) !important;
+    z-index: 20 !important; /* below Edit Post modal (zIndex 1000) — FullCalendar's default beats it */
   }
   .fc-dark .fc-popover-header {
     background: #161616 !important;

@@ -539,6 +539,83 @@ export async function userRoutes(app: FastifyInstance): Promise<void> {
     return reply.send({ ok: true });
   });
 
+  // ── Review/testimonial ask ───────────────────────────────────────────────
+  // Throttled in-app prompt for paying users: 30 days since signup, proof of
+  // real use (5+ published posts), max 3 asks ever, 45 days apart, respects opt-out.
+  const REVIEW_MIN_ACCOUNT_AGE_DAYS = 15;
+  const REVIEW_MIN_PUBLISHED_POSTS = 5;
+  const REVIEW_MAX_ASKS = 3;
+  const REVIEW_ASK_INTERVAL_DAYS = 45;
+
+  app.get("/user/review-prompt", { preHandler: [withAuth] }, async (req, reply) => {
+    const { id: userId } = getUser(req);
+    const workspaceId = getWorkspaceId(req);
+
+    const [user, ws] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: userId },
+        select: { createdAt: true, reviewAskCount: true, lastReviewAskAt: true, reviewOptOutAt: true },
+      }),
+      prisma.workspace.findUnique({ where: { id: workspaceId }, select: { plan: true, planStatus: true } }),
+    ]);
+    if (!user) return reply.status(404).send({ error: "User not found" });
+
+    // Self-hosted (no billing) never asks for a posthive.co review — there's nothing to review.
+    if (process.env.ENABLE_BILLING !== "true") return reply.send({ shouldAsk: false });
+
+    const isPaying = ws?.planStatus === "active" && ws.plan !== "cancelled";
+    const accountOldEnough = Date.now() - user.createdAt.getTime() >= REVIEW_MIN_ACCOUNT_AGE_DAYS * 24 * 60 * 60 * 1000;
+    const notRecentlyAsked = !user.lastReviewAskAt
+      || Date.now() - user.lastReviewAskAt.getTime() >= REVIEW_ASK_INTERVAL_DAYS * 24 * 60 * 60 * 1000;
+
+    if (!isPaying || !accountOldEnough || user.reviewOptOutAt || user.reviewAskCount >= REVIEW_MAX_ASKS || !notRecentlyAsked) {
+      return reply.send({ shouldAsk: false });
+    }
+
+    const publishedCount = await prisma.postJobTarget.count({
+      where: {
+        status: { in: ["post_done", "comment_done"] },
+        postJob: { userId, workspaceId },
+      },
+    });
+    if (publishedCount < REVIEW_MIN_PUBLISHED_POSTS) {
+      return reply.send({ shouldAsk: false });
+    }
+
+    // Shown now — mark the ask so it's throttled from this point, regardless of how the user responds.
+    // Guarded on the unchanged count/timestamp (like verify-pending's attempt spend above) so two
+    // concurrent requests (two open tabs) can't both pass the gate and double-spend the ask budget.
+    const spent = await prisma.user.updateMany({
+      where: { id: userId, reviewAskCount: user.reviewAskCount, lastReviewAskAt: user.lastReviewAskAt },
+      data: { reviewAskCount: { increment: 1 }, lastReviewAskAt: new Date() },
+    });
+    if (spent.count === 0) return reply.send({ shouldAsk: false });
+
+    return reply.send({ shouldAsk: true, reviewUrl: process.env.REVIEW_SITE_URL ?? null });
+  });
+
+  app.post("/user/review-prompt/respond", { preHandler: [withAuth] }, async (req, reply) => {
+    const { id: userId } = getUser(req);
+    const workspaceId = getWorkspaceId(req);
+    const { action, message } = req.body as { action?: "testimonial" | "dismiss" | "optout"; message?: string };
+
+    if (action === "optout") {
+      await prisma.user.update({ where: { id: userId }, data: { reviewOptOutAt: new Date() } });
+      return reply.send({ ok: true });
+    }
+
+    if (action === "testimonial") {
+      const text = message?.trim();
+      if (!text) return reply.status(400).send({ error: "Message required" });
+      await prisma.feedback.create({
+        data: { userId, workspaceId, type: "testimonial", message: text },
+      });
+      return reply.send({ ok: true });
+    }
+
+    return reply.send({ ok: true }); // dismiss — nothing to record, already throttled by the GET
+  });
+
   // Public stats — no auth, cached 6h in memory.
   // TTL is long because this is a vanity counter — staleness is fine.
   // A single in-flight promise prevents concurrent requests from all hitting DB.
