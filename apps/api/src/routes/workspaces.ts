@@ -74,21 +74,26 @@ export async function workspaceRoutes(app: FastifyInstance): Promise<void> {
     const parsed = createBody.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
 
-    // Block if user already has a cancelled or previously-paid workspace (trial abuse)
-    const existingCancelledOrPaid = await prisma.workspace.findFirst({
-      where: {
-        members: { some: { userId } },
-        OR: [
-          { planStatus: "cancelled" },
-          { planStatus: "on_hold" },
-          { plan: { in: ["creator", "pro", "team"] } },
-          { allowTrial: false },
-        ],
-      },
-      select: { id: true },
-    });
-    if (existingCancelledOrPaid) {
-      return reply.status(403).send({ error: "You already have an existing subscription. Please resubscribe from your billing page." });
+    // Trial-abuse guard (self-hosted has no billing, so no restriction there).
+    // A paying customer (active creator/pro/team) is free to spin up more
+    // workspaces — only block a second concurrent trial, or re-trialing after
+    // a cancelled/on-hold/disabled-trial workspace.
+    if (process.env.ENABLE_BILLING === "true") {
+      const existingTrialOrBlocked = await prisma.workspace.findFirst({
+        where: {
+          members: { some: { userId } },
+          OR: [
+            { planStatus: "trialing" },
+            { planStatus: "cancelled" },
+            { planStatus: "on_hold" },
+            { allowTrial: false },
+          ],
+        },
+        select: { id: true },
+      });
+      if (existingTrialOrBlocked) {
+        return reply.status(403).send({ error: "You already have a trial or inactive workspace. Upgrade it or resolve its billing before creating another." });
+      }
     }
 
     const trialEndsAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
