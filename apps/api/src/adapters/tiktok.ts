@@ -8,6 +8,7 @@
  */
 
 import type { Account } from "@prisma/client";
+import { downloadAndStoreAvatar } from "../lib/avatarStore.js";
 import { decrypt, encrypt } from "../lib/encryption.js";
 import { prisma } from "../lib/prisma.js";
 import { getMediaBuffer, type StorageAdapter } from "../lib/storage.js";
@@ -79,6 +80,7 @@ export const tiktokAdapter: PlatformAdapter = {
   name: "tiktok",
 
   async refreshTokenIfNeeded(account: Account): Promise<Account> {
+    account = await healTikTokAvatarIfStale(account);
     const creds = getCredentials(account);
     if (Date.now() < creds.expiresAt - 5 * 60 * 1000) return account;
     console.log(`[tiktok] refreshing token for account ${account.id}`);
@@ -180,6 +182,24 @@ export const tiktokAdapter: PlatformAdapter = {
     throw new Error("TikTok does not support first comments via API");
   },
 };
+
+// downloadAndStoreAvatar falls back to the live TikTok URL on download failure — that URL is
+// signed and time-limited (x-expires), so a failed first download leaves the account stuck on
+// an avatar that eventually 403s forever. Retry the download on every token-refresh pass until
+// it lands on our own storage (cheap no-op once it has — PUBLIC_API_URL prefix check below).
+async function healTikTokAvatarIfStale(account: Account): Promise<Account> {
+  const apiBase = process.env.PUBLIC_API_URL ?? `http://localhost:${process.env.PORT ?? 3001}`;
+  if (!account.avatarUrl || account.avatarUrl.startsWith(apiBase)) return account;
+  try {
+    const { creatorAvatarUrl } = await fetchTikTokCreatorInfo(account);
+    const stored = await downloadAndStoreAvatar(creatorAvatarUrl);
+    if (!stored || stored === account.avatarUrl) return account;
+    return prisma.account.update({ where: { id: account.id }, data: { avatarUrl: stored } });
+  } catch (err) {
+    console.warn(`[tiktok] avatar heal failed for account ${account.id}:`, err);
+    return account;
+  }
+}
 
 export interface TikTokCreatorInfo {
   creatorNickname: string;
