@@ -1442,14 +1442,14 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
       {showCustomize && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ backgroundColor: "rgba(0,0,0,0.7)" }}
           onClick={e => { if (e.target === e.currentTarget) setShowCustomize(false); }}>
-          <div data-customize-scroll className="w-full max-w-lg rounded-2xl p-6" style={{ backgroundColor: "#111111", border: "1px solid #2a2a2a", maxHeight: "80vh", overflowY: "auto" }}>
-            <div className="flex items-center justify-between mb-5">
+          <div className="w-full max-w-lg rounded-2xl flex flex-col" style={{ backgroundColor: "#111111", border: "1px solid #2a2a2a", maxHeight: "80vh" }}>
+            <div className="flex items-center justify-between p-6 pb-5">
               <h2 className="text-sm font-bold" style={{ color: "#ededed" }}>Customize per platform</h2>
               <button type="button" onClick={() => setShowCustomize(false)} className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-white/5" style={{ color: "#666" }}>
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>
               </button>
             </div>
-            <div className="space-y-2">
+            <div data-customize-scroll className="space-y-2 px-6 overflow-y-auto">
               {selectedAccounts.filter(a => a.platform !== "youtube" && a.platform !== "pinterest").map(a => {
                 const hasOverride = a.id in perAccountOverrides;
                 const override = perAccountOverrides[a.id];
@@ -1509,7 +1509,7 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
                 );
               })}
             </div>
-            <div className="flex justify-end pt-4">
+            <div className="flex justify-end p-6 pt-4">
               <button type="button" onClick={() => setShowCustomize(false)}
                 className="px-4 py-2 rounded-xl text-sm font-semibold"
                 style={{ backgroundColor: "#ffffff", color: "#0a0a0a" }}>Done</button>

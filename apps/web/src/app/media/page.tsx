@@ -327,14 +327,14 @@ export default function MediaPage() {
         <div className="flex items-center gap-2 flex-shrink-0">
           {selectMode ? (
             <>
-              <span className="text-xs" style={{ color: MUTED }}>{selectedIds.size} selected</span>
+              <span className="text-xs hidden sm:inline" style={{ color: MUTED }}>{selectedIds.size} selected</span>
               <button
                 onClick={handleBulkDelete}
                 disabled={selectedIds.size === 0}
-                className="text-xs font-semibold px-3 py-1.5 rounded-lg disabled:opacity-50"
+                className="text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-lg disabled:opacity-50"
                 style={{ backgroundColor: "#ef4444", color: "#fff" }}
               >
-                Delete
+                Delete{selectedIds.size > 0 ? ` (${selectedIds.size})` : ""}
               </button>
               <button
                 onClick={() => { setSelectMode(false); setSelectedIds(new Set()); }}
@@ -348,39 +348,112 @@ export default function MediaPage() {
             <>
               <button
                 onClick={() => setSelectMode(true)}
-                className="text-xs font-medium px-2.5 py-1.5 rounded-lg hover:opacity-80"
+                title="Select"
+                className="flex items-center gap-1.5 text-xs font-medium px-2 sm:px-2.5 py-1.5 rounded-lg hover:opacity-80"
                 style={{ backgroundColor: "#1a1a1a", color: TEXT, border: `1px solid ${BORDER}` }}
               >
-                Select
+                <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span className="hidden sm:inline">Select</span>
               </button>
               <button
                 onClick={() => setView(view === "grid" ? "list" : "grid")}
-                className="text-xs font-medium px-2.5 py-1.5 rounded-lg hover:opacity-80"
+                title={view === "grid" ? "List view" : "Grid view"}
+                className="flex items-center gap-1.5 text-xs font-medium px-2 sm:px-2.5 py-1.5 rounded-lg hover:opacity-80"
                 style={{ backgroundColor: "#1a1a1a", color: TEXT, border: `1px solid ${BORDER}` }}
               >
-                {view === "grid" ? "List view" : "Grid view"}
+                <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+                <span className="hidden sm:inline">{view === "grid" ? "List view" : "Grid view"}</span>
               </button>
               <button
                 onClick={() => setStorageDialogOpen(true)}
                 disabled={importingDrive}
-                className="flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg hover:opacity-80 disabled:opacity-50"
+                title="Connect"
+                className="flex items-center gap-1.5 text-xs font-medium px-2 sm:px-2.5 py-1.5 rounded-lg hover:opacity-80 disabled:opacity-50"
                 style={{ backgroundColor: "#1a1a1a", color: TEXT, border: `1px solid ${BORDER}` }}
               >
-                {importingDrive ? "Importing…" : "Connect"}
+                <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                </svg>
+                <span className="hidden sm:inline">{importingDrive ? "Importing…" : "Connect"}</span>
               </button>
               <button
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading}
-                className="text-xs font-semibold px-3 py-1.5 rounded-lg disabled:opacity-50"
+                title="Upload"
+                className="flex items-center gap-1.5 text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-lg disabled:opacity-50"
                 style={{ backgroundColor: "#ffffff", color: "#0a0a0a" }}
               >
-                {uploading ? "Uploading…" : "Upload"}
+                <svg className="w-4 h-4 flex-shrink-0 sm:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+                <span className="hidden sm:inline">{uploading ? "Uploading…" : "Upload"}</span>
               </button>
             </>
           )}
           <input ref={fileInputRef} type="file" multiple accept="image/*,video/*" className="hidden"
             onChange={(e) => handleUpload(e.target.files)} />
         </div>
+      </div>
+
+      {/* Folder picker — mobile (sidebar below is desktop-only) */}
+      <div className="flex md:hidden items-center gap-2 px-4 py-2 overflow-x-auto flex-shrink-0"
+        style={{ borderBottom: `1px solid ${BORDER}` }}>
+        <button
+          onClick={() => setActiveFolder(null)}
+          className="flex-shrink-0 text-xs font-medium px-3 py-1.5 rounded-full whitespace-nowrap"
+          style={{
+            backgroundColor: activeFolder === null ? "rgba(91,99,211,0.15)" : "#1a1a1a",
+            color: activeFolder === null ? ACCENT : TEXT,
+            border: `1px solid ${activeFolder === null ? ACCENT : BORDER}`,
+          }}
+        >
+          All media
+        </button>
+        {folders.map((f) => (
+          <span
+            key={f.id}
+            className="flex-shrink-0 flex items-center gap-1.5 text-xs font-medium pl-3 pr-1.5 py-1.5 rounded-full whitespace-nowrap"
+            style={{
+              backgroundColor: activeFolder === f.id ? "rgba(91,99,211,0.15)" : "#1a1a1a",
+              color: activeFolder === f.id ? ACCENT : TEXT,
+              border: `1px solid ${activeFolder === f.id ? ACCENT : BORDER}`,
+            }}
+          >
+            <button onClick={() => setActiveFolder(f.id)}>{f.name}</button>
+            <button
+              onClick={() => handleDeleteFolder(f.id)}
+              title="Delete folder"
+              className="w-4 h-4 flex items-center justify-center rounded-full hover:text-red-400"
+              style={{ color: MUTED }}
+            >
+              ✕
+            </button>
+          </span>
+        ))}
+        {addingFolder ? (
+          <input
+            autoFocus
+            value={newFolderName}
+            onChange={(e) => setNewFolderName(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && handleCreateFolder()}
+            onBlur={() => { if (!newFolderName.trim()) setAddingFolder(false); }}
+            placeholder="Folder name"
+            className="flex-shrink-0 w-28 text-xs rounded-full px-3 py-1.5 focus:outline-none"
+            style={{ backgroundColor: "#1a1a1a", color: TEXT, border: `1px solid ${BORDER}` }}
+          />
+        ) : (
+          <button
+            onClick={() => setAddingFolder(true)}
+            className="flex-shrink-0 text-xs font-medium px-3 py-1.5 rounded-full whitespace-nowrap"
+            style={{ backgroundColor: "#1a1a1a", color: MUTED, border: `1px solid ${BORDER}` }}
+          >
+            + Folder
+          </button>
+        )}
       </div>
 
       <div className="flex flex-1 overflow-hidden">
