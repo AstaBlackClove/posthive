@@ -134,11 +134,69 @@ async function waitForContainer(userId: string, token: string, containerId: stri
   throw new Error("Instagram media container timed out");
 }
 
-async function publishContainer(userId: string, token: string, containerId: string): Promise<string> {
-  const res = await apiPost<{ id: string }>(
-    `/${userId}/media_publish`, token, { creation_id: containerId }
+// IG subcode 2207032 ("Create media fail, please re-create media") is a known flaky
+// infra issue, confirmed by Postiz hitting the same thing — retrying usually works.
+function errorSubcode(err: unknown): string | undefined {
+  if (!(err instanceof Error)) return undefined;
+  try {
+    return (JSON.parse(err.message) as { error_subcode?: number }).error_subcode?.toString();
+  } catch {
+    return undefined;
+  }
+}
+
+async function createMediaContainer(userId: string, token: string, body: Record<string, string>): Promise<{ id: string }> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await apiPost<{ id: string }>(`/${userId}/media`, token, body);
+    } catch (err) {
+      if (errorSubcode(err) !== "2207032" || attempt >= 3) throw err;
+      await new Promise((r) => setTimeout(r, 5000));
+    }
+  }
+}
+
+// The container ID is not the published media's ID — Instagram hands back a
+// different ID from media_publish. When we only know the container published,
+// find the real media ID by matching the most recent upload's caption AND
+// timestamp — caption alone isn't enough: the worker runs multiple jobs at
+// once (see worker.ts concurrency), so two posts to the same account can land
+// within the same window. Refuse to guess (and throw instead) when there's
+// nothing to match against or nothing matches.
+async function findJustPublishedMediaId(userId: string, token: string, expectedCaption: string | undefined): Promise<string | undefined> {
+  if (!expectedCaption) return undefined;
+  const res = await apiGet<{ data: Array<{ id: string; timestamp: string; caption?: string }> }>(
+    `/${userId}/media`, token, { fields: "id,timestamp,caption", limit: "5" }
   );
-  return res.id;
+  const matches = res.data.filter((m) =>
+    m.caption === expectedCaption && Date.now() - new Date(m.timestamp).getTime() <= 120_000
+  );
+  // A duplicated post scheduled near the same time has the same caption too —
+  // with more than one match we can't tell which is ours, so don't guess.
+  return matches.length === 1 ? matches[0].id : undefined;
+}
+
+async function publishContainer(userId: string, token: string, containerId: string, caption: string | undefined): Promise<string> {
+  try {
+    const res = await apiPost<{ id: string }>(
+      `/${userId}/media_publish`, token, { creation_id: containerId }
+    );
+    return res.id;
+  } catch (err) {
+    if (errorSubcode(err) !== "2207032") throw err;
+    // The publish call can error with 2207032 even though Instagram actually
+    // published the container. Trust the container's own status instead of the error.
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      await new Promise((r) => setTimeout(r, 5000));
+      const status = await apiGet<{ status_code: string }>(`/${containerId}`, token, { fields: "status_code" });
+      if (status.status_code === "PUBLISHED") {
+        const mediaId = await findJustPublishedMediaId(userId, token, caption);
+        if (mediaId) return mediaId;
+        break;
+      }
+    }
+    throw err;
+  }
 }
 
 async function getPermalink(mediaId: string, token: string): Promise<string | undefined> {
@@ -196,9 +254,9 @@ export const instagramAdapter: PlatformAdapter = {
       const body: Record<string, string> = isStoryVideo
         ? { media_type: "STORIES", video_url: absoluteUrls[0] }
         : { media_type: "STORIES", image_url: absoluteUrls[0] };
-      const { id: containerId } = await apiPost<{ id: string }>(`/${userId}/media`, accessToken, body);
+      const { id: containerId } = await createMediaContainer(userId, accessToken, body);
       await waitForContainer(userId, accessToken, containerId);
-      const postId = await publishContainer(userId, accessToken, containerId);
+      const postId = await publishContainer(userId, accessToken, containerId, undefined); // stories carry no caption to match against
       return { platformPostId: postId, replyContext: { postId, userId }, permalink: await getPermalink(postId, accessToken) };
     }
 
@@ -226,9 +284,9 @@ export const instagramAdapter: PlatformAdapter = {
       if (instagramTrialReel) {
         body.trial_params = JSON.stringify({ graduation_strategy: instagramTrialGraduation ?? "MANUAL" });
       }
-      const { id: containerId } = await apiPost<{ id: string }>(`/${userId}/media`, accessToken, body);
+      const { id: containerId } = await createMediaContainer(userId, accessToken, body);
       await waitForContainer(userId, accessToken, containerId, 300_000); // 5 min for video processing
-      const postId = await publishContainer(userId, accessToken, containerId);
+      const postId = await publishContainer(userId, accessToken, containerId, text);
       return { platformPostId: postId, replyContext: { postId, userId }, permalink: await getPermalink(postId, accessToken) };
     }
 
@@ -247,7 +305,7 @@ export const instagramAdapter: PlatformAdapter = {
       if (text) body.caption = text;
       if (!isVid && altTexts?.[0]) body.accessibility_caption = altTexts[0];
       if (locationId) body.location_id = locationId;
-const res = await apiPost<{ id: string }>(`/${userId}/media`, accessToken, body);
+      const res = await createMediaContainer(userId, accessToken, body);
       containerId = res.id;
     } else {
       // Carousel — supports mixed image + video items
@@ -258,7 +316,7 @@ const res = await apiPost<{ id: string }>(`/${userId}/media`, accessToken, body)
             ? { media_type: "VIDEO", video_url: url, is_carousel_item: "true" }
             : { image_url: url, is_carousel_item: "true" };
           if (!isVid && altTexts?.[i]) body.accessibility_caption = altTexts[i];
-          const res = await apiPost<{ id: string }>(`/${userId}/media`, accessToken, body);
+          const res = await createMediaContainer(userId, accessToken, body);
           // Video items in carousels also need processing time
           if (isVid) await waitForContainer(userId, accessToken, res.id, 300_000);
           return res.id;
@@ -270,12 +328,12 @@ const res = await apiPost<{ id: string }>(`/${userId}/media`, accessToken, body)
       };
       if (text) carouselBody.caption = text;
       if (locationId) carouselBody.location_id = locationId;
-      const res = await apiPost<{ id: string }>(`/${userId}/media`, accessToken, carouselBody);
+      const res = await createMediaContainer(userId, accessToken, carouselBody);
       containerId = res.id;
     }
 
     await waitForContainer(userId, accessToken, containerId);
-    const postId = await publishContainer(userId, accessToken, containerId);
+    const postId = await publishContainer(userId, accessToken, containerId, text);
     return { platformPostId: postId, replyContext: { postId, userId }, permalink: await getPermalink(postId, accessToken) };
     }
   },
