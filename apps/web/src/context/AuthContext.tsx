@@ -1,7 +1,10 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
+import posthog from "posthog-js";
 import { getSession, logout as apiLogout, type AuthUser } from "../lib/auth";
+
+const ANALYTICS_ENABLED = process.env.NEXT_PUBLIC_ENABLE_ANALYTICS === "true" && !!process.env.NEXT_PUBLIC_POSTHOG_KEY;
 
 interface AuthContextValue {
   user: AuthUser | null;
@@ -23,11 +26,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const u = await getSession();
     setUser(u);
     setLoading(false);
+    if (ANALYTICS_ENABLED && u) posthog.identify(u.id, { email: u.email, name: u.name });
   }, []);
 
   const logout = useCallback(async () => {
     await apiLogout();
     setUser(null);
+    if (ANALYTICS_ENABLED) posthog.reset();
   }, []);
 
   useEffect(() => { refresh(); }, [refresh]);
