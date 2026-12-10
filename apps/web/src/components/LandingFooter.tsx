@@ -247,6 +247,7 @@ export function LandingFooter() {
                 ["/pricing", "Pricing"],
                 ["/blog", "Blog"],
                 ["/docs", "Docs"],
+                ["/connect/rakazo", "Connect Rakazo"],
                 ["https://github.com/AstaBlackClove/posthive", "GitHub"],
               ] as [string, string][]
             ).map(([href, label]) => (
