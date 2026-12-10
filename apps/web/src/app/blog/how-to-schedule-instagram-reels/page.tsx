@@ -254,6 +254,13 @@ export default function HowToScheduleInstagramReelsPage() {
             ))}
           </div>
 
+          <Callout color="#2a2a2a">
+            <p style={{ fontSize: 14, color: "#888", fontWeight: 700, margin: "0 0 6px" }}>Not sure what to film first?</p>
+            <p style={{ fontSize: 14, color: "#666", margin: 0 }}>
+              Batching only pays off if the Reels are worth watching. Scrptly runs a <a href="https://scrptly.io/" style={{ color: "#5b63d3", textDecoration: "none" }}>reel script generator</a> that breaks down what's actually working in your niche right now, hook, pacing, retention, and turns it into a script you can film from, rather than guessing at what to post next.
+            </p>
+          </Callout>
+
           <h2 style={{ fontSize: 24, fontWeight: 700, color: "#ededed", margin: "48px 0 16px", letterSpacing: "-0.02em" }}>
             How to schedule Instagram Reels with Posthive
           </h2>
