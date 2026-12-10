@@ -27,8 +27,5 @@
   },
   "dependencies": {
     "@fullcalendar/core": "^6.1.21"
-  },
-  "pnpm": {
-    "ignoredBuiltDependencies": ["core-js"]
   }
 }
