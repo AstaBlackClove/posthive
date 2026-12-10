@@ -16,6 +16,9 @@ overrides:
   # Pinned below latest — 7.3.2 was published too recently to clear Vercel's
   # minimum-release-age supply-chain check at deploy time.
   "fast-json-stringify@^7.0.0": "7.3.1"
+  # Pinned below latest — 1.458.x was published too recently to clear Vercel's
+  # minimum-release-age supply-chain check at deploy time.
+  "posthog-js": "1.457.14"
 
 # Allow postinstall build scripts for Prisma engines and esbuild.
 allowBuilds:

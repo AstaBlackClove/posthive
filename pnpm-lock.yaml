@@ -17,6 +17,7 @@ overrides:
   body-parser@^2.3.0: ^2.4.0
   hono@^4: ^4.13.17
   fast-json-stringify@^7.0.0: 7.3.1
+  posthog-js: 1.457.14
 
 importers:
 
@@ -212,8 +213,8 @@ importers:
         specifier: ^16.4.5
         version: 16.4.5(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       posthog-js:
-        specifier: ^1.458.1
-        version: 1.458.1(@types/react@18.3.31)(react@18.3.1)
+        specifier: 1.457.14
+        version: 1.457.14(@types/react@18.3.31)(react@18.3.1)
       react:
         specifier: ^18.3.1
         version: 18.3.1
@@ -998,8 +999,8 @@ packages:
     resolution: {integrity: sha512-+1VkjdD0QBLPodGrJUeqarH8VAIvQODIbwh9XpP5Syisf7YoQgsJKPNFoqqLQlu+VQ/tVSshMR6loPMn8U+dPg==}
     engines: {node: '>=14'}
 
-  '@posthog/browser-common@0.16.0':
-    resolution: {integrity: sha512-sfZ6VspVI4no0OXWOkuuz1nPHCkmCag3r/CgmVnsaVrQQ9i9PLsRAd9XDoCerXPBSBcfFfWUeU9n2spJ0vIOVA==}
+  '@posthog/browser-common@0.15.8':
+    resolution: {integrity: sha512-tG0obJQcMmyIRloqylxM9BuE5FAkhjKYveG/HIiv8zvnvBLgBDaKQ+Hl9qlTwPYxduOAdORRI7YxUaVpHUECVQ==}
 
   '@posthog/core@1.72.0':
     resolution: {integrity: sha512-bE2UohLar84aP2WnGyTAJi3+BWD1SAHF1VICKr9dsWB8L2JHyO2YJK8uG3WMVcGLi6Sr6fO/+XScagpCxSulrg==}
@@ -2425,8 +2426,8 @@ packages:
     resolution: {integrity: sha512-LJlKCCAUFKOuZxipUdYw1NzIITEsPcgyOG9LkvRJvuKj/bRzbuRY0ARXvL0pWGpsZvn8jku+LMep2eU0seHp8g==}
     engines: {node: ^10 || ^12 || >=14}
 
-  posthog-js@1.458.1:
-    resolution: {integrity: sha512-3ZbBMINHaSWCX42UuLRs0iz/SHdmUqLdS/icTfUaGnEmQEwsezbE+pgCAmBaMEkLkgIm9M/O/B/H53Xikua4OA==}
+  posthog-js@1.457.14:
+    resolution: {integrity: sha512-O7KS5dcFgqUcu9aUrgppW1DfwCXHcHvRi64O4xVJ/BaM14iAIZLtVEf7eM6aZyP0uKfn4RRMI8pZv4azToXhjw==}
     peerDependencies:
       '@types/react': '>=16.8.0'
       react: '>=16.8.0'
@@ -3699,7 +3700,7 @@ snapshots:
   '@pkgjs/parseargs@0.11.0':
     optional: true
 
-  '@posthog/browser-common@0.16.0':
+  '@posthog/browser-common@0.15.8':
     dependencies:
       '@posthog/core': 1.72.0
       '@posthog/types': 1.428.1
@@ -5149,9 +5150,9 @@ snapshots:
       picocolors: 1.1.1
       source-map-js: 1.2.2
 
-  posthog-js@1.458.1(@types/react@18.3.31)(react@18.3.1):
+  posthog-js@1.457.14(@types/react@18.3.31)(react@18.3.1):
     dependencies:
-      '@posthog/browser-common': 0.16.0
+      '@posthog/browser-common': 0.15.8
       '@posthog/core': 1.72.0
       '@posthog/types': 1.428.1
       core-js: 3.51.0
