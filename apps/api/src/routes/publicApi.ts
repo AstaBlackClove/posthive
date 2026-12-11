@@ -7,7 +7,7 @@ import { compressForPlatform } from "../lib/compress.js";
 import { ALLOWED_IMAGE_TYPES, type StorageAdapter } from "../lib/storage.js";
 import { checkTextLimits, formatTextLimitError } from "../lib/platformLimits.js";
 import { validatePlatformContent, validateStoredContent, type StoredContent } from "../lib/platformValidation.js";
-import { imageLimitError } from "../lib/enforcePlan.js";
+import { imageLimitError, enforcePlan } from "../lib/enforcePlan.js";
 import { findDeadMediaUrl } from "../lib/mediaFormat.js";
 
 // Checked on every request, not just at key creation: a key made on Pro must stop
@@ -296,7 +296,7 @@ export async function publicApiRoutes(
 
   // PATCH /api/v1/posts/:id — reschedule or update a pending post
   app.patch("/api/v1/posts/:id", { preHandler }, async (req, reply) => {
-    const { workspaceId } = req.apiKeyUser!;
+    const { id: userId, workspaceId } = req.apiKeyUser!;
     const { id } = req.params as { id: string };
     const body = req.body as {
       scheduledFor?: string;
@@ -421,6 +421,17 @@ export async function publicApiRoutes(
     })));
     if (updateViolations.length) {
       return reply.status(400).send({ error: formatTextLimitError(updateViolations), code: "TEXT_LIMIT", violations: updateViolations });
+    }
+
+    // Same plan gates the create route enforces — editing a pending post is another way
+    // to add a Reel or per-account overrides.
+    if (body.mediaType === "reel" || body.mediaType === "story") {
+      const reelErr = await enforcePlan(userId, workspaceId, "reels");
+      if (reelErr) return reply.status(402).send(reelErr);
+    }
+    if (body.perAccount && Object.keys(body.perAccount).length > 0) {
+      const overrideErr = await enforcePlan(userId, workspaceId, "overrides");
+      if (overrideErr) return reply.status(402).send(overrideErr);
     }
 
     const mediaError = validatePlatformContent(finalAccounts, {

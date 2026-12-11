@@ -652,6 +652,22 @@ export async function jobRoutes(app: FastifyInstance, { storage }: { storage: St
     if (editViolations.length) {
       return reply.status(400).send({ error: formatTextLimitError(editViolations), code: "TEXT_LIMIT", violations: editViolations });
     }
+
+    // Same plan gates POST /jobs enforces at creation — editing a draft/pending post is
+    // another way to add a Reel, overrides, or more images, so it needs the same checks.
+    if (body.data.mediaType === "reel" || body.data.mediaType === "story") {
+      const reelBlocked = await enforcePlan(userId, workspaceId, "reels");
+      if (reelBlocked) return reply.status(402).send(reelBlocked);
+    }
+    if (body.data.perAccount && Object.keys(body.data.perAccount).length > 0) {
+      const overrideBlocked = await enforcePlan(userId, workspaceId, "overrides");
+      if (overrideBlocked) return reply.status(402).send(overrideBlocked);
+    }
+    if (body.data.mediaUrls && body.data.mediaUrls.length > 0) {
+      const imageBlocked = await imageLimitError(workspaceId, body.data.mediaUrls.length);
+      if (imageBlocked) return reply.status(402).send(imageBlocked);
+    }
+
     // drafts may stay incomplete; a live (pending) post must still be publishable after the edit
     if (job.status === "pending") {
       const merged = JSON.parse((updateData.content as string | undefined) ?? job.content) as StoredContent;

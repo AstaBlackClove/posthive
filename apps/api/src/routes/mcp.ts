@@ -22,7 +22,7 @@ import {
 import { prisma } from "../lib/prisma.js";
 import { schedulePostJob } from "../lib/queue.js";
 import { validateStoredContent, type StoredContent } from "../lib/platformValidation.js";
-import { imageLimitError } from "../lib/enforcePlan.js";
+import { imageLimitError, enforcePlan } from "../lib/enforcePlan.js";
 import { findDeadMediaUrl } from "../lib/mediaFormat.js";
 import { withApiKey, canUseApi } from "../lib/auth/withApiKey.js";
 
@@ -654,6 +654,10 @@ async function handleTool(
         updateData.content = JSON.stringify({ ...existing, text: args.content });
       }
       if (args.per_account !== undefined) {
+        if (args.per_account && Object.keys(args.per_account as Record<string, unknown>).length > 0) {
+          const overrideBlocked = await enforcePlan(userId, workspaceId, "overrides");
+          if (overrideBlocked) throw new Error(overrideBlocked.error);
+        }
         const parsed = (() => { try { return JSON.parse(job.content) as Record<string, unknown>; } catch { return {} as Record<string, unknown>; } })();
         updateData.content = JSON.stringify({ ...parsed, perAccount: args.per_account });
       }
