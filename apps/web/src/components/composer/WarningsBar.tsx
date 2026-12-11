@@ -6,6 +6,7 @@ interface Props {
   instagramSelectedWithNoMedia?: boolean;
   instagramStoryWithNoImage?: boolean;
   twitterHasLink: boolean;
+  twitterLinkBlocked?: boolean;
   blueskyFirstCommentTooLong?: boolean;
   youtubePrivateWithComment?: boolean;
   igMediaType?: "post" | "reel" | "story";
@@ -20,6 +21,7 @@ export function WarningsBar({
   instagramSelectedWithNoMedia,
   instagramStoryWithNoImage,
   twitterHasLink,
+  twitterLinkBlocked,
   blueskyFirstCommentTooLong,
   youtubePrivateWithComment,
   igMediaType,
@@ -73,9 +75,14 @@ export function WarningsBar({
           ⚠️ Pixelfed requires at least one image
         </p>
       )}
-      {twitterHasLink && (
+      {twitterHasLink && twitterLinkBlocked && (
         <p className="text-xs font-medium" style={{ color: "#ef4444" }}>
-          ⚠️ X/Twitter charges $0.20 per tweet containing a link remove the URL to schedule
+          ⚠️ X/Twitter charges $0.20 per tweet containing a link — remove the URL, or upgrade to Pro/Team to post it anyway
+        </p>
+      )}
+      {twitterHasLink && !twitterLinkBlocked && (
+        <p className="text-xs font-medium" style={{ color: "#f59e0b" }}>
+          ⚠️ This tweet contains a link — X/Twitter will charge $0.20 to post it
         </p>
       )}
       {blueskyFirstCommentTooLong && (

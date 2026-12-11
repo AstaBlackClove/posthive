@@ -109,6 +109,7 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
   const [allowOverrides, setAllowOverrides] = useState(true); // optimistic; corrected after fetch
   const [allowReels, setAllowReels] = useState(true); // optimistic; corrected after fetch
   const [maxImagesPerPost, setMaxImagesPerPost] = useState(10); // optimistic; corrected after fetch
+  const [isPaidPlan, setIsPaidPlan] = useState(true); // optimistic; corrected after fetch — trial can't absorb X's per-tweet link fee
   const { success: toastSuccess, error: toastError, warning: toastWarning } = useToast();
   const [templates, setTemplates] = useState<{ id: string; name: string; content: string }[]>([]);
   const [showTemplates, setShowTemplates] = useState(false);
@@ -214,9 +215,9 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
   useEffect(() => {
     // Fetch plan capabilities when billing is enabled
     if (process.env.NEXT_PUBLIC_ENABLE_BILLING === "true") {
-      apiFetch<{ allowOverrides: boolean; allowReels: boolean; maxImagesPerPost: number }>("/billing/status")
-        .then(s => { setAllowOverrides(s.allowOverrides); setAllowReels(s.allowReels); setMaxImagesPerPost(s.maxImagesPerPost); })
-        .catch(() => { setAllowOverrides(false); setAllowReels(false); setMaxImagesPerPost(4); });
+      apiFetch<{ allowOverrides: boolean; allowReels: boolean; maxImagesPerPost: number; maxTwitterPostsPerMonth: number | null }>("/billing/status")
+        .then(s => { setAllowOverrides(s.allowOverrides); setAllowReels(s.allowReels); setMaxImagesPerPost(s.maxImagesPerPost); setIsPaidPlan((s.maxTwitterPostsPerMonth ?? 0) > 0); })
+        .catch(() => { setAllowOverrides(false); setAllowReels(false); setMaxImagesPerPost(4); setIsPaidPlan(false); });
     }
 
     apiFetch<Account[]>("/accounts")
@@ -1529,6 +1530,7 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
           instagramSelectedWithNoMedia={instagramSelectedWithNoMedia}
           instagramStoryWithNoImage={instagramStoryWithNoImage}
           twitterHasLink={twitterHasLink}
+          twitterLinkBlocked={twitterHasLink && !isPaidPlan}
           blueskyFirstCommentTooLong={blueskyFirstCommentTooLong}
           youtubePrivateWithComment={youtubePrivateWithComment}
           igMediaType={igMediaType}
@@ -1584,7 +1586,7 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
           </button>
           <button
             type="button"
-            disabled={submitting || selectedIds.length === 0 || (!text.trim() && !noPostTextNeeded) || overAnyLimit || twitterHasLink}
+            disabled={submitting || selectedIds.length === 0 || (!text.trim() && !noPostTextNeeded) || overAnyLimit || (twitterHasLink && !isPaidPlan)}
             onClick={handleSaveDraft}
             className="flex-1 md:flex-none px-4 py-2.5 font-semibold rounded-xl text-sm transition-colors hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed"
             style={{ backgroundColor: "#1a1a1a", color: "#aaa", border: "1px solid #2a2a2a" }}
@@ -1595,7 +1597,7 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
           <button
             type="submit"
             form=""
-            disabled={submitting || overAnyLimit || accounts.length === 0 || youtubeSelectedWithNoVideo || pinterestSelectedWithNoImage || pixelfedSelectedWithNoImage || twitterHasLink || blueskyFirstCommentTooLong}
+            disabled={submitting || overAnyLimit || accounts.length === 0 || youtubeSelectedWithNoVideo || pinterestSelectedWithNoImage || pixelfedSelectedWithNoImage || (twitterHasLink && !isPaidPlan) || blueskyFirstCommentTooLong}
             onClick={handleSubmit}
             className="flex-1 md:flex-none px-6 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed font-semibold rounded-xl text-sm transition-colors hover:bg-gray-100"
             style={{ backgroundColor: "#ffffff", color: "#0a0a0a" }}
