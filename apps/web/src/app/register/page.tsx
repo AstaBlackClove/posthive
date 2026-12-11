@@ -31,9 +31,8 @@ function RegisterContent() {
     setLoading(true); setError(null);
     try {
       await registerPending(email, password, name);
-      const params = new URLSearchParams({ email });
-      if (returnTo) params.set("returnTo", returnTo);
-      router.replace(`/register/verify?${params.toString()}`);
+      // /register/verify always redirects to /onboarding on success (every verify here is a new account) — no returnTo to forward
+      router.replace(`/register/verify?${new URLSearchParams({ email }).toString()}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Registration failed");
     } finally {

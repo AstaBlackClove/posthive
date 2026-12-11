@@ -33,8 +33,9 @@ export default function McpConnectPage() {
   // Redirect to login if not authenticated
   useEffect(() => {
     if (!loading && !user) {
-      const returnTo = encodeURIComponent(window.location.href);
-      router.push(`/login?next=${returnTo}`);
+      // safeReturnTo only accepts a same-origin relative path — the full href would be rejected and silently dropped
+      const returnTo = encodeURIComponent(window.location.pathname + window.location.search);
+      router.push(`/login?returnTo=${returnTo}`);
     }
   }, [loading, user, router]);
 

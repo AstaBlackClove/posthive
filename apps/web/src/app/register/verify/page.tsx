@@ -4,12 +4,10 @@ import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { verifyPendingSignup, resendPendingSignup } from "../../../lib/auth";
 import { useAuth } from "../../../context/AuthContext";
-import { safeReturnTo } from "../../../lib/safeReturnTo";
 
 function VerifyContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const returnTo = safeReturnTo(searchParams.get("returnTo"), "/onboarding");
   const email = searchParams.get("email") ?? "";
   const linkToken = searchParams.get("token");
   const { refresh } = useAuth();
@@ -24,7 +22,9 @@ function VerifyContent() {
     try {
       await verifyPendingSignup(body);
       await refresh();
-      router.replace(returnTo);
+      // Every successful verify here is a brand-new account (registration always creates one) —
+      // always show onboarding, same as the Google signup path does for isNew users.
+      router.replace("/onboarding");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Verification failed");
     } finally {
