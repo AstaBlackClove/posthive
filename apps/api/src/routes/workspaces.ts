@@ -5,6 +5,7 @@ import { prisma } from "../lib/prisma.js";
 import { withAuth, getUser, getWorkspaceId } from "../lib/auth/withAuth.js";
 import { sendWorkspaceInviteEmail } from "../lib/mailer.js";
 import { enforcePlan } from "../lib/enforcePlan.js";
+import { disconnectAccountsForUserInWorkspace } from "../lib/accountCleanup.js";
 
 const createBody = z.object({
   name: z.string().min(1).max(80).trim(),
@@ -165,6 +166,7 @@ export async function workspaceRoutes(app: FastifyInstance): Promise<void> {
     if (!membership) return reply.status(404).send({ error: "Workspace not found" });
     if (membership.role === "owner") return reply.status(400).send({ error: "Owners cannot leave — delete the workspace or transfer ownership first" });
 
+    await disconnectAccountsForUserInWorkspace(userId, id);
     await prisma.workspaceMember.delete({ where: { workspaceId_userId: { workspaceId: id, userId } } });
 
     // Switch active workspace to oldest remaining one
@@ -309,6 +311,7 @@ export async function workspaceRoutes(app: FastifyInstance): Promise<void> {
     if (target.role === "owner") return reply.status(400).send({ error: "Cannot remove the owner" });
     if (target.userId === userId) return reply.status(400).send({ error: "Cannot remove yourself" });
 
+    await disconnectAccountsForUserInWorkspace(target.userId, id);
     await prisma.workspaceMember.delete({ where: { id: memberId } });
 
     return reply.status(204).send();
