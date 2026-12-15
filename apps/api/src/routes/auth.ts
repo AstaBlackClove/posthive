@@ -933,7 +933,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       return reply.redirect(buildRedirect(redirectBase, { error: "no_refresh_token" }));
     }
 
-    let displayName = "youtube-channel";
+    let displayName = "";
     let avatarUrl: string | null = null;
     let channelId = "";
     try {
@@ -941,16 +941,30 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
         `https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true`,
         { headers: { Authorization: `Bearer ${accessToken}` } }
       );
+      if (!channelRes.ok) {
+        console.error(`[youtube oauth] channel fetch failed (http): ${channelRes.status}`);
+        return reply.redirect(buildRedirect(redirectBase, { error: "youtube_no_channel" }));
+      }
       const channelData = await channelRes.json() as {
         items?: { id: string; snippet: { title: string; thumbnails?: { default?: { url: string } } } }[];
       };
       const channel = channelData.items?.[0];
-      if (channel) {
-        channelId = channel.id;
-        displayName = channel.snippet.title;
-        avatarUrl = channel.snippet.thumbnails?.default?.url ?? null;
+      // No channel on this Google account, or the account is suspended — same symptom either way,
+      // but logged distinctly in case support needs to tell them apart later.
+      if (!channel) {
+        console.error("[youtube oauth] channel fetch failed (no items)");
+        return reply.redirect(buildRedirect(redirectBase, { error: "youtube_no_channel" }));
       }
-    } catch { /* optional */ }
+      channelId = channel.id;
+      displayName = channel.snippet.title;
+      avatarUrl = channel.snippet.thumbnails?.default?.url ?? null;
+    } catch (err) {
+      // shortcut: a transient Google API blip during a *reconnect* aborts here and the freshly
+      // obtained token is discarded, same as a real no-channel/suspended case — acceptable since
+      // the old silent-fallthrough behavior this replaced produced a stray duplicate account instead.
+      console.error("[youtube oauth] channel fetch error:", err);
+      return reply.redirect(buildRedirect(redirectBase, { error: "youtube_no_channel" }));
+    }
     avatarUrl = await downloadAndStoreAvatar(avatarUrl);
 
     const credentials = encrypt(JSON.stringify({

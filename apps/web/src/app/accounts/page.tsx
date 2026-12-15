@@ -854,6 +854,7 @@ export default function AccountsPage() {
       const FRIENDLY: Record<string, string> = {
         instagram_personal_account: "Instagram personal accounts are not supported. Go to Instagram → Settings → Account → Switch to Professional Account (Creator or Business), then try again.",
         token_exchange_failed: "Connection failed. Please try again.",
+        youtube_no_channel: "This Google account has no YouTube channel, or it's suspended. Sign in with an account that has an active YouTube channel, then try again.",
         "User is not an Instagram Business Account": "Instagram requires a Creator or Professional account. Go to Instagram → Settings → Account → Switch to Professional Account, then try again.",
         "Invalid OAuth access token": "Connection expired or was revoked. Please try connecting again.",
       };
