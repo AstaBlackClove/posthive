@@ -569,6 +569,47 @@ export async function sendSubscriptionOnHoldEmail(
   });
 }
 
+export async function sendClientApprovalResultEmail(
+  to: string,
+  name: string,
+  result: "approved" | "rejected",
+  postJobId: string,
+  note?: string,
+): Promise<void> {
+  const jobsUrl = `${APP_URL}/jobs`;
+  const isApproved = result === "approved";
+  const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const body = `
+    ${eyebrow(isApproved ? "Client approved" : "Client feedback", isApproved ? "#22c55e" : "#f59e0b")}
+    ${heading(isApproved ? "Your client approved the post." : "Your client sent feedback.")}
+    ${bodyText(
+      isApproved
+        ? `Hi ${name}, the draft you shared for review was approved and is now scheduled.`
+        : `Hi ${name}, the draft you shared for review was not approved.`,
+    )}
+    ${note ? infoBox(`<p style="font-size:10px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:#7a7a7a;margin:0 0 6px;">Note from client</p><p style="font-size:13px;color:#ededed;margin:0;">${escape(note)}</p>`) : ""}
+    ${ctaButton(jobsUrl, "View post", isApproved ? "#ffffff" : "#f59e0b", isApproved ? "#0a0a0a" : "#0a0a0a")}
+    ${divider()}
+    ${bodyText(`Post ID: <span style="color:#555;font-size:11px;font-family:monospace;">${postJobId}</span>`, "font-size:11.5px;")}
+  `;
+  const html = emailShell(
+    isApproved ? "#22c55e" : "#f59e0b",
+    body,
+    `You received this because you shared a Posthive draft for client review.<br><a href="https://posthive.co" style="color:#555;">posthive.co</a>`,
+  );
+
+  if (!resend) {
+    console.log(`[mailer] Client ${result} for job ${postJobId}${note ? `: ${note}` : ""}`);
+    return;
+  }
+  await resend.emails.send({
+    from: FROM,
+    to,
+    subject: isApproved ? "Your client approved a Posthive draft" : "Your client sent feedback on a Posthive draft",
+    html,
+  });
+}
+
 export async function sendPostFailedEmail(
   to: string,
   platforms: string[],

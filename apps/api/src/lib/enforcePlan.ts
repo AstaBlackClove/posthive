@@ -8,8 +8,9 @@ import type { PrismaClient } from "@prisma/client";
  * "reels"      — checks allowReels flag (Pro/Team only)
  * "overrides"  — checks allowOverrides flag (Pro/Team only)
  * "seats"      — checks team member seat limit (Team plan only allows invites)
+ * "clientApproval" — checks allowClientApproval flag (Pro/Team only)
  */
-export type PlanResource = "accounts" | "scheduling" | "reels" | "overrides" | "seats" | "libraries" | "libraryItems" | "mediaAssets";
+export type PlanResource = "accounts" | "scheduling" | "reels" | "overrides" | "seats" | "libraries" | "libraryItems" | "mediaAssets" | "clientApproval";
 
 export interface PlanError {
   error: string;
@@ -127,6 +128,14 @@ export async function enforcePlan(
   if (resource === "overrides" && !plan.allowOverrides) {
     return {
       error: `Per-platform customization is available on the Pro plan and above. Upgrade to unlock.`,
+      code: "PLAN_LIMIT",
+      upgradeRequired: true,
+    };
+  }
+
+  if (resource === "clientApproval" && !plan.allowClientApproval) {
+    return {
+      error: `Client approval links are available on the Pro plan and above. Upgrade to unlock.`,
       code: "PLAN_LIMIT",
       upgradeRequired: true,
     };

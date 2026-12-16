@@ -33,6 +33,8 @@ export interface Job {
   createdAt: string;
   repeatInterval?: string | null;
   repeatParentId?: string | null;
+  reviewNote?: string | null;
+  reviewNoteAt?: string | null;
   targets: Target[];
 }
 
@@ -140,13 +142,14 @@ function RepeatModal({ job, onClose, onConfirm }: {
   );
 }
 
-function JobCard({ job, onEdit, onDelete, onRetry, onDuplicate, onRepeat, selected, onToggleSelect }: {
+function JobCard({ job, onEdit, onDelete, onRetry, onDuplicate, onRepeat, onShare, selected, onToggleSelect }: {
   job: Job;
   onEdit: () => void;
   onDelete: () => void;
   onRetry: () => Promise<void>;
   onDuplicate: () => void;
   onRepeat: () => void;
+  onShare?: () => void;
   selected?: boolean;
   onToggleSelect?: () => void;
 }) {
@@ -221,6 +224,14 @@ function JobCard({ job, onEdit, onDelete, onRetry, onDuplicate, onRepeat, select
                 <span>↳</span><span className="italic line-clamp-1">{job.commentText}</span>
               </p>
             )}
+            {job.reviewNote !== undefined && job.reviewNote !== null && (
+              <p className="mt-1.5 text-xs rounded-md px-2 py-1 flex items-start gap-1.5"
+                style={{ backgroundColor: "#f59e0b1a", color: "#f0b94e", border: "1px solid #f59e0b33" }}
+                title={job.reviewNote || "Client requested changes (no note)"}>
+                <span className="flex-shrink-0">💬</span>
+                <span className="line-clamp-2">{job.reviewNote || "Client requested changes — no note left."}</span>
+              </p>
+            )}
           </div>
 
           {/* Action buttons */}
@@ -259,6 +270,14 @@ function JobCard({ job, onEdit, onDelete, onRetry, onDuplicate, onRepeat, select
                     d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
                 </svg>
               </button>
+              {isDraft && onShare && (
+                <button onClick={onShare} className="job-action-btn" title="Share for client approval">
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                      d="M8.684 13.342a4 4 0 100-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a4 4 0 105.368-5.368 4 4 0 00-5.368 5.368zm0 9.952a4 4 0 105.368 5.368 4 4 0 00-5.368-5.368z" />
+                  </svg>
+                </button>
+              )}
               {(job.status === "done" || job.status === "comment_done") && !job.repeatInterval && (
                 <button onClick={onRepeat} className="job-action-btn" title="Repeat this post">
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}>
@@ -503,6 +522,14 @@ export default function JobsPage() {
     try {
       await apiFetch(`/jobs/${jobId}/retry-failed`, { method: "POST" });
       success("Retrying failed platforms…");
+    } catch (err) { toastError(String(err)); }
+  }
+
+  async function shareJob(job: Job) {
+    try {
+      const { url } = await apiFetch<{ url: string }>(`/jobs/${job.id}/share`, { method: "POST" });
+      await navigator.clipboard.writeText(url);
+      success("Review link copied — send it to your client");
     } catch (err) { toastError(String(err)); }
   }
 
@@ -1065,6 +1092,7 @@ export default function JobsPage() {
                       onRetry={() => retryFailed(job.id)}
                       onDuplicate={() => duplicateJob(job)}
                       onRepeat={() => setRepeatingJob(job)}
+                      onShare={() => shareJob(job)}
                       selected={selectedIds.has(job.id)}
                       onToggleSelect={() => toggleSelect(job.id)} />
                   ))}

@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import crypto from "node:crypto";
 import { prisma } from "../lib/prisma.js";
 
 // Track active SSE connections per userId — evicted on close
@@ -16,6 +17,7 @@ import { filterUrlsSafeToDelete } from "../runner/jobRunner.js";
 import { checkTextLimits, formatTextLimitError } from "../lib/platformLimits.js";
 import { validateStoredContent, type StoredContent } from "../lib/platformValidation.js";
 import { findDeadMediaUrl } from "../lib/mediaFormat.js";
+import { promoteDraftToScheduled } from "../lib/promoteDraft.js";
 import { archivePublishedCount } from "../lib/lifetimeStats.js";
 
 const mediaError = (accounts: { id: string; platform: string }[], c: StoredContent) => validateStoredContent(accounts, c);
@@ -502,6 +504,7 @@ export async function jobRoutes(app: FastifyInstance, { storage }: { storage: St
         id: true, status: true, scheduledFor: true, content: true, commentText: true,
         createdAt: true, updatedAt: true, workspaceId: true, userId: true,
         repeatInterval: true, repeatEndsAt: true, repeatParentId: true,
+        reviewNote: true, reviewNoteAt: true,
         targets: { select: TARGET_SELECT },
       },
     });
@@ -740,18 +743,10 @@ export async function jobRoutes(app: FastifyInstance, { storage }: { storage: St
 
     const job = await prisma.postJob.findFirst({
       where: { id, workspaceId },
-      select: { status: true, userId: true, content: true, targets: { select: { accountId: true, account: { select: { platform: true } } } } },
+      select: { status: true, userId: true, content: true, commentText: true, targets: { select: { accountId: true, account: { select: { platform: true } } } } },
     });
     if (!job) return reply.status(404).send({ error: "Job not found" });
     if (job.status !== "draft") return reply.status(409).send({ error: "Only draft jobs can be scheduled" });
-    // drafts skip media checks at creation, so they run here before the job goes live
-    const draftContent = JSON.parse(job.content) as StoredContent;
-    const draftErr = mediaError(job.targets.map((t) => ({ id: t.accountId, platform: t.account.platform })), draftContent);
-    if (draftErr) return reply.status(400).send({ error: draftErr, code: "MEDIA_REQUIREMENT" });
-    if (draftContent.mediaUrls?.length) {
-      const deadUrl = await findDeadMediaUrl(draftContent.mediaUrls);
-      if (deadUrl) return reply.status(400).send({ error: `This image or video is no longer available: ${deadUrl}. Please re-upload it.`, code: "MEDIA_UNREACHABLE" });
-    }
     const role = await getWorkspaceRole(userId, workspaceId);
     if (!["owner", "admin"].includes(role ?? "") && job.userId !== userId) {
       return reply.status(403).send({ error: "You can only schedule your own posts.", code: "FORBIDDEN" });
@@ -761,27 +756,67 @@ export async function jobRoutes(app: FastifyInstance, { storage }: { storage: St
     if (blocked) return reply.status(402).send(blocked);
 
     const scheduledFor = new Date(body.data.scheduledFor);
-    const updated = await prisma.postJob.update({
-      where: { id },
-      data: { status: "pending", scheduledFor },
-      include: { targets: { select: TARGET_SELECT } },
+    const result = await promoteDraftToScheduled({ id, content: job.content, commentText: job.commentText, targets: job.targets }, scheduledFor);
+    if (!result.ok) return reply.status(result.status).send({ error: result.error, code: result.code });
+
+    const updated = await prisma.postJob.findUnique({ where: { id }, include: { targets: { select: TARGET_SELECT } } });
+    return reply.send(updated);
+  });
+
+  // Full client-review history across the workspace, newest first
+  app.get("/reviews", { preHandler: [withAuth] }, async (req, reply) => {
+    const workspaceId = getWorkspaceId(req);
+    const query = req.query as { cursor?: string; limit?: string };
+    const limit = Math.min(Number(query.limit ?? 30), 100);
+
+    const reviews = await prisma.postReview.findMany({
+      where: { postJob: { workspaceId } },
+      orderBy: { createdAt: "desc" },
+      take: limit + 1,
+      ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
+      select: {
+        id: true, result: true, note: true, createdAt: true,
+        postJob: {
+          select: {
+            id: true, content: true, status: true,
+            targets: { select: TARGET_SELECT },
+          },
+        },
+      },
     });
 
-    // Mark uploaded files as claimed so the orphan cron leaves them alone —
-    // drafts skip this at creation, so it must happen here before the job goes live.
-    // Matched by URL only — the uploader and the job creator can differ in a team workspace.
-    try {
-      const content = JSON.parse(updated.content) as { mediaUrls?: string[] };
-      if (content.mediaUrls?.length) {
-        await prisma.upload.updateMany({
-          where: { url: { in: content.mediaUrls } },
-          data: { claimedAt: new Date() },
-        });
-      }
-    } catch { /* malformed content — nothing to claim */ }
+    const hasMore = reviews.length > limit;
+    const items = hasMore ? reviews.slice(0, limit) : reviews;
+    const nextCursor = hasMore ? items[items.length - 1].id : null;
 
-    await schedulePostJob(id, scheduledFor);
-    return reply.send(updated);
+    return reply.send({ items, nextCursor, hasMore });
+  });
+
+  // Generate (or reuse) an unauthenticated review link for a client to approve a draft
+  app.post("/jobs/:id/share", { preHandler: [withAuth] }, async (req, reply) => {
+    const { id: userId } = getUser(req);
+    const workspaceId = getWorkspaceId(req);
+    const { id } = req.params as { id: string };
+
+    const gateErr = await enforcePlan(userId, workspaceId, "clientApproval");
+    if (gateErr) return reply.status(402).send(gateErr);
+
+    const job = await prisma.postJob.findFirst({ where: { id, workspaceId } });
+    if (!job) return reply.status(404).send({ error: "Job not found" });
+    if (job.status !== "draft") return reply.status(409).send({ error: "Only draft posts can be shared for approval" });
+    const role = await getWorkspaceRole(userId, workspaceId);
+    if (!["owner", "admin"].includes(role ?? "") && job.userId !== userId) {
+      return reply.status(403).send({ error: "You can only share your own posts.", code: "FORBIDDEN" });
+    }
+
+    const stillValid = !!job.shareToken && !!job.shareTokenExpiresAt && job.shareTokenExpiresAt > new Date() && !job.shareTokenUsedAt;
+    const shareToken = stillValid ? job.shareToken! : crypto.randomBytes(24).toString("base64url");
+    const shareTokenExpiresAt = stillValid ? job.shareTokenExpiresAt! : new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
+    if (!stillValid) {
+      await prisma.postJob.update({ where: { id }, data: { shareToken, shareTokenExpiresAt, shareTokenUsedAt: null } });
+    }
+
+    return reply.send({ url: `${process.env.WEB_URL ?? "https://posthive.co"}/review/${shareToken}`, expiresAt: shareTokenExpiresAt });
   });
 
   // Retry only the failed targets on a partially-failed job

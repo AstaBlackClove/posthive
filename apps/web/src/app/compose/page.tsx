@@ -603,6 +603,7 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
         method: "POST",
         body: JSON.stringify({
           draft: true,
+          scheduledFor: new Date(scheduledFor).toISOString(),
           content: {
             text,
             mediaUrls,

@@ -188,6 +188,13 @@ model PostJob {
   repeatEndsAt   DateTime? // stop spawning after this date (inclusive)
   repeatParentId String?   // ID of the first job in the chain (flat reference)
 
+  // Client approval — unauthenticated review link for a draft (Pro/Team only)
+  shareToken          String?   @unique
+  shareTokenExpiresAt DateTime?
+  shareTokenUsedAt    DateTime? // set once the client acts on it, so a reopened link shows the result instead of a dead error
+  reviewNote          String?   // last "Request changes" note from a client, shown on the draft card
+  reviewNoteAt        DateTime?
+
   userId       String
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -195,6 +202,7 @@ model PostJob {
   workspace    Workspace? @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
   targets PostJobTarget[]
+  reviews PostReview[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -205,6 +213,23 @@ model PostJob {
   @@index([workspaceId, scheduledFor])
   @@index([workspaceId, scheduledFor, id])
   @@index([repeatParentId])
+}
+
+// One row per client approve/reject round on a shared draft — full history,
+// unlike PostJob.reviewNote which only ever holds the latest one for the card badge.
+model PostReview {
+  id String @id @default(cuid())
+
+  postJob   PostJob @relation(fields: [postJobId], references: [id], onDelete: Cascade)
+  postJobId String
+
+  result String // "approved" | "rejected"
+  note   String?
+
+  createdAt DateTime @default(now())
+
+  @@index([postJobId, createdAt])
+  @@index([createdAt]) // for the retention cron's bare createdAt-only delete
 }
 
 // One row per (PostJob × Account).

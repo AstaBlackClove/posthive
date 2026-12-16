@@ -34,6 +34,7 @@ import { setAvatarStorage } from "./lib/avatarStore.js";
 import { accountRoutes } from "./routes/accounts.js";
 import { authRoutes } from "./routes/auth.js";
 import { jobRoutes } from "./routes/jobs.js";
+import { publicReviewRoutes } from "./routes/publicReview.js";
 import { uploadRoutes } from "./routes/upload.js";
 import { userRoutes } from "./routes/user.js";
 import { billingRoutes } from "./routes/billing.js";
@@ -54,6 +55,7 @@ import { startDripCron, runDripNow } from "./lib/dripCron.js";
 import { startRssCron } from "./lib/rssCron.js";
 import { startLibraryDigestCron } from "./lib/libraryDigestCron.js";
 import { startStuckJobCron } from "./lib/stuckJobCron.js";
+import { startReviewRetentionCron } from "./lib/reviewRetentionCron.js";
 import { analyticsRoutes } from "./routes/analytics.js";
 import { trackRoutes } from "./routes/track.js";
 import { feedbackRoutes } from "./routes/feedback.js";
@@ -193,6 +195,7 @@ async function main() {
   await app.register(workspaceRoutes);
   await app.register(publicApiRoutes, { storage });
   await app.register(mcpRoutes);
+  await app.register(publicReviewRoutes);
   await app.register(oauthRoutes);
   await app.register(analyticsRoutes);
   await app.register(trackRoutes);
@@ -338,6 +341,7 @@ async function main() {
   startRssCron();
   startLibraryDigestCron();
   startStuckJobCron();
+  startReviewRetentionCron();
 }
 
 main().catch((err) => {
