@@ -89,6 +89,12 @@ const NAV_GROUPS = [
 
 const WHATS_NEW_TIPS = [
   {
+    key: "client-approval",
+    title: "Client approval links",
+    body: "Share a draft with a client who has no Posthive account. They approve or request changes from a link, no login needed.",
+    href: "/reviews",
+  },
+  {
     key: "media-library",
     title: "Media Library is here",
     body: "Reuse images and videos across posts without re-uploading, or import straight from Google Drive.",
