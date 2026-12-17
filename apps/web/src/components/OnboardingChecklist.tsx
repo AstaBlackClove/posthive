@@ -81,7 +81,16 @@ export function OnboardingChecklist() {
     setTimeout(() => setAnimating(false), 320);
   }
 
+  const [confirmingDismiss, setConfirmingDismiss] = useState(false);
+  const confirmTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   function dismiss() {
+    if (!confirmingDismiss) {
+      setConfirmingDismiss(true);
+      confirmTimerRef.current = setTimeout(() => setConfirmingDismiss(false), 3000);
+      return;
+    }
+    if (confirmTimerRef.current) clearTimeout(confirmTimerRef.current);
     localStorage.setItem(DISMISS_KEY, "1");
     setDismissed(true);
   }
@@ -302,13 +311,13 @@ export function OnboardingChecklist() {
           onClick={dismiss}
           style={{
             width: "100%", fontSize: 12, textAlign: "center", cursor: "pointer",
-            background: "none", border: "none", color: "#383838", padding: "6px 0",
-            marginTop: 4,
+            background: "none", border: "none", color: confirmingDismiss ? "#f87171" : "#383838", padding: "6px 0",
+            marginTop: 4, fontWeight: confirmingDismiss ? 600 : 400,
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = "#666")}
-          onMouseLeave={(e) => (e.currentTarget.style.color = "#383838")}
+          onMouseEnter={(e) => { if (!confirmingDismiss) e.currentTarget.style.color = "#666"; }}
+          onMouseLeave={(e) => { if (!confirmingDismiss) e.currentTarget.style.color = "#383838"; }}
         >
-          Dismiss guide
+          {confirmingDismiss ? "Click again to dismiss — this won't come back" : "Dismiss guide"}
         </button>
       </div>
     </div>

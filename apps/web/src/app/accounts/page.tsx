@@ -6,6 +6,7 @@ import { apiFetch } from "../../lib/api";
 import { PlatformIcon } from "../../components/PlatformIcon";
 import { useToast } from "../../components/Toast";
 import { useAuth } from "../../context/AuthContext";
+import { TIKTOK_REVIEW_PENDING } from "../../lib/platformFlags";
 
 // Module-level sets persist across re-mounts — prevents duplicate toasts/modals on navigation.
 const _handledDiscordGuilds = new Set<string>();
@@ -112,9 +113,6 @@ const RECONNECT_URLS: Record<string, string> = {
 
 // Platforms where the token refresh cron handles silent renewal — no user action needed
 const AUTO_REFRESH_PLATFORMS = new Set(["threads", "instagram", "facebook", "youtube", "tiktok", "googlebusiness"]);
-
-// Flip to true once TikTok app review is approved
-const TIKTOK_REVIEW_PENDING = false;
 
 function tokenStatus(platform: string, expiresAt: string | null): "ok" | "soon" | "expired" {
   if (!expiresAt || AUTO_REFRESH_PLATFORMS.has(platform)) return "ok";

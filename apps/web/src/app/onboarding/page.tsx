@@ -4,6 +4,7 @@ import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { apiFetch } from "../../lib/api";
 import { PlatformIcon } from "../../components/PlatformIcon";
+import { TIKTOK_REVIEW_PENDING } from "../../lib/platformFlags";
 import confetti from "canvas-confetti";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
@@ -90,6 +91,10 @@ const PLANS = [
 
 // Highest-demand platforms — shown up front, 2-column grid.
 const OAUTH_PLATFORMS = [
+  { platform: "instagram", label: "Instagram",  sub: "Meta OAuth",         path: "/auth/instagram", proOnly: false },
+  { platform: "youtube",   label: "YouTube",    sub: "Google OAuth",       path: "/auth/youtube",   proOnly: false },
+  { platform: "twitter",   label: "X",          sub: "X OAuth",            path: "/auth/twitter",   proOnly: true },
+  { platform: "tiktok",    label: "TikTok",     sub: "Content Posting API", path: "/auth/tiktok",   proOnly: false },
   { platform: "linkedin",  label: "LinkedIn",   sub: "LinkedIn OAuth",     path: "/auth/linkedin",  proOnly: false },
   { platform: "threads",   label: "Threads",    sub: "Meta OAuth",         path: "/auth/threads",   proOnly: false },
   { platform: "facebook",  label: "Facebook",   sub: "Facebook OAuth",     path: "/auth/facebook",  proOnly: false },
@@ -899,13 +904,14 @@ function OnboardingContent() {
 
               {/* Most-requested — LinkedIn, Threads, Facebook, Discord (OAuth) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
-                {OAUTH_PLATFORMS.map(({ platform, label, sub, path, proOnly }) =>
-                  proOnly && billingEnabled ? (
+                {OAUTH_PLATFORMS.map(({ platform, label, sub, path, proOnly }) => {
+                  const tiktokPending = platform === "tiktok" && TIKTOK_REVIEW_PENDING;
+                  return (proOnly && billingEnabled) || tiktokPending ? (
                     <div
                       key={platform}
                       className="flex items-center gap-3 p-3.5 rounded-xl opacity-50 cursor-not-allowed"
                       style={{ backgroundColor: "#111111", border: "1px solid #2a2a2a" }}
-                      title="Available on Pro and Team plans"
+                      title={tiktokPending ? "Available once TikTok app review is approved" : "Available on Pro and Team plans"}
                     >
                       <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ backgroundColor: "#1a1a1a" }}>
                         <PlatformIcon platform={platform} size={18} />
@@ -915,7 +921,7 @@ function OnboardingContent() {
                         <p className="text-xs truncate" style={{ color: "#555" }}>{sub}</p>
                       </div>
                       <span className="text-xs font-semibold px-2 py-0.5 rounded-full flex-shrink-0" style={{ backgroundColor: "#1c1209", color: "#fbbf24", border: "1px solid #78560a" }}>
-                        Pro
+                        {tiktokPending ? "Soon" : "Pro"}
                       </span>
                     </div>
                   ) : (
@@ -936,8 +942,8 @@ function OnboardingContent() {
                         Connect
                       </span>
                     </a>
-                  )
-                )}
+                  );
+                })}
               </div>
 
               {/* More platforms — collapsed by default */}
