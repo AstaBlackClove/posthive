@@ -1083,6 +1083,8 @@ export default async function PlatformPage({ params }: { params: Promise<{ platf
             ))}
         </div>
         <Link href={registerUrl} style={{ fontSize: 14, color: accent, textDecoration: "none" }}>Connect all your platforms</Link>
+        <span style={{ margin: "0 10px", color: div }}>·</span>
+        <Link href="/blog/open-source-social-media-scheduler" style={{ fontSize: 14, color: accent, textDecoration: "none" }}>Compare open-source schedulers you can self-host</Link>
       </section>
 
       {/* ── CTA ── */}
