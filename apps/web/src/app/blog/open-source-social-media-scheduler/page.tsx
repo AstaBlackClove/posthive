@@ -10,7 +10,7 @@ const articleSchema = {
   headline: "The Best Open-Source Social Media Schedulers in 2026",
   description: "Tired of paying $50-100/month for a social media scheduler? Here are the best open-source alternatives you can self-host for free — including Posthive, Postiz, and more.",
   datePublished: "2026-07-17",
-  dateModified: "2026-09-24",
+  dateModified: "2026-12-17",
   image: `${WEB_URL}/og/landingogimage.jpg`,
   author: { "@type": "Person", name: "Guna", url: "https://x.com/gunaa_dev" },
   publisher: { "@type": "Organization", name: "Posthive", url: WEB_URL },
@@ -40,6 +40,21 @@ const faqSchema = {
       "@type": "Question",
       name: "How hard is it to self-host a social media scheduler?",
       acceptedAnswer: { "@type": "Answer", text: "With Posthive, self-hosting takes about 15 minutes. You need Docker, a Postgres database, and a Redis instance. Copy the .env.example, fill in your API keys, run docker compose up. Full instructions are in the README." },
+    },
+    {
+      "@type": "Question",
+      name: "Is there an open-source alternative to Hootsuite?",
+      acceptedAnswer: { "@type": "Answer", text: "Yes. Posthive and Postiz are both open-source, self-hostable alternatives to Hootsuite. Hootsuite starts at $99/month; both open-source options run for the cost of a VPS ($5-10/month) with no per-seat fees." },
+    },
+    {
+      "@type": "Question",
+      name: "What's a good open-source alternative to Mixpost?",
+      acceptedAnswer: { "@type": "Answer", text: "Posthive and Postiz cover more platforms than Mixpost, including the fediverse (Bluesky, Mastodon, Pixelfed, Nostr, Lemmy), which Mixpost doesn't support. Mixpost is a good fit if your stack is already PHP/Laravel; Posthive and Postiz run on Node.js via Docker." },
+    },
+    {
+      "@type": "Question",
+      name: "What's the best self-hosted social media scheduler for a homelab or Kubernetes?",
+      acceptedAnswer: { "@type": "Answer", text: "Posthive runs from a single docker-compose.yml with Postgres and Redis, so it drops into a homelab, a Coolify instance, or a Kubernetes cluster without changes. No external SaaS dependency is required to run it." },
     },
   ],
 };
