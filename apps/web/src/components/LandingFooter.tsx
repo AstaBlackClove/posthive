@@ -330,9 +330,14 @@ export function LandingFooter() {
           <span className="mono" style={{ fontSize: 12.5, color: "#999" }}>
             Open-source · AGPL-3.0 · Built by an indie builder.
           </span>
-          <a href="https://kittylaunch.com/p/posthive?utm_source=badge" target="_blank" rel="noopener">
-            <img src="https://kittylaunch.com/api/public/badges/launch_badge.svg?style=pill&theme=dark" width="160" alt="Posthive — Verified by KittyLaunch" />
-          </a>
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <a href="https://kittylaunch.com/p/posthive?utm_source=badge" target="_blank" rel="noopener">
+              <img src="https://kittylaunch.com/api/public/badges/launch_badge.svg?style=pill&theme=dark" width="160" alt="Posthive — Verified by KittyLaunch" />
+            </a>
+            <a href="https://startupbase.io/products/posthive?utm_source=startupbase&utm_medium=badge&utm_campaign=launch-badge-dark" target="_blank" rel="noopener noreferrer">
+              <img src="https://statics.startupbase.io/site/badges/launched-on-sb-dark.svg" alt="Launched on StartupBase" height="55" style={{ height: 55, width: "auto" }} />
+            </a>
+          </div>
         </div>
       </div>
     </footer>
