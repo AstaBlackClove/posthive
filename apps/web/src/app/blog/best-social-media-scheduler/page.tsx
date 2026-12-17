@@ -50,20 +50,20 @@ const faqSchema = {
 };
 
 export const metadata: Metadata = {
-  title: "Best Social Media Scheduler 2026: 10 Tools Tested & Compared",
-  description: "We tested 10 social media schedulers — Buffer, Hootsuite, Later, Posthive & more — on pricing, platforms, and free plans. See which wins for you.",
+  title: "Best Social Media Scheduler 2026: Free & Open-Source Picks",
+  description: "Compared 10 social media schedulers (Buffer, Hootsuite, Later, Posthive) on price, free plans and platform support, including the only open-source pick.",
   keywords: ["best social media scheduler", "best free social media scheduler", "social media scheduler comparison", "cheapest social media scheduler", "top social media scheduling tools"],
   alternates: { canonical: `${WEB_URL}/blog/best-social-media-scheduler` },
   openGraph: {
-    title: "Best Social Media Scheduler 2026: 10 Tools Tested & Compared",
-    description: "We tested 10 social media schedulers — Buffer, Hootsuite, Later, Posthive & more — on pricing, platforms, and free plans. See which wins for you.",
+    title: "Best Social Media Scheduler 2026: Free & Open-Source Picks",
+    description: "Compared 10 social media schedulers (Buffer, Hootsuite, Later, Posthive) on price, free plans and platform support, including the only open-source pick.",
     url: `${WEB_URL}/blog/best-social-media-scheduler`,
     images: [{ url: "/api/og?layout=post&title=Best+Social+Media+Scheduler+2026&desc=Free+and+paid+options+compared&badge=Comparison&date=July+7%2C+2026", width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Best Social Media Scheduler 2026: 10 Tools Tested & Compared",
-    description: "We tested 10 social media schedulers — Buffer, Hootsuite, Later, Posthive & more — on pricing, platforms, and free plans.",
+    title: "Best Social Media Scheduler 2026: Free & Open-Source Picks",
+    description: "Compared 10 social media schedulers (Buffer, Hootsuite, Later, Posthive) on price, free plans and platform support.",
   },
 };
 
