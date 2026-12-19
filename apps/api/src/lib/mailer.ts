@@ -275,6 +275,24 @@ export async function sendTrialExpiryEmail(to: string, name: string): Promise<vo
   await resend.emails.send({ from: FROM, to, subject: "Your Posthive trial ends in 2 days", html });
 }
 
+export async function sendDay1NudgeEmail(to: string, name: string): Promise<void> {
+  const body = `
+    ${eyebrow("One step left")}
+    ${heading(`${name}, you connected an account yesterday.`)}
+    ${bodyText("You are one post away from seeing Posthive actually work. Open compose, write something, pick a time — it publishes itself from there.")}
+    ${ctaButton(`${APP_URL}/compose`, "Schedule your first post")}
+    ${divider()}
+    ${bodyText("Stuck on anything? Reply here and I will help you get your first post out.", "font-size:12.5px;")}
+  `;
+  const html = emailShell(
+    "linear-gradient(90deg,#5b63d3,#7c84e8)",
+    body,
+    `You received this because you signed up for Posthive.<br><a href="https://posthive.co" style="color:#555;">posthive.co</a>`,
+  );
+  if (!resend) { console.log(`[mailer] Day-1 nudge for ${to}`); return; }
+  await resend.emails.send({ from: FROM, to, subject: "One post away from seeing Posthive work", html });
+}
+
 export async function sendDay7NudgeEmail(to: string, name: string): Promise<void> {
   const body = `
     ${eyebrow("Quick check-in")}

@@ -27,6 +27,7 @@ model User {
   emailVerified Boolean   @default(false)
 
   // Onboarding email tracking — prevent duplicate sends
+  day1NudgeSentAt    DateTime?
   day3NudgeSentAt    DateTime?
   day7NudgeSentAt    DateTime?
   expiryNudgeSentAt  DateTime?
