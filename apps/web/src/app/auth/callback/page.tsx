@@ -21,8 +21,12 @@ function CallbackContent() {
     ran.current = true;
 
     const returnTo = safeReturnTo(searchParams.get("returnTo"), "/compose");
-    const isNewSignup = returnTo.includes("signedUp=1");
-    const cleanReturnTo = isNewSignup ? returnTo.replace(/[?&]signedUp=1/, "").replace(/\?$/, "") : returnTo;
+    const [returnPath, returnQuery] = returnTo.split("?");
+    const returnParams = new URLSearchParams(returnQuery);
+    const isNewSignup = returnParams.get("signedUp") === "1";
+    returnParams.delete("signedUp");
+    const remaining = returnParams.toString();
+    const cleanReturnTo = isNewSignup ? (remaining ? `${returnPath}?${remaining}` : returnPath) : returnTo;
 
     // API already set cookies (both local and Supabase PKCE modes).
     // Just refresh the auth context and navigate.

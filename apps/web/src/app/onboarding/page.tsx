@@ -696,6 +696,11 @@ function OnboardingContent() {
   const oauthError = searchParams.get("error");
 
   useEffect(() => {
+    if (connected) window.dispatchEvent(new CustomEvent("ph:account-connected"));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [connected]);
+
+  useEffect(() => {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
     setIsIndia(tz === "Asia/Kolkata");
   }, []);
