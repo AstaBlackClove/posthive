@@ -3510,8 +3510,8 @@ function FirstCommentMockup() {
             )}
           </div>
           <div style={{ fontSize: 13, color: "#bbb", lineHeight: 1.6 }}>
-            Shipping features faster than ever with Posthive. The async workflow
-            is a game-changer.
+            Shipping 3x more content with Posthive. Async workflow means I write
+            once a week, not daily.
           </div>
           <div style={{ marginTop: 10, display: "flex", gap: 16 }}>
             {[

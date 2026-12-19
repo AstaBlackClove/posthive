@@ -103,6 +103,7 @@ const organizationSchema = {
   sameAs: [
     "https://github.com/AstaBlackClove/posthive",
     "https://x.com/gunaa_dev",
+    "https://www.linkedin.com/in/guna-sheelan-aa5325254/",
   ],
 };
 
