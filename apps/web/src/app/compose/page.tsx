@@ -694,8 +694,9 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
           ...(repeatInterval && repeatEndsAt ? { repeatEndsAt: new Date(repeatEndsAt).toISOString() } : {}),
         }),
       });
-      if (!dryRun) trackEvent("post_scheduled", { platforms: selectedAccounts.map(a => a.platform) });
-      if (!dryRun) window.dispatchEvent(new CustomEvent("ph:post-scheduled", { detail: { platforms: selectedAccounts.map(a => a.platform) } }));
+      const platforms = selectedAccounts.map(a => a.platform);
+      if (!dryRun) trackEvent("post_scheduled", { platforms });
+      if (!dryRun) window.dispatchEvent(new CustomEvent("ph:post-scheduled", { detail: { platforms } }));
       toastSuccess(dryRun ? "Dry run scheduled no real post will be made." : "Post scheduled successfully!");
       if (!dryRun && !localStorage.getItem("posthive_first_post_done")) {
         localStorage.setItem("posthive_first_post_done", "1");
