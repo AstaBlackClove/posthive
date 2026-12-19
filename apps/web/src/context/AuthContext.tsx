@@ -37,6 +37,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => { refresh(); }, [refresh]);
 
+  // Activation funnel — these two custom events already fire wherever an
+  // account connect or a real (non-dry-run) post schedule succeeds; this is
+  // the one place that turns them into PostHog events for the funnel.
+  useEffect(() => {
+    if (!ANALYTICS_ENABLED) return;
+    const onAccountConnected = () => posthog.capture("account_connected");
+    const onPostScheduled = () => posthog.capture("post_scheduled");
+    window.addEventListener("ph:account-connected", onAccountConnected);
+    window.addEventListener("ph:post-scheduled", onPostScheduled);
+    return () => {
+      window.removeEventListener("ph:account-connected", onAccountConnected);
+      window.removeEventListener("ph:post-scheduled", onPostScheduled);
+    };
+  }, []);
+
   return (
     <AuthContext.Provider value={{ user, loading, refresh, logout }}>
       {children}

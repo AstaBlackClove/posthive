@@ -2103,7 +2103,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
         }
 
         setAuthCookies(reply, tokenData.access_token, tokenData.refresh_token!);
-        const dest = isNew ? "/onboarding" : pkce.returnTo;
+        const dest = isNew ? "/onboarding?signedUp=1" : pkce.returnTo;
         return reply.redirect(`${WEB_URL}/auth/callback?returnTo=${encodeURIComponent(dest)}`);
       } catch (err) {
         console.error("[google-callback/supabase]", err);
@@ -2173,7 +2173,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       const { accessToken, refreshToken } = await createLocalTokens(dbUser.id);
       setAuthCookies(reply, accessToken, refreshToken);
 
-      const dest = isNew ? "/onboarding" : returnTo;
+      const dest = isNew ? "/onboarding?signedUp=1" : returnTo;
       return reply.redirect(`${WEB_URL}/auth/callback?returnTo=${encodeURIComponent(dest)}`);
     } catch (err) {
       console.error("[google-callback/local]", err);

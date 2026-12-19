@@ -3,8 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
+import posthog from "posthog-js";
 import { useAuth } from "../../../context/AuthContext";
 import { safeReturnTo } from "../../../lib/safeReturnTo";
+
+const ANALYTICS_ENABLED = process.env.NEXT_PUBLIC_ENABLE_ANALYTICS === "true" && !!process.env.NEXT_PUBLIC_POSTHOG_KEY;
 
 function CallbackContent() {
   const router = useRouter();
@@ -18,11 +21,16 @@ function CallbackContent() {
     ran.current = true;
 
     const returnTo = safeReturnTo(searchParams.get("returnTo"), "/compose");
+    const isNewSignup = returnTo.includes("signedUp=1");
+    const cleanReturnTo = isNewSignup ? returnTo.replace(/[?&]signedUp=1/, "").replace(/\?$/, "") : returnTo;
 
     // API already set cookies (both local and Supabase PKCE modes).
     // Just refresh the auth context and navigate.
     refresh()
-      .then(() => router.replace(returnTo))
+      .then(() => {
+        if (isNewSignup && ANALYTICS_ENABLED) posthog.capture("signed_up", { method: "google" });
+        router.replace(cleanReturnTo);
+      })
       .catch(() => setFailed(true));
   }, [refresh, router, searchParams]);
 

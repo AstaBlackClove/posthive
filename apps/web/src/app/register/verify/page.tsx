@@ -2,8 +2,11 @@
 
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import posthog from "posthog-js";
 import { verifyPendingSignup, resendPendingSignup } from "../../../lib/auth";
 import { useAuth } from "../../../context/AuthContext";
+
+const ANALYTICS_ENABLED = process.env.NEXT_PUBLIC_ENABLE_ANALYTICS === "true" && !!process.env.NEXT_PUBLIC_POSTHOG_KEY;
 
 function VerifyContent() {
   const router = useRouter();
@@ -24,6 +27,7 @@ function VerifyContent() {
       await refresh();
       // Every successful verify here is a brand-new account (registration always creates one) —
       // always show onboarding, same as the Google signup path does for isNew users.
+      if (ANALYTICS_ENABLED) posthog.capture("signed_up", { method: "email" });
       router.replace("/onboarding");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Verification failed");

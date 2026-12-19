@@ -900,6 +900,7 @@ export default function AccountsPage() {
       setDiscordGuildId(null); setDiscordChannels([]); setDiscordChannelId("");
       await fetchAccounts();
       success(`Discord #${channel.name} connected!`);
+      window.dispatchEvent(new CustomEvent("ph:account-connected"));
     } catch (err) { toastError(String(err)); }
     finally { setDiscordConnecting(false); }
   }
@@ -912,6 +913,7 @@ export default function AccountsPage() {
       setThreadsToken(""); setShowManualToken(false);
       await fetchAccounts();
       success("Threads account connected!");
+      window.dispatchEvent(new CustomEvent("ph:account-connected"));
     } catch (err) { setThreadsError(String(err)); toastError(String(err)); }
     finally { setConnectingThreads(false); }
   }
@@ -941,6 +943,7 @@ export default function AccountsPage() {
   function onBlueskyConnected() {
     fetchAccounts();
     success("Bluesky account connected!");
+    window.dispatchEvent(new CustomEvent("ph:account-connected"));
   }
 
   const blueskyAccounts = accounts.filter((a) => a.platform === "bluesky");
@@ -1843,11 +1846,11 @@ export default function AccountsPage() {
 
       </div>
 
-      {showTelegramDialog && <TelegramDialog onClose={() => setShowTelegramDialog(false)} onConnected={() => { fetchAccounts(); success("Telegram channel connected!"); }} />}
+      {showTelegramDialog && <TelegramDialog onClose={() => setShowTelegramDialog(false)} onConnected={() => { fetchAccounts(); success("Telegram channel connected!"); window.dispatchEvent(new CustomEvent("ph:account-connected")); }} />}
       {showPixelfedDialog && <PixelfedDialog onClose={() => setShowPixelfedDialog(false)} />}
       {showMastodonDialog && <MastodonDialog onClose={() => setShowMastodonDialog(false)} />}
-      {showNostrDialog && <NostrDialog onClose={() => setShowNostrDialog(false)} onConnected={() => { fetchAccounts(); success("Nostr account connected!"); }} />}
-      {showLemmyDialog && <LemmyDialog onClose={() => setShowLemmyDialog(false)} onConnected={() => { fetchAccounts(); success("Lemmy community connected!"); }} />}
+      {showNostrDialog && <NostrDialog onClose={() => setShowNostrDialog(false)} onConnected={() => { fetchAccounts(); success("Nostr account connected!"); window.dispatchEvent(new CustomEvent("ph:account-connected")); }} />}
+      {showLemmyDialog && <LemmyDialog onClose={() => setShowLemmyDialog(false)} onConnected={() => { fetchAccounts(); success("Lemmy community connected!"); window.dispatchEvent(new CustomEvent("ph:account-connected")); }} />}
 
       {/* Discord channel picker — shown after OAuth redirect */}
       {discordGuildId && discordChannels.length > 0 && (
