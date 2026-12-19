@@ -695,7 +695,7 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
         }),
       });
       if (!dryRun) trackEvent("post_scheduled", { platforms: selectedAccounts.map(a => a.platform) });
-      if (!dryRun) window.dispatchEvent(new CustomEvent("ph:post-scheduled"));
+      if (!dryRun) window.dispatchEvent(new CustomEvent("ph:post-scheduled", { detail: { platforms: selectedAccounts.map(a => a.platform) } }));
       toastSuccess(dryRun ? "Dry run scheduled no real post will be made." : "Post scheduled successfully!");
       if (!dryRun && !localStorage.getItem("posthive_first_post_done")) {
         localStorage.setItem("posthive_first_post_done", "1");

@@ -43,7 +43,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!ANALYTICS_ENABLED) return;
     const onAccountConnected = () => posthog.capture("account_connected");
-    const onPostScheduled = () => posthog.capture("post_scheduled");
+    const onPostScheduled = (e: Event) =>
+      posthog.capture("post_scheduled", { platforms: (e as CustomEvent<{ platforms?: string[] }>).detail?.platforms });
     window.addEventListener("ph:account-connected", onAccountConnected);
     window.addEventListener("ph:post-scheduled", onPostScheduled);
     return () => {
