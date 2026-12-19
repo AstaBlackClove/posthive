@@ -84,7 +84,7 @@ async function runOnboardingNudges(): Promise<void> {
   const winbackOldestAt = new Date(now - (30 * 24 * 60 * 60 * 1000));
 
   const [day1Users, day3Users, day7Users, expiryUsers, winbackUsers] = await Promise.all([
-    // Day 1: has an account connected 20-28h ago, 0 posts, still trialing, not yet nudged
+    // Day 1: has an account connected 12-36h ago, 0 posts, still trialing, not yet nudged
     prisma.user.findMany({
       where: {
         day1NudgeSentAt: null,
@@ -151,8 +151,9 @@ async function runOnboardingNudges(): Promise<void> {
     }),
   ]);
 
-  // 42/run × 2 runs/day = 84 max, leaving ~16 buffer for welcome/reset emails
-  const BATCH_CAP = 42;
+  // 52/run × 2 runs/day = 104 max, leaving buffer for welcome/reset emails
+  // across 5 nudge categories (day1/day3/day7/expiry/winback)
+  const BATCH_CAP = 52;
   let remaining = BATCH_CAP;
 
   const day1Batch    = day1Users.slice(0, remaining);    remaining -= day1Batch.length;
