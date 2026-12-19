@@ -275,6 +275,42 @@ export async function sendTrialExpiryEmail(to: string, name: string): Promise<vo
   await resend.emails.send({ from: FROM, to, subject: "Your Posthive trial ends in 2 days", html });
 }
 
+export async function sendDay0ConnectNudgeEmail(to: string, name: string): Promise<void> {
+  const body = `
+    ${eyebrow("Quick start")}
+    ${heading(`${name}, connect your first account.`)}
+    ${bodyText("Takes under 2 minutes. Pick any of the 14 platforms Posthive supports and you can schedule your first post today.")}
+    ${ctaButton(`${APP_URL}/accounts`, "Connect an account")}
+    ${divider()}
+    ${bodyText("Stuck? Reply to this email and I will help you get set up.", "font-size:12.5px;")}
+  `;
+  const html = emailShell(
+    "linear-gradient(90deg,#5b63d3,#7c84e8)",
+    body,
+    `You received this because you signed up for Posthive.<br><a href="https://posthive.co" style="color:#555;">posthive.co</a>`,
+  );
+  if (!resend) { console.log(`[mailer] Day-0 connect nudge for ${to}`); return; }
+  await resend.emails.send({ from: FROM, to, subject: "Connect your first account — takes 2 minutes", html });
+}
+
+export async function sendDay1ConnectNudgeEmail(to: string, name: string): Promise<void> {
+  const body = `
+    ${eyebrow("Still waiting")}
+    ${heading(`${name}, your trial is running and no account is connected yet.`)}
+    ${bodyText("Posthive supports <strong style=\"color:#ededed;\">14 platforms</strong> including YouTube, LinkedIn, Instagram, Bluesky, Threads and TikTok. Connect one now so your trial does not go to waste.")}
+    ${ctaButton(`${APP_URL}/accounts`, "Connect an account")}
+    ${divider()}
+    ${bodyText("Hit a snag connecting? Reply here and I will help you get set up.", "font-size:12.5px;")}
+  `;
+  const html = emailShell(
+    "linear-gradient(90deg,#5b63d3,#7c84e8)",
+    body,
+    `You received this because you signed up for Posthive.<br><a href="https://posthive.co" style="color:#555;">posthive.co</a>`,
+  );
+  if (!resend) { console.log(`[mailer] Day-1 connect nudge for ${to}`); return; }
+  await resend.emails.send({ from: FROM, to, subject: "Your trial is running — no account connected yet", html });
+}
+
 export async function sendDay1NudgeEmail(to: string, name: string): Promise<void> {
   const body = `
     ${eyebrow("One step left")}

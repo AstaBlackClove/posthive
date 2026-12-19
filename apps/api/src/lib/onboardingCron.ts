@@ -1,7 +1,7 @@
 import cron from "node-cron";
 import * as Sentry from "@sentry/node";
 import { prisma } from "./prisma.js";
-import { sendDay1NudgeEmail, sendDay3NudgeEmail, sendDay7NudgeEmail, sendTrialExpiryEmail, sendDay14WinbackEmail } from "./mailer.js";
+import { sendDay0ConnectNudgeEmail, sendDay1ConnectNudgeEmail, sendDay1NudgeEmail, sendDay3NudgeEmail, sendDay7NudgeEmail, sendTrialExpiryEmail, sendDay14WinbackEmail } from "./mailer.js";
 import { dodo } from "../routes/billing.js";
 
 // Dodo retries a failed renewal for up to 13 days, then leaves the subscription
@@ -62,7 +62,15 @@ export async function expireStaleOnHold(): Promise<void> {
 async function runOnboardingNudges(): Promise<void> {
   const now = Date.now();
 
-  // Day 1: connected an account ~24h ago (±12h), still no posts
+  // Day 0: signed up ~6h ago (±6h), no accounts connected yet
+  const day0ConnectStart = new Date(now - (12 * 60 * 60 * 1000));
+  const day0ConnectEnd   = new Date(now - (0  * 60 * 60 * 1000));
+
+  // Day 1 (connect): signed up ~24h ago (±12h), still no accounts connected
+  const day1ConnectStart = new Date(now - (36 * 60 * 60 * 1000));
+  const day1ConnectEnd   = new Date(now - (12 * 60 * 60 * 1000));
+
+  // Day 1 (post): connected an account ~24h ago (±12h), still no posts
   const day1Start = new Date(now - (36 * 60 * 60 * 1000));
   const day1End   = new Date(now - (12 * 60 * 60 * 1000));
 
@@ -83,8 +91,30 @@ async function runOnboardingNudges(): Promise<void> {
   const winbackCutoff   = new Date(now - (1  * 24 * 60 * 60 * 1000));
   const winbackOldestAt = new Date(now - (30 * 24 * 60 * 60 * 1000));
 
-  const [day1Users, day3Users, day7Users, expiryUsers, winbackUsers] = await Promise.all([
-    // Day 1: has an account connected 12-36h ago, 0 posts, still trialing, not yet nudged
+  const [day0ConnectUsers, day1ConnectUsers, day1Users, day3Users, day7Users, expiryUsers, winbackUsers] = await Promise.all([
+    // Day 0: signed up 0-12h ago, no accounts connected yet, still trialing, not yet nudged
+    prisma.user.findMany({
+      where: {
+        createdAt: { gte: day0ConnectStart, lte: day0ConnectEnd },
+        day0ConnectNudgeSentAt: null,
+        accounts: { none: {} },
+        workspaceMembers: { some: { workspace: { planStatus: "trialing" } } },
+      },
+      select: { id: true, email: true, name: true },
+    }),
+
+    // Day 1 (connect): signed up 12-36h ago, still no accounts connected, still trialing, not yet nudged
+    prisma.user.findMany({
+      where: {
+        createdAt: { gte: day1ConnectStart, lte: day1ConnectEnd },
+        day1ConnectNudgeSentAt: null,
+        accounts: { none: {} },
+        workspaceMembers: { some: { workspace: { planStatus: "trialing" } } },
+      },
+      select: { id: true, email: true, name: true },
+    }),
+
+    // Day 1 (post): has an account connected 12-36h ago, 0 posts, still trialing, not yet nudged
     prisma.user.findMany({
       where: {
         day1NudgeSentAt: null,
@@ -151,11 +181,13 @@ async function runOnboardingNudges(): Promise<void> {
     }),
   ]);
 
-  // 52/run × 2 runs/day = 104 max, leaving buffer for welcome/reset emails
-  // across 5 nudge categories (day1/day3/day7/expiry/winback)
-  const BATCH_CAP = 52;
+  // 70/run × 2 runs/day = 140 max, leaving buffer for welcome/reset emails
+  // across 7 nudge categories (day0Connect/day1Connect/day1/day3/day7/expiry/winback)
+  const BATCH_CAP = 70;
   let remaining = BATCH_CAP;
 
+  const day0ConnectBatch = day0ConnectUsers.slice(0, remaining); remaining -= day0ConnectBatch.length;
+  const day1ConnectBatch = day1ConnectUsers.slice(0, remaining); remaining -= day1ConnectBatch.length;
   const day1Batch    = day1Users.slice(0, remaining);    remaining -= day1Batch.length;
   const day3Batch    = day3Users.slice(0, remaining);    remaining -= day3Batch.length;
   const day7Batch    = day7Users.slice(0, remaining);    remaining -= day7Batch.length;
@@ -164,6 +196,8 @@ async function runOnboardingNudges(): Promise<void> {
 
   console.log(
     `[onboarding-cron] ` +
+    `day0Connect: ${day0ConnectUsers.length} (sending ${day0ConnectBatch.length}), ` +
+    `day1Connect: ${day1ConnectUsers.length} (sending ${day1ConnectBatch.length}), ` +
     `day1: ${day1Users.length} (sending ${day1Batch.length}), ` +
     `day3: ${day3Users.length} (sending ${day3Batch.length}), ` +
     `day7: ${day7Users.length} (sending ${day7Batch.length}), ` +
@@ -172,6 +206,16 @@ async function runOnboardingNudges(): Promise<void> {
   );
 
   await Promise.allSettled([
+    ...day0ConnectBatch.map((u) =>
+      sendDay0ConnectNudgeEmail(u.email, u.name ?? "there")
+        .then(() => prisma.user.update({ where: { id: u.id }, data: { day0ConnectNudgeSentAt: new Date() } }))
+        .catch((e) => console.error(`[onboarding-cron] day0Connect error for ${u.email}:`, e))
+    ),
+    ...day1ConnectBatch.map((u) =>
+      sendDay1ConnectNudgeEmail(u.email, u.name ?? "there")
+        .then(() => prisma.user.update({ where: { id: u.id }, data: { day1ConnectNudgeSentAt: new Date() } }))
+        .catch((e) => console.error(`[onboarding-cron] day1Connect error for ${u.email}:`, e))
+    ),
     ...day1Batch.map((u) =>
       sendDay1NudgeEmail(u.email, u.name ?? "there")
         .then(() => prisma.user.update({ where: { id: u.id }, data: { day1NudgeSentAt: new Date() } }))
