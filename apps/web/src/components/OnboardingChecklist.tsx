@@ -49,9 +49,22 @@ export function OnboardingChecklist() {
       const allJobs = jobs.status === "fulfilled" ? jobs.value.items : [];
       const hasPost = allJobs.length > 0;
       const hasScheduled = allJobs.some((j) => j.scheduledFor && j.status !== "draft");
-      setDone({ connect: hasAccount, post: hasPost, schedule: hasScheduled });
+      setDone((prev) =>
+        prev.connect === hasAccount && prev.post === hasPost && prev.schedule === hasScheduled
+          ? prev
+          : { connect: hasAccount, post: hasPost, schedule: hasScheduled }
+      );
     });
   }
+
+  useEffect(() => {
+    if (!STEPS.every((s) => done[s.id])) return;
+    const t = setTimeout(() => {
+      localStorage.setItem(DISMISS_KEY, "1");
+      setDismissed(true);
+    }, 3000);
+    return () => clearTimeout(t);
+  }, [done]);
 
   useEffect(() => {
     if (localStorage.getItem(DISMISS_KEY) === "1") return;
