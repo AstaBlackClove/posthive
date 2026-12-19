@@ -3,6 +3,7 @@ import { CODE_TTL_MIN } from "./auth/emailCode.js";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const FROM = process.env.EMAIL_FROM ?? "Posthive <noreply@posthive.co>";
+const REPLY_TO = process.env.EMAIL_REPLY_TO ?? "guna@posthive.co";
 const APP_URL = process.env.WEB_URL ?? "https://posthive.co";
 
 const LOGO = `https://posthive.co/posthivemain.png`;
@@ -75,7 +76,7 @@ export async function sendVerificationEmail(to: string, verifyUrl: string, code?
     console.log(`[mailer] Email verification for ${to}:${code ? `\ncode: ${code}` : ""}\nlink: ${verifyUrl}`);
     return;
   }
-  await resend.emails.send({ from: FROM, to, subject: code ? `${code} is your Posthive verification code` : "Verify your Posthive email", html });
+  await resend.emails.send({ from: FROM, replyTo: REPLY_TO, to, subject: code ? `${code} is your Posthive verification code` : "Verify your Posthive email", html });
 }
 
 export async function sendPasswordResetEmail(to: string, resetUrl: string): Promise<void> {
@@ -97,7 +98,7 @@ export async function sendPasswordResetEmail(to: string, resetUrl: string): Prom
     console.log(`[mailer] Password reset link for ${to}:\n${resetUrl}`);
     return;
   }
-  await resend.emails.send({ from: FROM, to, subject: "Reset your Posthive password", html });
+  await resend.emails.send({ from: FROM, replyTo: REPLY_TO, to, subject: "Reset your Posthive password", html });
 }
 
 export async function sendAccountExpiryEmail(
@@ -137,7 +138,7 @@ export async function sendAccountExpiryEmail(
     return;
   }
   await resend.emails.send({
-    from: FROM,
+    from: FROM, replyTo: REPLY_TO,
     to,
     subject: `Action needed: reconnect your ${platformLabel} account before it expires`,
     html,
@@ -164,7 +165,7 @@ export async function sendWelcomeEmail(to: string, name: string): Promise<void> 
     console.log(`[mailer] Welcome email for ${to}`);
     return;
   }
-  await resend.emails.send({ from: FROM, to, subject: "Welcome to Posthive", html });
+  await resend.emails.send({ from: FROM, replyTo: REPLY_TO, to, subject: "Welcome to Posthive", html });
 }
 
 export async function sendCleanupSummaryEmail(
@@ -213,14 +214,14 @@ export async function sendCleanupSummaryEmail(
     console.log(`[mailer] Cleanup summary: ${JSON.stringify(stats)}`);
     return;
   }
-  await resend.emails.send({ from: FROM, to, subject: "Posthive DB cleanup ran", html });
+  await resend.emails.send({ from: FROM, replyTo: REPLY_TO, to, subject: "Posthive DB cleanup ran", html });
 }
 
 export async function sendDay3NudgeEmail(to: string, name: string): Promise<void> {
   const body = `
     ${eyebrow("Still here")}
     ${heading(`${name}, your accounts are not connected yet.`)}
-    ${bodyText("You signed up 3 days ago but have not connected a social account. It takes under 2 minutes — connect one now and schedule your first post.")}
+    ${bodyText("You signed up 3 days ago but have not connected a social account. It takes under 2 minutes. Connect one now and schedule your first post.")}
     ${bodyText("Posthive supports <strong style=\"color:#ededed;\">14 platforms</strong> including YouTube, LinkedIn, Instagram, Bluesky, Threads, TikTok and more.")}
     ${ctaButton(`${APP_URL}/accounts`, "Connect an account")}
     ${divider()}
@@ -232,7 +233,7 @@ export async function sendDay3NudgeEmail(to: string, name: string): Promise<void
     `You received this because you signed up for Posthive.<br><a href="https://posthive.co" style="color:#555;">posthive.co</a>`,
   );
   if (!resend) { console.log(`[mailer] Day-3 nudge for ${to}`); return; }
-  await resend.emails.send({ from: FROM, to, subject: "You have not connected an account yet", html });
+  await resend.emails.send({ from: FROM, replyTo: REPLY_TO, to, subject: "You have not connected an account yet", html });
 }
 
 export async function sendTrialExpiryEmail(to: string, name: string): Promise<void> {
@@ -272,7 +273,7 @@ export async function sendTrialExpiryEmail(to: string, name: string): Promise<vo
     `You received this because your Posthive trial is ending.<br><a href="https://posthive.co" style="color:#555;">posthive.co</a>`,
   );
   if (!resend) { console.log(`[mailer] Trial expiry nudge for ${to}`); return; }
-  await resend.emails.send({ from: FROM, to, subject: "Your Posthive trial ends in 2 days", html });
+  await resend.emails.send({ from: FROM, replyTo: REPLY_TO, to, subject: "Your Posthive trial ends in 2 days", html });
 }
 
 export async function sendDay0ConnectNudgeEmail(to: string, name: string): Promise<void> {
@@ -290,7 +291,7 @@ export async function sendDay0ConnectNudgeEmail(to: string, name: string): Promi
     `You received this because you signed up for Posthive.<br><a href="https://posthive.co" style="color:#555;">posthive.co</a>`,
   );
   if (!resend) { console.log(`[mailer] Day-0 connect nudge for ${to}`); return; }
-  await resend.emails.send({ from: FROM, to, subject: "Connect your first account — takes 2 minutes", html });
+  await resend.emails.send({ from: FROM, replyTo: REPLY_TO, to, subject: "Connect your first account, takes 2 minutes", html });
 }
 
 export async function sendDay1ConnectNudgeEmail(to: string, name: string): Promise<void> {
@@ -308,14 +309,14 @@ export async function sendDay1ConnectNudgeEmail(to: string, name: string): Promi
     `You received this because you signed up for Posthive.<br><a href="https://posthive.co" style="color:#555;">posthive.co</a>`,
   );
   if (!resend) { console.log(`[mailer] Day-1 connect nudge for ${to}`); return; }
-  await resend.emails.send({ from: FROM, to, subject: "Your trial is running — no account connected yet", html });
+  await resend.emails.send({ from: FROM, replyTo: REPLY_TO, to, subject: "Your trial is running, no account connected yet", html });
 }
 
 export async function sendDay1NudgeEmail(to: string, name: string): Promise<void> {
   const body = `
     ${eyebrow("One step left")}
     ${heading(`${name}, you connected an account yesterday.`)}
-    ${bodyText("You are one post away from seeing Posthive actually work. Open compose, write something, pick a time — it publishes itself from there.")}
+    ${bodyText("You are one post away from seeing Posthive actually work. Open compose, write something, pick a time, and it publishes itself from there.")}
     ${ctaButton(`${APP_URL}/compose`, "Schedule your first post")}
     ${divider()}
     ${bodyText("Stuck on anything? Reply here and I will help you get your first post out.", "font-size:12.5px;")}
@@ -326,14 +327,14 @@ export async function sendDay1NudgeEmail(to: string, name: string): Promise<void
     `You received this because you signed up for Posthive.<br><a href="https://posthive.co" style="color:#555;">posthive.co</a>`,
   );
   if (!resend) { console.log(`[mailer] Day-1 nudge for ${to}`); return; }
-  await resend.emails.send({ from: FROM, to, subject: "One post away from seeing Posthive work", html });
+  await resend.emails.send({ from: FROM, replyTo: REPLY_TO, to, subject: "One post away from seeing Posthive work", html });
 }
 
 export async function sendDay7NudgeEmail(to: string, name: string): Promise<void> {
   const body = `
     ${eyebrow("Quick check-in")}
     ${heading(`${name}, you have not scheduled a post yet.`)}
-    ${bodyText("You connected an account — great start. The next step is scheduling your first post. It takes under a minute.")}
+    ${bodyText("You connected an account, great start. The next step is scheduling your first post. It takes under a minute.")}
     ${bodyText("Open the compose view, write something, pick your account and pick a time. Your post will go out automatically.")}
     ${ctaButton(`${APP_URL}/compose`, "Schedule your first post")}
     ${divider()}
@@ -345,14 +346,14 @@ export async function sendDay7NudgeEmail(to: string, name: string): Promise<void
     `You received this because you signed up for Posthive.<br><a href="https://posthive.co" style="color:#555;">posthive.co</a>`,
   );
   if (!resend) { console.log(`[mailer] Day-7 nudge for ${to}`); return; }
-  await resend.emails.send({ from: FROM, to, subject: "You have not scheduled a post yet", html });
+  await resend.emails.send({ from: FROM, replyTo: REPLY_TO, to, subject: "You have not scheduled a post yet", html });
 }
 
 export async function sendDay14WinbackEmail(to: string, name: string): Promise<void> {
   const body = `
     ${eyebrow("Your trial has ended", "#ef4444")}
     ${heading(`${name}, your Posthive trial expired.`)}
-    ${bodyText("Your 14-day trial is over. Scheduled posts are paused until you upgrade. Pick a plan and everything resumes — no setup needed.")}
+    ${bodyText("Your 14-day trial is over. Scheduled posts are paused until you upgrade. Pick a plan and everything resumes, no setup needed.")}
     ${infoBox(`
       <table style="width:100%;border-collapse:collapse;">
         <tr>
@@ -385,7 +386,7 @@ export async function sendDay14WinbackEmail(to: string, name: string): Promise<v
     `You received this because your Posthive trial expired.<br><a href="https://posthive.co" style="color:#555;">posthive.co</a>`,
   );
   if (!resend) { console.log(`[mailer] Day-14 winback for ${to}`); return; }
-  await resend.emails.send({ from: FROM, to, subject: "Your Posthive trial has ended", html });
+  await resend.emails.send({ from: FROM, replyTo: REPLY_TO, to, subject: "Your Posthive trial has ended", html });
 }
 
 export async function sendLibraryDigestEmail(
@@ -478,7 +479,7 @@ export async function sendLibraryDigestEmail(
   const subject = hasAnyWarning
     ? `⚠ Action needed: library posts failing — Posthive`
     : `Content Library digest — ${totalSucceeded.toLocaleString()} posts published`;
-  await resend.emails.send({ from: FROM, to, subject, html });
+  await resend.emails.send({ from: FROM, replyTo: REPLY_TO, to, subject, html });
 }
 
 export async function sendWorkspaceInviteEmail(
@@ -523,7 +524,7 @@ export async function sendWorkspaceInviteEmail(
     return;
   }
   await resend.emails.send({
-    from: FROM,
+    from: FROM, replyTo: REPLY_TO,
     to,
     subject: `${inviterName} invited you to ${workspaceName} on Posthive`,
     html,
@@ -569,7 +570,7 @@ export async function sendLibraryExhaustedEmail(
     return;
   }
   await resend.emails.send({
-    from: FROM,
+    from: FROM, replyTo: REPLY_TO,
     to,
     subject: `Your content library "${libraryName}" ran out of posts — Posthive`,
     html,
@@ -616,7 +617,7 @@ export async function sendSubscriptionOnHoldEmail(
     return;
   }
   await resend.emails.send({
-    from: FROM,
+    from: FROM, replyTo: REPLY_TO,
     to,
     subject: `Payment failed — your Posthive subscription is on hold`,
     html,
@@ -657,7 +658,7 @@ export async function sendClientApprovalResultEmail(
     return;
   }
   await resend.emails.send({
-    from: FROM,
+    from: FROM, replyTo: REPLY_TO,
     to,
     subject: isApproved ? "Your client approved a Posthive draft" : "Your client sent feedback on a Posthive draft",
     html,
@@ -709,7 +710,7 @@ export async function sendPostFailedEmail(
     return;
   }
   await resend.emails.send({
-    from: FROM,
+    from: FROM, replyTo: REPLY_TO,
     to,
     subject: `Post failed to publish on ${platformList} — Posthive`,
     html,

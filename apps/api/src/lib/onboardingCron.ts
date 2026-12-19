@@ -10,6 +10,18 @@ const ON_HOLD_EXPIRY_MS = 14 * 24 * 60 * 60 * 1000;
 
 let isExpiringOnHold = false;
 
+// Internal/test accounts never get onboarding nudges — set via env so an
+// address isn't hardcoded in this open-source repo.
+const INTERNAL_TEST_EMAILS = (process.env.INTERNAL_TEST_EMAILS ?? "")
+  .split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+
+function excludeInternal<T extends { email: string }>(users: T[]): T[] {
+  return users.filter((u) => {
+    const email = u.email.toLowerCase();
+    return !email.endsWith("@posthive.co") && !INTERNAL_TEST_EMAILS.includes(email);
+  });
+}
+
 export async function expireStaleOnHold(): Promise<void> {
   if (isExpiringOnHold) {
     console.log("[onboarding-cron] on_hold expiry — previous run still in progress, skipping");
@@ -62,13 +74,15 @@ export async function expireStaleOnHold(): Promise<void> {
 async function runOnboardingNudges(): Promise<void> {
   const now = Date.now();
 
-  // Day 0: signed up ~6h ago (±6h), no accounts connected yet
-  const day0ConnectStart = new Date(now - (12 * 60 * 60 * 1000));
-  const day0ConnectEnd   = new Date(now - (0  * 60 * 60 * 1000));
+  // Day 0: signed up 1-13h ago, no accounts connected yet — starts after 1h so it
+  // doesn't land while the user is still mid-onboarding
+  const day0ConnectStart = new Date(now - (13 * 60 * 60 * 1000));
+  const day0ConnectEnd   = new Date(now - (1  * 60 * 60 * 1000));
 
-  // Day 1 (connect): signed up ~24h ago (±12h), still no accounts connected
-  const day1ConnectStart = new Date(now - (36 * 60 * 60 * 1000));
-  const day1ConnectEnd   = new Date(now - (12 * 60 * 60 * 1000));
+  // Day 1 (connect): signed up 24-48h ago, still no accounts connected — a full
+  // day after day 0 so the two don't read as back-to-back near-duplicates
+  const day1ConnectStart = new Date(now - (48 * 60 * 60 * 1000));
+  const day1ConnectEnd   = new Date(now - (24 * 60 * 60 * 1000));
 
   // Day 1 (post): connected an account ~24h ago (±12h), still no posts
   const day1Start = new Date(now - (36 * 60 * 60 * 1000));
@@ -92,24 +106,26 @@ async function runOnboardingNudges(): Promise<void> {
   const winbackOldestAt = new Date(now - (30 * 24 * 60 * 60 * 1000));
 
   const [day0ConnectUsers, day1ConnectUsers, day1Users, day3Users, day7Users, expiryUsers, winbackUsers] = await Promise.all([
-    // Day 0: signed up 0-12h ago, no accounts connected yet, still trialing, not yet nudged
+    // Day 0: signed up 1-13h ago, no accounts connected yet, their own workspace
+    // still trialing, not yet nudged
     prisma.user.findMany({
       where: {
         createdAt: { gte: day0ConnectStart, lte: day0ConnectEnd },
         day0ConnectNudgeSentAt: null,
         accounts: { none: {} },
-        workspaceMembers: { some: { workspace: { planStatus: "trialing" } } },
+        activeWorkspace: { planStatus: "trialing" },
       },
       select: { id: true, email: true, name: true },
     }),
 
-    // Day 1 (connect): signed up 12-36h ago, still no accounts connected, still trialing, not yet nudged
+    // Day 1 (connect): signed up 24-48h ago, still no accounts connected, their
+    // own workspace still trialing, not yet nudged
     prisma.user.findMany({
       where: {
         createdAt: { gte: day1ConnectStart, lte: day1ConnectEnd },
         day1ConnectNudgeSentAt: null,
         accounts: { none: {} },
-        workspaceMembers: { some: { workspace: { planStatus: "trialing" } } },
+        activeWorkspace: { planStatus: "trialing" },
       },
       select: { id: true, email: true, name: true },
     }),
@@ -125,11 +141,13 @@ async function runOnboardingNudges(): Promise<void> {
       select: { id: true, email: true, name: true },
     }),
 
-    // Day 3: signed up 3 days ago, no accounts, still trialing, not yet nudged
+    // Day 3: signed up 3 days ago, no accounts, still trialing, not yet nudged.
+    // Skips anyone already caught by day1Connect — same ask, no need for a third email.
     prisma.user.findMany({
       where: {
         createdAt: { gte: day3Start, lte: day3End },
         day3NudgeSentAt: null,
+        day1ConnectNudgeSentAt: null,
         accounts: { none: {} },
         workspaceMembers: { some: { workspace: { planStatus: "trialing" } } },
       },
@@ -181,28 +199,37 @@ async function runOnboardingNudges(): Promise<void> {
     }),
   ]);
 
-  // 70/run × 2 runs/day = 140 max, leaving buffer for welcome/reset emails
+  const day0ConnectClean = excludeInternal(day0ConnectUsers);
+  const day1ConnectClean = excludeInternal(day1ConnectUsers);
+  const day1Clean    = excludeInternal(day1Users);
+  const day3Clean    = excludeInternal(day3Users);
+  const day7Clean    = excludeInternal(day7Users);
+  const expiryClean  = excludeInternal(expiryUsers);
+  const winbackClean = excludeInternal(winbackUsers);
+
+  // 45/run × 2 runs/day = 90 max, leaving buffer for welcome/reset emails
   // across 7 nudge categories (day0Connect/day1Connect/day1/day3/day7/expiry/winback)
-  const BATCH_CAP = 70;
+  // — real volume is 1-5 signups/day, this cap is headroom, not an expected load
+  const BATCH_CAP = 45;
   let remaining = BATCH_CAP;
 
-  const day0ConnectBatch = day0ConnectUsers.slice(0, remaining); remaining -= day0ConnectBatch.length;
-  const day1ConnectBatch = day1ConnectUsers.slice(0, remaining); remaining -= day1ConnectBatch.length;
-  const day1Batch    = day1Users.slice(0, remaining);    remaining -= day1Batch.length;
-  const day3Batch    = day3Users.slice(0, remaining);    remaining -= day3Batch.length;
-  const day7Batch    = day7Users.slice(0, remaining);    remaining -= day7Batch.length;
-  const expiryBatch  = expiryUsers.slice(0, remaining);  remaining -= expiryBatch.length;
-  const winbackBatch = winbackUsers.slice(0, remaining);
+  const day0ConnectBatch = day0ConnectClean.slice(0, remaining); remaining -= day0ConnectBatch.length;
+  const day1ConnectBatch = day1ConnectClean.slice(0, remaining); remaining -= day1ConnectBatch.length;
+  const day1Batch    = day1Clean.slice(0, remaining);    remaining -= day1Batch.length;
+  const day3Batch    = day3Clean.slice(0, remaining);    remaining -= day3Batch.length;
+  const day7Batch    = day7Clean.slice(0, remaining);    remaining -= day7Batch.length;
+  const expiryBatch  = expiryClean.slice(0, remaining);  remaining -= expiryBatch.length;
+  const winbackBatch = winbackClean.slice(0, remaining);
 
   console.log(
     `[onboarding-cron] ` +
-    `day0Connect: ${day0ConnectUsers.length} (sending ${day0ConnectBatch.length}), ` +
-    `day1Connect: ${day1ConnectUsers.length} (sending ${day1ConnectBatch.length}), ` +
-    `day1: ${day1Users.length} (sending ${day1Batch.length}), ` +
-    `day3: ${day3Users.length} (sending ${day3Batch.length}), ` +
-    `day7: ${day7Users.length} (sending ${day7Batch.length}), ` +
-    `expiry: ${expiryUsers.length} (sending ${expiryBatch.length}), ` +
-    `winback: ${winbackUsers.length} (sending ${winbackBatch.length})`
+    `day0Connect: ${day0ConnectClean.length} (sending ${day0ConnectBatch.length}), ` +
+    `day1Connect: ${day1ConnectClean.length} (sending ${day1ConnectBatch.length}), ` +
+    `day1: ${day1Clean.length} (sending ${day1Batch.length}), ` +
+    `day3: ${day3Clean.length} (sending ${day3Batch.length}), ` +
+    `day7: ${day7Clean.length} (sending ${day7Batch.length}), ` +
+    `expiry: ${expiryClean.length} (sending ${expiryBatch.length}), ` +
+    `winback: ${winbackClean.length} (sending ${winbackBatch.length})`
   );
 
   await Promise.allSettled([

@@ -5,7 +5,7 @@ import crypto from "crypto";
 import { prisma } from "../lib/prisma.js";
 import { authProvider } from "../lib/auth/index.js";
 import { withAuth, getUser, getWorkspaceId, COOKIE_OPTS, ACCESS_COOKIE_NAME, REFRESH_COOKIE_NAME } from "../lib/auth/withAuth.js";
-import { sendPasswordResetEmail, sendVerificationEmail } from "../lib/mailer.js";
+import { sendPasswordResetEmail, sendVerificationEmail, sendWelcomeEmail } from "../lib/mailer.js";
 import { generateCode, hashCode, codeMatches, isCodeFormat, MAX_CODE_ATTEMPTS, CODE_TTL_MIN } from "../lib/auth/emailCode.js";
 import { encrypt, decrypt } from "../lib/encryption.js";
 import { passwordProblem } from "../lib/auth/passwordPolicy.js";
@@ -102,6 +102,7 @@ export async function userRoutes(app: FastifyInstance): Promise<void> {
       const { user, accessToken, refreshToken } = await authProvider.register(pending.email, password, pending.name);
       await prisma.user.update({ where: { id: user.id }, data: { emailVerified: true } });
       await prisma.pendingSignup.delete({ where: { id: pending.id } });
+      sendWelcomeEmail(user.email, user.name ?? "there").catch(() => {});
 
       setAuthCookies(reply, accessToken, refreshToken);
       return reply.send({ user: { ...user, emailVerified: true } });

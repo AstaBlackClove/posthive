@@ -2097,6 +2097,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
               },
             });
             await prisma.user.update({ where: { id: dbUser.id }, data: { activeWorkspaceId: workspace.id } });
+            sendWelcomeEmail(dbUser.email, dbUser.name ?? "there").catch(() => {});
           }
         } else {
           await prisma.user.update({ where: { id: dbUser.id }, data: { email, name, avatarUrl: avatarUrl ?? dbUser.avatarUrl } });
@@ -2238,6 +2239,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
             },
           });
           await prisma.user.update({ where: { id: dbUser.id }, data: { activeWorkspaceId: workspace.id } });
+          sendWelcomeEmail(dbUser.email, dbUser.name ?? "there").catch(() => {});
         }
       } else {
         // Keep profile info fresh
