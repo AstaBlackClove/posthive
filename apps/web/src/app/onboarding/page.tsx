@@ -9,6 +9,10 @@ import confetti from "canvas-confetti";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
+// Guards against re-firing when the user hits Back to a URL that still has
+// ?connected=... in it (same issue accounts/page.tsx's _shownConnectedToasts guards).
+const _dispatchedConnects = new Set<string>();
+
 interface Account {
   id: string;
   platform: string;
@@ -696,7 +700,10 @@ function OnboardingContent() {
   const oauthError = searchParams.get("error");
 
   useEffect(() => {
-    if (connected) window.dispatchEvent(new CustomEvent("ph:account-connected"));
+    if (connected && !_dispatchedConnects.has(connected)) {
+      _dispatchedConnects.add(connected);
+      window.dispatchEvent(new CustomEvent("ph:account-connected"));
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [connected]);
 
