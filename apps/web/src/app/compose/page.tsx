@@ -11,7 +11,7 @@ import { DateTimePicker } from "../../components/DateTimePicker";
 import { PlatformIcon } from "../../components/PlatformIcon";
 import {
   PlatformPreview,
-  PLATFORM_COLOR, PLATFORM_LIMIT, MAX_IMAGES, countGraphemes,
+  PLATFORM_COLOR, PLATFORM_LIMIT, MAX_IMAGES, countGraphemes, countHashtags,
 } from "../../components/PlatformPreview";
 import type { Account, UploadedImage, PerAccountOverride } from "../../components/PlatformPreview";
 import { YoutubeFields } from "../../components/composer/YoutubeFields";
@@ -744,6 +744,9 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
   const threadsSelected = selectedAccounts.some((a) => a.platform === "threads");
   const instagramSelectedWithNoMedia = instagramSelected && mediaItems.length === 0 && igMediaType !== "story";
   const instagramStoryWithNoImage = instagramSelected && igMediaType === "story" && mediaItems.length === 0;
+  const instagramTooManyHashtags = selectedAccounts.some((a) => a.platform === "instagram" &&
+    (countHashtags(perAccountOverrides[a.id]?.text ?? text) > 30 ||
+     countHashtags(perAccountOverrides[a.id]?.commentText ?? commentText) > 30));
   const onlyInstagramStory = instagramSelected && igMediaType === "story" && selectedAccounts.every((a) => a.platform === "instagram");
   const pinterestAccounts = selectedAccounts.filter((a) => a.platform === "pinterest");
   const pinterestSelected = pinterestAccounts.length > 0;
@@ -1531,6 +1534,7 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
           tiktokSelectedWithNoVideo={selectedAccounts.some(a => a.platform === "tiktok") && !video}
           instagramSelectedWithNoMedia={instagramSelectedWithNoMedia}
           instagramStoryWithNoImage={instagramStoryWithNoImage}
+          instagramTooManyHashtags={instagramTooManyHashtags}
           twitterHasLink={twitterHasLink}
           twitterLinkBlocked={twitterHasLink && !isPaidPlan}
           blueskyFirstCommentTooLong={blueskyFirstCommentTooLong}
@@ -1599,7 +1603,7 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
           <button
             type="submit"
             form=""
-            disabled={submitting || overAnyLimit || accounts.length === 0 || youtubeSelectedWithNoVideo || pinterestSelectedWithNoImage || pixelfedSelectedWithNoImage || (twitterHasLink && !isPaidPlan) || blueskyFirstCommentTooLong}
+            disabled={submitting || overAnyLimit || accounts.length === 0 || youtubeSelectedWithNoVideo || pinterestSelectedWithNoImage || pixelfedSelectedWithNoImage || (twitterHasLink && !isPaidPlan) || blueskyFirstCommentTooLong || instagramTooManyHashtags}
             onClick={handleSubmit}
             className="flex-1 md:flex-none px-6 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed font-semibold rounded-xl text-sm transition-colors hover:bg-gray-100"
             style={{ backgroundColor: "#ffffff", color: "#0a0a0a" }}

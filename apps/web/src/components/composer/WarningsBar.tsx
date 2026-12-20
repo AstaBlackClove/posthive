@@ -5,6 +5,7 @@ interface Props {
   tiktokSelectedWithNoVideo?: boolean;
   instagramSelectedWithNoMedia?: boolean;
   instagramStoryWithNoImage?: boolean;
+  instagramTooManyHashtags?: boolean;
   twitterHasLink: boolean;
   twitterLinkBlocked?: boolean;
   blueskyFirstCommentTooLong?: boolean;
@@ -20,6 +21,7 @@ export function WarningsBar({
   tiktokSelectedWithNoVideo,
   instagramSelectedWithNoMedia,
   instagramStoryWithNoImage,
+  instagramTooManyHashtags,
   twitterHasLink,
   twitterLinkBlocked,
   blueskyFirstCommentTooLong,
@@ -30,6 +32,7 @@ export function WarningsBar({
   const hasAny =
     instagramSelectedWithNoMedia ||
     instagramStoryWithNoImage ||
+    instagramTooManyHashtags ||
     youtubeSelectedWithNoVideo ||
     pinterestSelectedWithNoImage ||
     pixelfedSelectedWithNoImage ||
@@ -53,6 +56,11 @@ export function WarningsBar({
       {instagramStoryWithNoImage && (
         <p className="text-xs font-medium" style={{ color: "#f59e0b" }}>
           ⚠️ Add an image for the Instagram Story
+        </p>
+      )}
+      {instagramTooManyHashtags && (
+        <p className="text-xs font-medium" style={{ color: "#ef4444" }}>
+          ⚠️ Instagram allows at most 30 hashtags per caption or comment, one of these has more and will be rejected at publish time
         </p>
       )}
       {youtubeSelectedWithNoVideo && (

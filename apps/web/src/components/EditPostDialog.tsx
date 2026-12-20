@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Modal } from "./Modal";
-import { PlatformPreview, PLATFORM_COLOR, PLATFORM_LIMIT, MAX_IMAGES, countGraphemes } from "./PlatformPreview";
+import { PlatformPreview, PLATFORM_COLOR, PLATFORM_LIMIT, MAX_IMAGES, countGraphemes, countHashtags } from "./PlatformPreview";
 import type { Account, UploadedImage, PerAccountOverride } from "./PlatformPreview";
 import { DateTimePicker } from "./DateTimePicker";
 import { PlatformIcon } from "./PlatformIcon";
@@ -409,6 +409,9 @@ export function EditPostDialog({ open, job, accounts, onSave, onClose }: Props) 
     return { id: a.id, platform: a.platform, limit, effectiveCount, over: effectiveCount > limit, commentCount, commentOver };
   });
   const overAnyLimit = platformLimits.some(p => p.over || p.commentOver);
+  const instagramTooManyHashtags = selectedAccounts.some((a) => a.platform === "instagram" &&
+    (countHashtags(perAccountOverrides[a.id]?.text ?? text) > 30 ||
+     countHashtags(perAccountOverrides[a.id]?.commentText ?? commentText) > 30));
 
   // Twitter link block
   const urlPattern = /https?:\/\/[^\s]+|(?<![a-zA-Z0-9])(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+(?:com|co|io|ai|app|dev|net|org|xyz|me|gg|tv|fm|so|sh|ly|link|pro|studio|online|site|shop|store|tech|club|news|live|blog|media|social|chat|run|tools|uk|us|ca|au|de|fr|jp|br|in|nl|se|no|fi|dk|it|es|pl|ru|id|mx|ar|za|ph|sg|my|th|vn|eg|ng|ke|gh|tz|rw)[/a-zA-Z0-9._~:/?#[\]@!$&'()*+,;=%]*/i;
@@ -825,6 +828,7 @@ export function EditPostDialog({ open, job, accounts, onSave, onClose }: Props) 
           pixelfedSelectedWithNoImage={pixelfedSelected && images.length === 0}
           instagramSelectedWithNoMedia={instagramSelected && images.length === 0 && igMediaType !== "story" && igMediaType !== "reel"}
           instagramStoryWithNoImage={instagramSelected && igMediaType === "story" && images.length === 0}
+          instagramTooManyHashtags={instagramTooManyHashtags}
           twitterHasLink={twitterHasLink}
           blueskyFirstCommentTooLong={blueskyFirstCommentTooLong}
           igMediaType={igMediaType}
@@ -845,7 +849,7 @@ export function EditPostDialog({ open, job, accounts, onSave, onClose }: Props) 
               Cancel
             </button>
             <button onClick={handleSave}
-              disabled={saving || (!text.trim() && !noPostTextNeeded) || selectedIds.length === 0 || overAnyLimit || uploading || youtubeSelectedWithNoVideo || pinterestSelectedWithNoImage || twitterHasLink}
+              disabled={saving || (!text.trim() && !noPostTextNeeded) || selectedIds.length === 0 || overAnyLimit || uploading || youtubeSelectedWithNoVideo || pinterestSelectedWithNoImage || twitterHasLink || instagramTooManyHashtags}
               className="px-5 py-2 text-sm font-semibold rounded-xl disabled:opacity-40"
               style={{ backgroundColor: "#ffffff", color: "#0a0a0a" }}>
               {saving ? (isDraft ? "Scheduling…" : "Saving…") : isDraft ? "Schedule Post" : "Save changes"}

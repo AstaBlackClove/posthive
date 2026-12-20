@@ -118,6 +118,13 @@ export function countGraphemes(text: string): number {
   catch { return text.length; }
 }
 
+// Instagram caps hashtags at 30 per caption and per first comment (confirmed via a live
+// API rejection, error_subcode 2207117). Requires a word boundary before the # so a URL's
+// #fragment (e.g. example.com/page#section) isn't miscounted as a hashtag.
+export function countHashtags(text: string): number {
+  return (text.match(/(?<![\w#])#\w+/g) ?? []).length;
+}
+
 export function InstagramPreview({ account, text, commentText, mediaItems = [], igMediaType = "post" }: {
   account: Account;
   text: string;
