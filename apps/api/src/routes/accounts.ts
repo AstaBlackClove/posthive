@@ -30,7 +30,7 @@ export async function accountRoutes(app: FastifyInstance, opts: { storage: Stora
     const roleBlocked = await requireAdminRole(userId, workspaceId);
     if (roleBlocked) return reply.status(403).send(roleBlocked);
     const parsed = connectBlueskyBody.safeParse(req.body);
-    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    if (!parsed.success) return reply.status(400).send({ error: parsed.error.issues[0]?.message ?? "Invalid input" });
 
     const { handle, appPassword } = parsed.data;
 

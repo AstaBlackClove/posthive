@@ -31,8 +31,8 @@ const APP_SECRET = process.env.THREADS_APP_SECRET!;
 const REDIRECT_URI = process.env.THREADS_REDIRECT_URI!;
 const WEB_URL = process.env.WEB_URL ?? "http://localhost:3000";
 
-const IG_APP_ID = process.env.INSTAGRAM_APP_ID!.trim();
-const IG_APP_SECRET = process.env.INSTAGRAM_APP_SECRET!.trim();
+const IG_APP_ID = process.env.INSTAGRAM_APP_ID?.trim() ?? "";
+const IG_APP_SECRET = process.env.INSTAGRAM_APP_SECRET?.trim() ?? "";
 const IG_REDIRECT_URI = process.env.INSTAGRAM_REDIRECT_URI!;
 
 const LI_CLIENT_ID = process.env.LINKEDIN_CLIENT_ID!;
