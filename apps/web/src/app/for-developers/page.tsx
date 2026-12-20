@@ -84,7 +84,7 @@ const MCP_EXAMPLE = `// .claude/mcp.json
 // list_accounts · create_post · list_scheduled_posts
 // approve_draft · update_post · delete_post · and more`;
 
-const SELF_HOST_EXAMPLE = `git clone https://github.com/posthive/posthive
+const SELF_HOST_EXAMPLE = `git clone https://github.com/AstaBlackClove/posthive
 cd posthive && cp apps/api/.env.example apps/api/.env
 
 # Fill in your secrets, then:
@@ -127,7 +127,7 @@ export default function ForDevelopersPage() {
             <Link href="/docs" style={{ fontSize: 14, fontWeight: 700, padding: "12px 24px", borderRadius: 10, background: "#5b63d3", color: "#fff", textDecoration: "none", boxShadow: "0 8px 24px -8px rgba(91,99,211,.7)" }}>
               Read the docs
             </Link>
-            <Link href="https://github.com/posthive/posthive" style={{ fontSize: 14, fontWeight: 700, padding: "12px 24px", borderRadius: 10, background: "#111", color: "#888", textDecoration: "none", border: "1px solid #2a2a2a" }}>
+            <Link href="https://github.com/AstaBlackClove/posthive" style={{ fontSize: 14, fontWeight: 700, padding: "12px 24px", borderRadius: 10, background: "#111", color: "#888", textDecoration: "none", border: "1px solid #2a2a2a" }}>
               View on GitHub
             </Link>
           </div>

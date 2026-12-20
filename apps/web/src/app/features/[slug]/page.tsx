@@ -1554,7 +1554,7 @@ function AiCaptionMockup() {
 function SelfHostMockup() {
   const lines = [
     { t: "comment", v: "# Clone the repo" },
-    { t: "cmd", v: "git clone https://github.com/posthive/posthive" },
+    { t: "cmd", v: "git clone https://github.com/AstaBlackClove/posthive" },
     { t: "cmd", v: "cd posthive && cp apps/api/.env.example apps/api/.env" },
     { t: "blank", v: "" },
     { t: "comment", v: "# Run migrations & start" },
