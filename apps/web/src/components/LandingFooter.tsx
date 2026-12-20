@@ -337,6 +337,9 @@ export function LandingFooter() {
             <a href="https://startupbase.io/products/posthive?utm_source=startupbase&utm_medium=badge&utm_campaign=launch-badge-dark" target="_blank" rel="noopener noreferrer">
               <img src="https://statics.startupbase.io/site/badges/launched-on-sb-dark.svg" alt="Launched on StartupBase" height="55" style={{ height: 55, width: "auto" }} />
             </a>
+            <a href="https://www.opensourcealternatives.to" target="_blank" rel="noopener noreferrer">
+              <img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" />
+            </a>
           </div>
         </div>
       </div>
