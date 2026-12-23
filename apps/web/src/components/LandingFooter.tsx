@@ -338,7 +338,7 @@ export function LandingFooter() {
               <img src="https://statics.startupbase.io/site/badges/launched-on-sb-dark.svg" alt="Launched on StartupBase" height="55" style={{ height: 55, width: "auto" }} />
             </a>
             <a href="https://www.opensourcealternatives.to" target="_blank" rel="noopener noreferrer">
-              <img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" />
+              <img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20" style={{ height: 20, width: "auto" }} />
             </a>
           </div>
         </div>

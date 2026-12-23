@@ -738,6 +738,9 @@ function BillingContent() {
                       key={val}
                       onClick={() => setBillingInterval(val)}
                       style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 6,
                         padding: "4px 14px",
                         borderRadius: 6,
                         fontSize: 12,
@@ -750,22 +753,22 @@ function BillingContent() {
                       }}
                     >
                       {label}
+                      {val === "yearly" && (
+                        <span style={{
+                          fontSize: 10,
+                          fontWeight: 700,
+                          padding: "2px 7px",
+                          borderRadius: 999,
+                          backgroundColor: "rgba(74,222,128,.15)",
+                          color: "#4ade80",
+                          whiteSpace: "nowrap" as const,
+                        }}>
+                          2 months free
+                        </span>
+                      )}
                     </button>
                   ))}
                 </div>
-                <span style={{
-                  fontSize: 11,
-                  fontWeight: 700,
-                  padding: "3px 10px",
-                  borderRadius: 999,
-                  border: "1px solid #4ade80",
-                  background: "rgba(74,222,128,.12)",
-                  color: "#4ade80",
-                  letterSpacing: "0.03em",
-                  whiteSpace: "nowrap" as const,
-                }}>
-                  2 MONTHS FREE
-                </span>
               </>}
               {/* Currency toggle */}
               <div className="flex p-0.5 rounded-lg" style={{ backgroundColor: "#1a1a1a", border: "1px solid #2a2a2a" }}>

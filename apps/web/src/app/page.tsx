@@ -2654,6 +2654,9 @@ export default function RootPage() {
                       key={label}
                       onClick={() => setBillingInterval(val)}
                       style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 6,
                         padding: "5px 16px",
                         borderRadius: 7,
                         fontSize: 13,
@@ -2666,22 +2669,22 @@ export default function RootPage() {
                       }}
                     >
                       {label}
+                      {val === "yearly" && (
+                        <span style={{
+                          fontSize: 10,
+                          fontWeight: 700,
+                          padding: "2px 7px",
+                          borderRadius: 999,
+                          backgroundColor: "rgba(74,222,128,.15)",
+                          color: "#4ade80",
+                          whiteSpace: "nowrap" as const,
+                        }}>
+                          2 months free
+                        </span>
+                      )}
                     </button>
                   ))}
                 </div>
-                <span style={{
-                  fontSize: 11,
-                  fontWeight: 700,
-                  padding: "4px 12px",
-                  borderRadius: 999,
-                  border: "1px solid #4ade80",
-                  background: "rgba(74,222,128,.12)",
-                  color: "#4ade80",
-                  letterSpacing: "0.03em",
-                  whiteSpace: "nowrap" as const,
-                }}>
-                  2 MONTHS FREE
-                </span>
                 <div
                   style={{
                     display: "inline-flex",
