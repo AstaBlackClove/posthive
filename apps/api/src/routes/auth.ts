@@ -1186,6 +1186,9 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     let displayName = "twitter-user";
     let twitterUserId = "";
     let avatarUrl: string | null = null;
+    // X's real per-post cap: 280 chars on Basic/free, 25000 on Premium/Premium+.
+    // null = couldn't determine (API call failed) — treated as free-tier (280) downstream, the safe default.
+    let charLimit: number | null = null;
     try {
       const userClient = new TwitterApi({
         appKey: X_API_KEY,
@@ -1197,6 +1200,13 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       twitterUserId = me.id_str;
       displayName = me.screen_name ?? me.name ?? "twitter-user";
       avatarUrl = me.profile_image_url_https?.replace("_normal", "") ?? null;
+      try {
+        const { data } = await userClient.v2.me({ "user.fields": ["subscription_type"] });
+        const subscriptionType = (data as { subscription_type?: string }).subscription_type;
+        charLimit = subscriptionType && subscriptionType !== "None" ? 25000 : 280;
+      } catch (err) {
+        console.error("[twitter oauth] subscription_type fetch failed:", err);
+      }
     } catch (err) {
       console.error("[twitter oauth] profile fetch failed:", err);
     }
@@ -1215,8 +1225,10 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     }
     await prisma.account.upsert({
       where: { id: existing?.id ?? "new" },
-      create: { platform: "twitter", displayName, credentials, avatarUrl, userId, ...(workspaceId ? { workspaceId } : {}) },
-      update: { credentials, avatarUrl },
+      create: { platform: "twitter", displayName, credentials, avatarUrl, charLimit, userId, ...(workspaceId ? { workspaceId } : {}) },
+      // Keep the previously known limit if this fetch failed (null) — a flaky
+      // subscription_type call on reconnect must never downgrade a known Premium account.
+      update: { credentials, avatarUrl, charLimit: charLimit ?? existing?.charLimit ?? null },
     });
 
     console.log(`[twitter oauth] connected @${displayName} → user ${userId}`);

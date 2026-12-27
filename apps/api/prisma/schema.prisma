@@ -160,6 +160,7 @@ model Account {
   refreshToken String?
   expiresAt      DateTime?
   warnedExpiryAt DateTime? // set when expiry warning email was sent (prevents re-sending)
+  charLimit      Int?      // per-account post length cap, set at connect time (e.g. X: 280 free / 25000 Premium). null = unknown.
 
   userId       String
   user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)

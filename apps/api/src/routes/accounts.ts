@@ -201,7 +201,7 @@ export async function accountRoutes(app: FastifyInstance, opts: { storage: Stora
     const workspaceId = getWorkspaceId(req);
     const accounts = await prisma.account.findMany({
       where: { workspaceId },
-      select: { id: true, platform: true, displayName: true, avatarUrl: true, createdAt: true, expiresAt: true, credentials: true },
+      select: { id: true, platform: true, displayName: true, avatarUrl: true, createdAt: true, expiresAt: true, charLimit: true, credentials: true },
       orderBy: { createdAt: "asc" },
       take: 200,
     });

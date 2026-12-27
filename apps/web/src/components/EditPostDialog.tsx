@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Modal } from "./Modal";
-import { PlatformPreview, PLATFORM_COLOR, PLATFORM_LIMIT, MAX_IMAGES, countGraphemes, countHashtags } from "./PlatformPreview";
+import { PlatformPreview, PLATFORM_COLOR, PLATFORM_LIMIT, getCharLimit, MAX_IMAGES, countGraphemes, countHashtags } from "./PlatformPreview";
 import type { Account, UploadedImage, PerAccountOverride } from "./PlatformPreview";
 import { DateTimePicker } from "./DateTimePicker";
 import { PlatformIcon } from "./PlatformIcon";
@@ -400,7 +400,7 @@ export function EditPostDialog({ open, job, accounts, onSave, onClose }: Props) 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pinterestTitle, pinterestDescription, selectedIds.join(",")]);
   const platformLimits = selectedAccounts.filter(a => a.platform !== "youtube" && a.platform !== "pinterest").map(a => {
-    const limit = PLATFORM_LIMIT[a.platform] ?? 500;
+    const limit = getCharLimit(a, a.platform);
     const effectiveText = perAccountOverrides[a.id]?.text ?? text;
     const effectiveCount = countGraphemes(effectiveText);
     const effectiveComment = perAccountOverrides[a.id]?.commentText ?? commentText;
@@ -735,7 +735,7 @@ export function EditPostDialog({ open, job, accounts, onSave, onClose }: Props) 
                   const hasOverride = a.id in perAccountOverrides;
                   const override = perAccountOverrides[a.id];
                   const color = PLATFORM_COLOR[a.platform] ?? "#6b7280";
-                  const limit = PLATFORM_LIMIT[a.platform] ?? 500;
+                  const limit = getCharLimit(a, a.platform);
                   const overrideCount = countGraphemes(override?.text ?? "");
                   return (
                     <div key={a.id} className="rounded-xl overflow-hidden" style={{ border: `1px solid ${hasOverride ? color + "40" : "#1f1f1f"}`, backgroundColor: "#0d0d0d" }}>

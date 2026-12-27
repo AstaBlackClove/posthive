@@ -57,6 +57,15 @@ export interface Account {
   avatarUrl?: string | null;
   expiresAt?: string | null;
   shortLivedFallback?: boolean; // Instagram only — long-lived exchange failed (Meta bug); token expires in ~1h
+  charLimit?: number | null; // X/Twitter only — 280 free, 25000 Premium; null = unknown, treated as free
+}
+
+// Per-account post length cap. Falls back to the platform's global PLATFORM_LIMIT
+// when the account has no override (e.g. every non-X platform, or unknown X tier —
+// unknown is treated as free/280 rather than the optimistic 25000 default).
+export function getCharLimit(account: Account, platform: string): number {
+  if (platform === "twitter") return account.charLimit ?? 280;
+  return PLATFORM_LIMIT[platform] ?? Infinity;
 }
 
 export interface PerAccountOverride {
@@ -99,7 +108,7 @@ export const PLATFORM_LIMIT: Record<string, number> = {
   pixelfed: 2001,
   youtube: 5000,
   facebook: 63206,
-  twitter: 25000,
+  twitter: 25000, // ceiling for Premium; use getCharLimit(account, "twitter") for the real per-account cap
   pinterest: 500,
   telegram: 4096,
   nostr: 10000,

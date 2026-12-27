@@ -11,7 +11,7 @@ import { DateTimePicker } from "../../components/DateTimePicker";
 import { PlatformIcon } from "../../components/PlatformIcon";
 import {
   PlatformPreview,
-  PLATFORM_COLOR, PLATFORM_LIMIT, MAX_IMAGES, countGraphemes, countHashtags,
+  PLATFORM_COLOR, PLATFORM_LIMIT, getCharLimit, MAX_IMAGES, countGraphemes, countHashtags,
 } from "../../components/PlatformPreview";
 import type { Account, UploadedImage, PerAccountOverride } from "../../components/PlatformPreview";
 import { YoutubeFields } from "../../components/composer/YoutubeFields";
@@ -728,7 +728,7 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
   // YouTube doesn't use the shared Post box — it has its own dedicated Title/Description
   // counters — so it's excluded here to avoid showing a misleading/duplicate limit.
   const platformLimits = selectedAccounts.filter((a) => a.platform !== "youtube" && a.platform !== "pinterest").map((a) => {
-    const limit = PLATFORM_LIMIT[a.platform] ?? 300;
+    const limit = getCharLimit(a, a.platform);
     const effectiveText = perAccountOverrides[a.id]?.text ?? text;
     const effectiveCount = countGraphemes(effectiveText);
     const effectiveComment = perAccountOverrides[a.id]?.commentText ?? commentText;
@@ -1460,7 +1460,7 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
                 const hasOverride = a.id in perAccountOverrides;
                 const override = perAccountOverrides[a.id];
                 const color = PLATFORM_COLOR[a.platform] ?? "#6b7280";
-                const limit = PLATFORM_LIMIT[a.platform] ?? 500;
+                const limit = getCharLimit(a, a.platform);
                 const overrideCount = countGraphemes(override?.text ?? "");
                 return (
                   <div key={a.id} className="rounded-xl overflow-hidden" style={{ border: `1px solid ${hasOverride ? color + "40" : "#1f1f1f"}`, backgroundColor: "#0d0d0d" }}>
