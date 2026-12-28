@@ -6,6 +6,15 @@ import { useToast } from "../../components/Toast";
 import { Modal } from "../../components/Modal";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
+const MAX_VIDEO_SIZE_MB = 100; // mirrors apps/api/src/routes/upload.ts
+
+// A file over the multipart size cap gets a plain, non-JSON 413 before the
+// route handler runs — res.json() would throw on it. Handle that explicitly.
+async function uploadErrorMessage(res: Response, fallback: string): Promise<string> {
+  if (res.status === 413) return `File too large — the limit is ${MAX_VIDEO_SIZE_MB} MB.`;
+  const b = await res.json().catch(() => ({})) as { error?: string };
+  return b.error ?? fallback;
+}
 
 const BG = "#0a0a0a";
 const SURFACE = "#111111";
@@ -213,8 +222,7 @@ export default function MediaPage() {
         const qs = activeFolder ? `?folderId=${activeFolder}` : "";
         const res = await fetch(`${API_BASE}/media${qs}`, { method: "POST", body: formData, credentials: "include" });
         if (!res.ok) {
-          const body = await res.json() as { error: string };
-          toastError(body.error);
+          toastError(await uploadErrorMessage(res, "Upload failed"));
         }
       }
       await fetchAssets(activeFolder, 1, false);

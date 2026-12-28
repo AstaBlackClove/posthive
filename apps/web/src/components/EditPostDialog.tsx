@@ -17,6 +17,13 @@ import { WarningsBar } from "./composer/WarningsBar";
 import { MediaSection } from "./composer/MediaSection";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
+const MAX_VIDEO_SIZE_MB = 100; // mirrors apps/api/src/routes/upload.ts
+
+async function uploadErrorMessage(res: Response, fallback: string): Promise<string> {
+  if (res.status === 413) return `File too large — the limit is ${MAX_VIDEO_SIZE_MB} MB.`;
+  const b = await res.json().catch(() => ({})) as { error?: string };
+  return b.error ?? fallback;
+}
 
 const pad = (n: number) => String(n).padStart(2, "0");
 function toLocalInput(d: Date) {
@@ -182,8 +189,7 @@ export function EditPostDialog({ open, job, accounts, onSave, onClose }: Props) 
       try {
         const res = await fetch(`${API_BASE}/upload`, { method: "POST", body: formData, credentials: "include" });
         if (!res.ok) {
-          const b = await res.json().catch(() => ({})) as { error?: string };
-          setUploadError(b.error ?? "Upload failed");
+          setUploadError(await uploadErrorMessage(res, "Upload failed"));
           URL.revokeObjectURL(previewUrl);
           return;
         }
@@ -208,8 +214,7 @@ export function EditPostDialog({ open, job, accounts, onSave, onClose }: Props) 
     try {
       const res = await fetch(`${API_BASE}/upload`, { method: "POST", body: formData, credentials: "include" });
       if (!res.ok) {
-        const b = await res.json().catch(() => ({})) as { error?: string };
-        setUploadError(b.error ?? "Upload failed");
+        setUploadError(await uploadErrorMessage(res, "Upload failed"));
         URL.revokeObjectURL(previewUrl);
       } else {
         const { url } = await res.json() as { url: string };
@@ -231,8 +236,7 @@ export function EditPostDialog({ open, job, accounts, onSave, onClose }: Props) 
     try {
       const res = await fetch(`${API_BASE}/upload`, { method: "POST", body: formData, credentials: "include" });
       if (!res.ok) {
-        const b = await res.json().catch(() => ({})) as { error?: string };
-        setUploadError(b.error ?? "Upload failed");
+        setUploadError(await uploadErrorMessage(res, "Upload failed"));
         URL.revokeObjectURL(previewUrl);
       } else {
         const { url } = await res.json() as { url: string };
@@ -254,8 +258,7 @@ export function EditPostDialog({ open, job, accounts, onSave, onClose }: Props) 
     try {
       const res = await fetch(`${API_BASE}/upload`, { method: "POST", body: formData, credentials: "include" });
       if (!res.ok) {
-        const b = await res.json().catch(() => ({})) as { error?: string };
-        setSaveError(b.error ?? "Thumbnail upload failed");
+        setSaveError(await uploadErrorMessage(res, "Thumbnail upload failed"));
         URL.revokeObjectURL(previewUrl);
       } else {
         const { url } = await res.json() as { url: string };
@@ -284,8 +287,7 @@ export function EditPostDialog({ open, job, accounts, onSave, onClose }: Props) 
     try {
       const res = await fetch(`${API_BASE}/upload`, { method: "POST", body: formData, credentials: "include" });
       if (!res.ok) {
-        const b = await res.json().catch(() => ({})) as { error?: string };
-        setSaveError(b.error ?? "Cover upload failed");
+        setSaveError(await uploadErrorMessage(res, "Cover upload failed"));
         URL.revokeObjectURL(previewUrl);
       } else {
         const { url } = await res.json() as { url: string };

@@ -34,6 +34,14 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 const MAX_IMAGE_SIZE_MB = 10;
 const MAX_VIDEO_SIZE_MB = 100;
 
+// Fastify's multipart fileSize limit rejects an oversize upload with a plain
+// 413 before the route handler runs, so the body isn't JSON — res.json() would
+// throw and get mistaken for "API down". Handle that case explicitly.
+async function uploadErrorMessage(res: Response, fallback: string): Promise<string> {
+  if (res.status === 413) return `File too large — the limit is ${MAX_VIDEO_SIZE_MB} MB.`;
+  try { const b = await res.json() as { error?: string }; return b.error ?? fallback; } catch { return fallback; }
+}
+
 function defaultScheduledFor(): string {
   const d = new Date(Date.now() + 60 * 60 * 1000);
   return d.toISOString().slice(0, 16);
@@ -261,7 +269,7 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
       formData.append("file", file);
       try {
         const res = await fetch(`${API_BASE}/upload`, { method: "POST", body: formData, credentials: "include" });
-        if (!res.ok) { const b = await res.json() as { error: string }; setUploadError(b.error); URL.revokeObjectURL(previewUrl); }
+        if (!res.ok) { setUploadError(await uploadErrorMessage(res, "Upload failed")); URL.revokeObjectURL(previewUrl); }
         else {
           const { url } = await res.json() as { url: string };
           setMediaItems(prev => { prev.forEach(m => { URL.revokeObjectURL(m.previewUrl); deleteFromStorage(m.url); }); return [{ url, previewUrl, name: file.name, isVideo: true }]; });
@@ -285,7 +293,7 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
       formData.append("file", file);
       try {
         const res = await fetch(`${API_BASE}/upload`, { method: "POST", body: formData, credentials: "include" });
-        if (!res.ok) { const b = await res.json() as { error: string }; setUploadError(b.error); URL.revokeObjectURL(previewUrl); return; }
+        if (!res.ok) { setUploadError(await uploadErrorMessage(res, "Upload failed")); URL.revokeObjectURL(previewUrl); return; }
         const { url } = await res.json() as { url: string };
         setMediaItems(prev => {
           if (isVid && prev.length === 0 && igMediaType === "post") { setIgMediaType("reel"); return [{ url, previewUrl, name: file.name, isVideo: true }]; }
@@ -318,7 +326,7 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
     formData.append("file", file);
     try {
       const res = await fetch(`${API_BASE}/upload`, { method: "POST", body: formData, credentials: "include" });
-      if (!res.ok) { const b = await res.json() as { error: string }; setUploadError(b.error); URL.revokeObjectURL(previewUrl); }
+      if (!res.ok) { setUploadError(await uploadErrorMessage(res, "Upload failed")); URL.revokeObjectURL(previewUrl); }
       else {
         const { url } = await res.json() as { url: string };
         setMediaItems(prev => {
@@ -339,7 +347,7 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
     formData.append("file", file);
     try {
       const res = await fetch(`${API_BASE}/upload`, { method: "POST", body: formData, credentials: "include" });
-      if (!res.ok) { const b = await res.json() as { error: string }; setUploadError(b.error); URL.revokeObjectURL(previewUrl); }
+      if (!res.ok) { setUploadError(await uploadErrorMessage(res, "Upload failed")); URL.revokeObjectURL(previewUrl); }
       else {
         const { url } = await res.json() as { url: string };
         setMediaItems(prev => {
@@ -360,7 +368,7 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
     formData.append("file", file);
     try {
       const res = await fetch(`${API_BASE}/upload`, { method: "POST", body: formData, credentials: "include" });
-      if (!res.ok) { const b = await res.json() as { error: string }; setUploadError(b.error ?? "Thumbnail upload failed"); URL.revokeObjectURL(previewUrl); }
+      if (!res.ok) { setUploadError(await uploadErrorMessage(res, "Thumbnail upload failed")); URL.revokeObjectURL(previewUrl); }
       else {
         const { url } = await res.json() as { url: string };
         if (youtubeThumbnailUrl) deleteFromStorage(youtubeThumbnailUrl);
@@ -386,7 +394,7 @@ const [youtubeShortsWarning, setYoutubeShortsWarning] = useState<string | null>(
     formData.append("file", file);
     try {
       const res = await fetch(`${API_BASE}/upload`, { method: "POST", body: formData, credentials: "include" });
-      if (!res.ok) { const b = await res.json() as { error: string }; setUploadError(b.error ?? "Cover upload failed"); URL.revokeObjectURL(previewUrl); }
+      if (!res.ok) { setUploadError(await uploadErrorMessage(res, "Cover upload failed")); URL.revokeObjectURL(previewUrl); }
       else {
         const { url } = await res.json() as { url: string };
         if (instagramCoverUrl) deleteFromStorage(instagramCoverUrl);
