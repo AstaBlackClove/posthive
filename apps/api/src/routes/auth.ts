@@ -1066,48 +1066,63 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       return reply.redirect(buildRedirect(redirectBase, { error: "no_refresh_token" }));
     }
 
-    let locationName: string;
-    let displayName: string;
+    let locations: Awaited<ReturnType<typeof listGBPLocations>>;
     try {
-      const locations = await listGBPLocations(accessToken);
-      locationName = locations[0].locationName;
-      displayName = locations[0].displayName;
+      locations = await listGBPLocations(accessToken);
     } catch (err) {
       console.error("[googlebusiness oauth] list locations error:", err);
       return reply.redirect(buildRedirect(redirectBase, { error: "no_gbp_locations" }));
     }
 
-    const avatarUrl = await downloadAndStoreAvatar(await getGBPProfilePhoto(accessToken, locationName));
-
-    const credentials = encrypt(JSON.stringify({
-      accessToken,
-      refreshToken,
-      locationName,
-      displayName,
-      expiresAt: Date.now() + (expiresIn - 60) * 1000,
-    }));
-    const expiresAt = new Date(Date.now() + (expiresIn - 60) * 1000);
     const workspaceId = await getUserWorkspaceId(userId);
     if (workspaceId) {
       const roleBlocked = await requireAdminRole(userId, workspaceId);
       if (roleBlocked) return reply.redirect(buildRedirect(redirectBase, { error: roleBlocked.error }));
     }
-    const existing = await prisma.account.findFirst({
-      where: workspaceId
-        ? { platform: "googlebusiness", displayName, workspaceId }
-        : { platform: "googlebusiness", displayName, userId },
-    });
-    if (!existing && workspaceId) {
-      const blocked = await enforcePlan(userId, workspaceId, "accounts");
-      if (blocked) return reply.redirect(buildRedirect(redirectBase, { error: blocked.error }));
-    }
-    await prisma.account.upsert({
-      where: { id: existing?.id ?? "new" },
-      create: { platform: "googlebusiness", displayName, credentials, avatarUrl, expiresAt, userId, ...(workspaceId ? { workspaceId } : {}) },
-      update: { credentials, avatarUrl: avatarUrl ?? existing?.avatarUrl ?? null, expiresAt },
-    });
 
-    console.log(`[googlebusiness oauth] connected ${displayName} → user ${userId}`);
+    // Match existing accounts by location, not by title: several locations can share a name.
+    const connected = await prisma.account.findMany({
+      where: workspaceId ? { platform: "googlebusiness", workspaceId } : { platform: "googlebusiness", userId },
+    });
+    const existingByLocation = new Map<string, (typeof connected)[number]>();
+    for (const account of connected) {
+      try {
+        const stored = JSON.parse(decrypt(account.credentials)) as { locationName: string };
+        existingByLocation.set(stored.locationName.split("/").slice(-2).join("/"), account);
+      } catch {
+        console.warn(`[googlebusiness oauth] unreadable credentials for account ${account.id}`);
+      }
+    }
+
+    const expiresAt = new Date(Date.now() + (expiresIn - 60) * 1000);
+    for (const { locationName, displayName } of locations) {
+      const existing = existingByLocation.get(locationName.split("/").slice(-2).join("/"));
+      if (!existing && workspaceId) {
+        const blocked = await enforcePlan(userId, workspaceId, "accounts");
+        // Keep going: already connected locations later in the list still need fresh tokens.
+        if (blocked) {
+          if (!connected.length) return reply.redirect(buildRedirect(redirectBase, { error: blocked.error }));
+          continue;
+        }
+      }
+
+      const avatarUrl = await downloadAndStoreAvatar(await getGBPProfilePhoto(accessToken, locationName));
+      const credentials = encrypt(JSON.stringify({
+        accessToken,
+        refreshToken,
+        locationName,
+        displayName,
+        expiresAt: expiresAt.getTime(),
+      }));
+      const saved = await prisma.account.upsert({
+        where: { id: existing?.id ?? "new" },
+        create: { platform: "googlebusiness", displayName, credentials, avatarUrl, expiresAt, userId, ...(workspaceId ? { workspaceId } : {}) },
+        update: { displayName, credentials, avatarUrl: avatarUrl ?? existing?.avatarUrl ?? null, expiresAt },
+      });
+      if (!existing) connected.push(saved);
+      console.log(`[googlebusiness oauth] connected ${displayName} → user ${userId}`);
+    }
+
     return reply.redirect(buildRedirect(redirectBase, { connected: "googlebusiness" }));
   });
 
