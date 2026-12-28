@@ -9,6 +9,7 @@ import { sendPasswordResetEmail, sendVerificationEmail, sendWelcomeEmail } from 
 import { generateCode, hashCode, codeMatches, isCodeFormat, MAX_CODE_ATTEMPTS, CODE_TTL_MIN } from "../lib/auth/emailCode.js";
 import { encrypt, decrypt } from "../lib/encryption.js";
 import { passwordProblem } from "../lib/auth/passwordPolicy.js";
+import { isSignupAllowed, SIGNUPS_DISABLED_MESSAGE } from "../lib/auth/signupPolicy.js";
 import { archivePublishedCount } from "../lib/lifetimeStats.js";
 
 const registerBody = z.object({
@@ -45,6 +46,7 @@ export async function userRoutes(app: FastifyInstance): Promise<void> {
     try {
       const existing = await prisma.user.findUnique({ where: { email } });
       if (existing) return reply.status(400).send({ error: "Email already in use" });
+      if (!(await isSignupAllowed(email))) return reply.status(403).send({ error: SIGNUPS_DISABLED_MESSAGE });
 
       await prisma.pendingSignup.deleteMany({ where: { email } });
 
@@ -95,6 +97,11 @@ export async function userRoutes(app: FastifyInstance): Promise<void> {
       if (!codeMatches(pending.token, code, pending.codeHash)) {
         return reply.status(400).send({ error: "Incorrect code." });
       }
+    }
+
+    // Checked again here: the invite may have been cancelled or expired since registering.
+    if (!(await isSignupAllowed(pending.email))) {
+      return reply.status(403).send({ error: SIGNUPS_DISABLED_MESSAGE });
     }
 
     try {

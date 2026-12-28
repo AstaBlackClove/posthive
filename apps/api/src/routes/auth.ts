@@ -8,6 +8,7 @@ import { enforcePlan } from "../lib/enforcePlan.js";
 import { sendWelcomeEmail } from "../lib/mailer.js";
 import { withAuth, getUser, getWorkspaceId, requireAdminRole, setAuthCookies } from "../lib/auth/withAuth.js";
 import { createLocalTokens } from "../lib/auth/localAuth.js";
+import { isSignupAllowed, SIGNUPS_DISABLED_MESSAGE } from "../lib/auth/signupPolicy.js";
 import { getDiscordChannels, encryptDiscordCredentials } from "../adapters/discord.js";
 import { tumblrRequestTokenAuth, tumblrAccessTokenAuth, tumblrApiAuthHeader, encryptTumblrCredentials } from "../adapters/tumblr.js";
 import { downloadAndStoreAvatar } from "../lib/avatarStore.js";
@@ -2093,6 +2094,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
               data: { supabaseId: supaUser.id, avatarUrl: avatarUrl ?? byEmail.avatarUrl },
             });
           } else {
+            if (!(await isSignupAllowed(email))) return reply.redirect(`${WEB_URL}/login?error=signups_disabled`);
             isNew = true;
             dbUser = await prisma.user.create({
               data: { email, name, supabaseId: supaUser.id, avatarUrl, emailVerified: true },
@@ -2156,6 +2158,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       let isNew = false;
 
       if (!dbUser) {
+        if (!(await isSignupAllowed(profile.email))) return reply.redirect(`${WEB_URL}/login?error=signups_disabled`);
         isNew = true;
         dbUser = await prisma.user.create({
           data: {
@@ -2235,6 +2238,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
           });
         } else {
           // Genuinely new user — create account + workspace
+          if (!(await isSignupAllowed(email))) return reply.status(403).send({ error: SIGNUPS_DISABLED_MESSAGE });
           isNew = true;
           dbUser = await prisma.user.create({
             data: { email, name, supabaseId: supaUser.id, avatarUrl, emailVerified: true },

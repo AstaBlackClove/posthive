@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { prisma } from "../prisma.js";
 import type { AuthProvider, AuthUser } from "./types.js";
+import { isSignupAllowed, SIGNUPS_DISABLED_MESSAGE } from "./signupPolicy.js";
 
 const supabaseUrl = process.env.SUPABASE_URL!;
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
@@ -46,6 +47,7 @@ async function upsertLocalUser(supabaseId: string, email: string, name: string, 
 
   // New user — create with workspace in one go
   const trialEndsAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
+  if (!(await isSignupAllowed(email))) throw new Error(SIGNUPS_DISABLED_MESSAGE);
   const user = await prisma.user.create({ data: { email, name, supabaseId, avatarUrl: avatarUrl ?? null } });
   const workspace = await prisma.workspace.create({
     data: {
