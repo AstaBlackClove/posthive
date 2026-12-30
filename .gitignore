@@ -23,6 +23,7 @@ apps/api/scripts/broadcast-sent.json
 
 # Next.js
 .next/
+apps/web/next-env.d.ts
 
 # Build cache
 .turbo/
@@ -52,3 +53,4 @@ posthive-daily-playbook.md
 
 videos/
 /apps/api/scripts/rotate-encryption-key.ts
+.claude/skills/
