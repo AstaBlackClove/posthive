@@ -63,39 +63,55 @@ export async function refreshGBPToken(refreshToken: string): Promise<{ accessTok
   };
 }
 
-/**
- * Fetch accounts and locations after OAuth, returns the first location found.
- * If the user has multiple locations, the caller should present a picker.
- */
+/** Follow nextPageToken so that no account or location is cut off after the first page. */
+async function listAllPages<T>(url: string, key: string, accessToken: string): Promise<T[]> {
+  const items: T[] = [];
+  let pageToken: string | undefined;
+  do {
+    const pageUrl = new URL(url);
+    if (pageToken) pageUrl.searchParams.set("pageToken", pageToken);
+    const res = await fetch(pageUrl, { headers: { Authorization: `Bearer ${accessToken}` } });
+    if (!res.ok) throw new Error(await res.text());
+    const data = await res.json() as Record<string, unknown>;
+    items.push(...((data[key] as T[] | undefined) ?? []));
+    pageToken = data.nextPageToken as string | undefined;
+  } while (pageToken);
+  return items;
+}
+
+/** Fetch every location of every Business Profile account the user can access. */
 export async function listGBPLocations(
   accessToken: string
 ): Promise<{ locationName: string; displayName: string }[]> {
-  const accountsRes = await fetch(`${ACCOUNTS_BASE}/accounts`, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-  });
-  if (!accountsRes.ok) throw new Error(`GBP list accounts failed: ${await accountsRes.text()}`);
-  const accountsData = await accountsRes.json() as { accounts?: { name: string }[] };
-  const accounts = accountsData.accounts ?? [];
+  const accounts = await listAllPages<{ name: string }>(`${ACCOUNTS_BASE}/accounts`, "accounts", accessToken)
+    .catch((err: Error) => { throw new Error(`GBP list accounts failed: ${err.message}`); });
   if (accounts.length === 0) throw new Error("No Google Business Profile accounts found");
 
-  const locations: { locationName: string; displayName: string }[] = [];
+  // Keyed by location resource name: the same location can show up under several accounts.
+  const locations = new Map<string, { locationName: string; displayName: string }>();
   for (const account of accounts) {
-    const locRes = await fetch(
-      `${LOCATIONS_BASE}/${account.name}/locations?readMask=name,title`,
-      { headers: { Authorization: `Bearer ${accessToken}` } }
-    );
-    if (!locRes.ok) continue;
-    const locData = await locRes.json() as { locations?: { name: string; title?: string }[] };
-    for (const loc of locData.locations ?? []) {
-      locations.push({
+    let found: { name: string; title?: string }[];
+    try {
+      found = await listAllPages(
+        `${LOCATIONS_BASE}/${account.name}/locations?readMask=name,title&pageSize=100`,
+        "locations",
+        accessToken
+      );
+    } catch (err) {
+      console.warn(`[googlebusiness] list locations failed for ${account.name}:`, err);
+      continue;
+    }
+    for (const loc of found) {
+      if (locations.has(loc.name)) continue;
+      locations.set(loc.name, {
         locationName: `${account.name}/${loc.name}`,
         displayName: loc.title ?? loc.name,
       });
     }
   }
 
-  if (locations.length === 0) throw new Error("No Business Profile locations found — verify your profile first");
-  return locations;
+  if (locations.size === 0) throw new Error("No Business Profile locations found — verify your profile first");
+  return [...locations.values()];
 }
 
 /** Best-effort fetch of the location's profile photo. Returns null on any failure or if none is set. */
