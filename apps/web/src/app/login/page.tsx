@@ -16,7 +16,11 @@ function LoginContent() {
   const { refresh } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    searchParams.get("error") === "signups_disabled"
+      ? "Sign-ups are disabled. Ask a workspace admin to invite this email address."
+      : null
+  );
   const [loading, setLoading] = useState(false);
 
   function handleGoogle() {
