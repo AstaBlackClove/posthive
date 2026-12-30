@@ -145,12 +145,21 @@ function errorSubcode(err: unknown): string | undefined {
   }
 }
 
+// IG subcode seen when Instagram refuses to create a Trial Reel because the
+// account doesn't meet the follower requirement — give a clear reason instead
+// of the raw, Instagram-localized error_user_msg (seen in prod as a Chinese blob).
+const CREATE_ERROR_MESSAGES: Record<string, string> = {
+  "2207081": "Instagram requires 200+ followers on this account to create Trial Reels",
+};
+
 async function createMediaContainer(userId: string, token: string, body: Record<string, string>): Promise<{ id: string }> {
   for (let attempt = 1; ; attempt++) {
     try {
       return await apiPost<{ id: string }>(`/${userId}/media`, token, body);
     } catch (err) {
-      if (errorSubcode(err) !== "2207032" || attempt >= 3) throw err;
+      const subcode = errorSubcode(err);
+      if (subcode && CREATE_ERROR_MESSAGES[subcode]) throw new Error(CREATE_ERROR_MESSAGES[subcode]);
+      if (subcode !== "2207032" || attempt >= 3) throw err;
       await new Promise((r) => setTimeout(r, 5000));
     }
   }
