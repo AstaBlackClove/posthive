@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { NavBar } from "../../components/LandingNav";
+import { NavBar, PLATFORMS_NAV } from "../../components/LandingNav";
+import { PlatformIcon } from "../../components/PlatformIcon";
 import { useAuth } from "../../context/AuthContext";
 import { apiFetch } from "../../lib/api";
 
@@ -25,6 +26,22 @@ const AI_TOOLS = [
   { name: "n8n", domain: "n8n.io" },
 ];
 
+// Features every paid plan shares — listed once below the cards instead of
+// repeated in all three. Cards carry only what actually differs between plans.
+const INCLUDED_IN_ALL = [
+  "All 17 platforms",
+  "Calendar & drag-reschedule",
+  "First comment automation",
+  "Reels, Stories & carousels",
+  "Per-platform overrides",
+  "Bulk CSV scheduling",
+  "Post templates",
+  "Repeat post scheduling",
+  "Content Library + RSS auto-post",
+  "Media Library",
+  "Self-host anytime (AGPL-3.0)",
+];
+
 const PLANS = [
   {
     id: "creator",
@@ -35,23 +52,15 @@ const PLANS = [
     inrYearly: "₹5,500",
     usdYearly: "$90",
     popular: false,
-    features: [
+    inherits: null,
+    highlights: [
       { text: "5 connected accounts", included: true },
       { text: "400 posts / month", included: true },
-      { text: "All platforms", included: true },
-      { text: "Bulk CSV scheduling", included: true },
-      { text: "Post templates", included: true },
-      { text: "Repeat post scheduling", included: true },
-      { text: "Calendar & drag-reschedule", included: true },
-      { text: "First comment automation", included: true },
       { text: "1 team member", included: true },
-      { text: "Reels & Stories", included: true },
-      { text: "Per-platform overrides", included: true },
-      { text: "Content Library + RSS auto-post (1,000 items)", included: true },
-      { text: "Media Library (1 GB, 500 assets)", included: true },
+      { text: "4 images per carousel", included: true },
+      { text: "1,000 library items · 1 GB media", included: true },
       { text: "X/Twitter posting", included: false },
       { text: "API access & MCP", included: false },
-      { text: "Webhook outbound", included: false },
     ],
   },
   {
@@ -63,21 +72,14 @@ const PLANS = [
     inrYearly: "₹17,000",
     usdYearly: "$290",
     popular: true,
-    features: [
+    inherits: "Creator",
+    highlights: [
       { text: "15 connected accounts", included: true },
       { text: "Unlimited posts", included: true },
-      { text: "All platforms", included: true },
-      { text: "Bulk CSV scheduling", included: true },
-      { text: "Post templates", included: true },
-      { text: "Repeat post scheduling", included: true },
-      { text: "Calendar & drag-reschedule", included: true },
-      { text: "First comment automation", included: true },
       { text: "2 team members", included: true },
-      { text: "Reels & Stories", included: true },
-      { text: "Per-platform overrides", included: true },
-      { text: "Content Library + RSS auto-post (20,000 items)", included: true },
-      { text: "Media Library (5 GB, 5,000 assets)", included: true },
-      { text: "X/Twitter posting (100/mo, no links)", included: true },
+      { text: "10 images per carousel", included: true },
+      { text: "20,000 library items · 5 GB media", included: true },
+      { text: "X/Twitter posting (100/mo)", included: true },
       { text: "API access & MCP", included: true, tools: AI_TOOLS },
       { text: "Webhook outbound", included: true },
     ],
@@ -91,23 +93,12 @@ const PLANS = [
     inrYearly: "₹26,000",
     usdYearly: "$490",
     popular: false,
-    features: [
+    inherits: "Pro",
+    highlights: [
       { text: "50 connected accounts", included: true },
-      { text: "Unlimited posts", included: true },
-      { text: "All platforms", included: true },
-      { text: "Bulk CSV scheduling", included: true },
-      { text: "Post templates", included: true },
-      { text: "Repeat post scheduling", included: true },
-      { text: "Calendar & drag-reschedule", included: true },
-      { text: "First comment automation", included: true },
       { text: "4 team members", included: true },
-      { text: "Reels & Stories", included: true },
-      { text: "Per-platform overrides", included: true },
-      { text: "Content Library + RSS auto-post (100,000 items)", included: true },
-      { text: "Media Library (10 GB, 20,000 assets)", included: true },
-      { text: "X/Twitter posting (100/mo, no links)", included: true },
-      { text: "API access & MCP", included: true, tools: AI_TOOLS },
-      { text: "Webhook outbound", included: true },
+      { text: "100,000 library items · 10 GB media", included: true },
+      { text: "Priority support", included: true },
     ],
   },
 ];
@@ -199,19 +190,31 @@ export default function PricingPage() {
 
         {/* Hero */}
         <div style={{ textAlign: "center", marginBottom: 64 }}>
-          <div style={{
-            display: "inline-flex", alignItems: "center", gap: 8,
-            background: "rgba(91,99,211,.1)", border: "1px solid rgba(91,99,211,.25)",
-            borderRadius: 20, padding: "6px 16px", fontSize: 12, fontWeight: 700,
-            color: "#9ba2ee", letterSpacing: ".08em", textTransform: "uppercase", marginBottom: 24,
-          }}>
-            Pricing
-          </div>
+          <a
+            href="https://github.com/punkpeye/awesome-mcp-servers"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              display: "inline-flex", alignItems: "center", gap: 8,
+              background: "#111", border: "1px solid #242424",
+              borderRadius: 30, padding: "6px 14px 6px 8px", fontSize: 12.5,
+              color: "#9a9a9a", textDecoration: "none", marginBottom: 24,
+            }}
+          >
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 4, background: "#1a1a1a", borderRadius: 20, padding: "3px 9px" }}>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#f0a500">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+              </svg>
+              <span style={{ color: "#f0a500", fontWeight: 600, fontSize: 11.5 }}>Featured</span>
+            </span>
+            in awesome-mcp-servers
+          </a>
           <h1 style={{ fontSize: 52, fontWeight: 400, letterSpacing: "-0.02em", margin: "0 0 16px", lineHeight: 1.1 }}>
             Simple, transparent pricing
           </h1>
-          <p style={{ fontSize: 18, color: "#666", margin: "0 0 32px", maxWidth: 520, marginLeft: "auto", marginRight: "auto" }}>
-            Start free. Upgrade when you&apos;re ready. No hidden fees, no per-seat nonsense.
+          <p style={{ fontSize: 18, color: "#666", margin: "0 0 32px", maxWidth: 560, marginLeft: "auto", marginRight: "auto" }}>
+            Every plan includes all 17 platforms. No hidden fees, no per-seat nonsense,
+            and you can self-host it for free at any time.
           </p>
 
           {/* Billing interval + currency toggles */}
@@ -261,6 +264,18 @@ export default function PricingPage() {
                 </button>
               ))}
             </div>
+          </div>
+
+          {/* Reassurance strip */}
+          <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "10px 22px", marginTop: 26 }}>
+            {["14-day free trial", "No credit card to start", "Cancel anytime"].map((item) => (
+              <span key={item} style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13, color: "#777" }}>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M20 6L9 17l-5-5" />
+                </svg>
+                {item}
+              </span>
+            ))}
           </div>
         </div>
 
@@ -343,8 +358,14 @@ export default function PricingPage() {
                 {isCurrent ? "Current plan" : user ? "Manage plan" : "Get started"}
               </Link>
 
+              {plan.inherits && (
+                <div style={{ fontSize: 13, fontWeight: 700, color: "#ededed", marginBottom: 14 }}>
+                  Everything in {plan.inherits}, plus:
+                </div>
+              )}
+
               <div style={{ display: "flex", flexDirection: "column", gap: 10, flex: 1 }}>
-                {plan.features.map((f) => (
+                {plan.highlights.map((f) => (
                   <div key={f.text}>
                     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                       <span style={{ fontSize: 14, color: f.included ? "#4ade80" : "#333", flexShrink: 0 }}>
@@ -380,6 +401,50 @@ export default function PricingPage() {
             </div>
             );
           })}
+        </div>
+
+        {/* Every plan includes — the features that don't differ, said once */}
+        <div
+          style={{
+            background: "#0e0e14",
+            border: "1px solid #222",
+            borderRadius: 18,
+            padding: "32px 36px",
+            marginBottom: 32,
+          }}
+        >
+          <div style={{ fontSize: 17, fontWeight: 700, color: "#ededed", marginBottom: 22 }}>
+            Every plan includes
+          </div>
+          <div className="pricing-included-grid">
+            {INCLUDED_IN_ALL.map((item) => (
+              <div key={item} style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                  <path d="M20 6L9 17l-5-5" />
+                </svg>
+                <span style={{ fontSize: 13.5, color: "#b4b4b4" }}>{item}</span>
+              </div>
+            ))}
+          </div>
+
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 12,
+              flexWrap: "wrap",
+              marginTop: 26,
+              paddingTop: 22,
+              borderTop: "1px solid #1c1c1c",
+            }}
+          >
+            <span style={{ fontSize: 13, color: "#666", fontWeight: 600 }}>Works with</span>
+            {PLATFORMS_NAV.map((p) => (
+              <span key={p.platform} title={p.label} style={{ display: "inline-flex" }}>
+                <PlatformIcon platform={p.platform} size={20} />
+              </span>
+            ))}
+          </div>
         </div>
 
         {/* Trial callout */}
@@ -491,8 +556,15 @@ export default function PricingPage() {
       </div>
 
       <style>{`
+        .pricing-included-grid {
+          display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 24px;
+        }
+        @media (max-width: 900px) {
+          .pricing-included-grid { grid-template-columns: repeat(2, 1fr); }
+        }
         @media (max-width: 768px) {
           .pricing-grid { grid-template-columns: 1fr !important; }
+          .pricing-included-grid { grid-template-columns: 1fr; }
         }
       `}</style>
     </div>
