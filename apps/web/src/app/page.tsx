@@ -373,6 +373,22 @@ const HERO_CARD_RESCHEDULED = [
   },
 ];
 
+// Shared across every paid plan — rendered once under the cards rather than
+// repeated in all three. Mirrors INCLUDED_IN_ALL on /pricing.
+const INCLUDED_IN_ALL = [
+  "All 17 platforms",
+  "Calendar & drag-reschedule",
+  "First comment automation",
+  "Reels, Stories & carousels",
+  "Per-platform overrides",
+  "Bulk CSV scheduling",
+  "Post templates",
+  "Repeat post scheduling",
+  "Content Library + RSS auto-post",
+  "Media Library",
+  "Self-host anytime (AGPL-3.0)",
+];
+
 const PLANS = [
   {
     id: "creator",
@@ -382,23 +398,15 @@ const PLANS = [
     usd: "$9",
     inrYearly: "₹5,500",
     usdYearly: "$90",
-    features: [
+    inherits: null,
+    highlights: [
       { text: "5 connected accounts", included: true },
       { text: "400 posts / month", included: true },
-      { text: "All core platforms", included: true },
-      { text: "Bulk CSV scheduling", included: true },
-      { text: "Post templates", included: true },
-      { text: "Repeat post scheduling", included: true },
-      { text: "Calendar & drag-reschedule", included: true },
-      { text: "First comment automation", included: true },
       { text: "1 team member", included: true },
-      { text: "Reels & Stories", included: true },
-      { text: "Per-platform overrides", included: true },
-      { text: "Content Library + RSS auto-post (1,000 items)", included: true },
-      { text: "Media Library (1 GB, 500 assets)", included: true },
+      { text: "4 images per carousel", included: true },
+      { text: "1,000 library items · 1 GB media", included: true },
       { text: "X/Twitter posting", included: false },
       { text: "API access & MCP", included: false },
-      { text: "Webhook outbound", included: false },
     ],
     popular: false,
   },
@@ -410,21 +418,14 @@ const PLANS = [
     usd: "$29",
     inrYearly: "₹17,000",
     usdYearly: "$290",
-    features: [
+    inherits: "Creator",
+    highlights: [
       { text: "15 connected accounts", included: true },
       { text: "Unlimited posts", included: true },
-      { text: "All core platforms", included: true },
-      { text: "Bulk CSV scheduling", included: true },
-      { text: "Post templates", included: true },
-      { text: "Repeat post scheduling", included: true },
-      { text: "Calendar & drag-reschedule", included: true },
-      { text: "First comment automation", included: true },
       { text: "2 team members", included: true },
-      { text: "Reels & Stories", included: true },
-      { text: "Per-platform overrides", included: true },
-      { text: "Content Library + RSS auto-post (20,000 items)", included: true },
-      { text: "Media Library (5 GB, 5,000 assets)", included: true },
-      { text: "X/Twitter posting (100/mo, no links)*", included: true },
+      { text: "10 images per carousel", included: true },
+      { text: "20,000 library items · 5 GB media", included: true },
+      { text: "X/Twitter posting (100/mo)*", included: true },
       { text: "API access & MCP", included: true },
       { text: "Webhook outbound", included: true },
     ],
@@ -438,23 +439,12 @@ const PLANS = [
     usd: "$49",
     inrYearly: "₹26,000",
     usdYearly: "$490",
-    features: [
+    inherits: "Pro",
+    highlights: [
       { text: "50 connected accounts", included: true },
-      { text: "Unlimited posts", included: true },
-      { text: "All core platforms", included: true },
-      { text: "Bulk CSV scheduling", included: true },
-      { text: "Post templates", included: true },
-      { text: "Repeat post scheduling", included: true },
-      { text: "Calendar & drag-reschedule", included: true },
-      { text: "First comment automation", included: true },
       { text: "4 team members", included: true },
-      { text: "Reels & Stories", included: true },
-      { text: "Per-platform overrides", included: true },
-      { text: "Content Library + RSS auto-post (100,000 items)", included: true },
-      { text: "Media Library (10 GB, 20,000 assets)", included: true },
-      { text: "X/Twitter posting (100/mo, no links)*", included: true },
-      { text: "API access & MCP", included: true },
-      { text: "Webhook outbound", included: true },
+      { text: "100,000 library items · 10 GB media", included: true },
+      { text: "Priority support", included: true },
     ],
     popular: false,
   },
@@ -2545,6 +2535,11 @@ export default function RootPage() {
                   >
                     {user ? "Go to scheduler" : "Get started"}
                   </Link>
+                  {plan.inherits && (
+                    <div style={{ fontSize: 13, fontWeight: 700, color: "#ededed", marginBottom: 14 }}>
+                      Everything in {plan.inherits}, plus:
+                    </div>
+                  )}
                   <div
                     style={{
                       display: "flex",
@@ -2552,7 +2547,7 @@ export default function RootPage() {
                       gap: 10,
                     }}
                   >
-                    {plan.features.map((f) => (
+                    {plan.highlights.map((f) => (
                       <div
                         key={f.text}
                         style={{
@@ -2588,6 +2583,31 @@ export default function RootPage() {
                 </div>
               ))}
             </div>
+            {/* Every plan includes — shared features, said once */}
+            <div
+              style={{
+                background: "#0e0e14",
+                border: "1px solid #222",
+                borderRadius: 18,
+                padding: "30px 34px",
+                marginTop: 28,
+              }}
+            >
+              <div style={{ fontSize: 16, fontWeight: 700, color: "#ededed", marginBottom: 20 }}>
+                Every plan includes
+              </div>
+              <div className="ph-included-grid">
+                {INCLUDED_IN_ALL.map((item) => (
+                  <div key={item} style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                      <path d="M20 6L9 17l-5-5" />
+                    </svg>
+                    <span style={{ fontSize: 13.5, color: "#b4b4b4" }}>{item}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
             <p
               className="mono"
               style={{
@@ -2601,6 +2621,12 @@ export default function RootPage() {
               not Posthive limitations.
             </p>
           </div>
+
+          <style>{`
+            .ph-included-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px 24px; }
+            @media (max-width: 900px) { .ph-included-grid { grid-template-columns: repeat(2, 1fr); } }
+            @media (max-width: 600px) { .ph-included-grid { grid-template-columns: 1fr; } }
+          `}</style>
         </section>
 
         {/* ── TESTIMONIALS ── */}
@@ -2613,7 +2639,10 @@ export default function RootPage() {
               </h2>
             </div>
 
-            <div className="ph-quote-grid">
+            <div
+              className="ph-quote-grid"
+              style={{ columnCount: Math.min(TESTIMONIALS.length, 3) }}
+            >
               {TESTIMONIALS.map((t) => (
                 <figure key={t.name} className="ph-quote-card">
                   <div style={{ display: "flex", gap: 4, marginBottom: 18 }}>
@@ -2636,7 +2665,7 @@ export default function RootPage() {
                     &ldquo;{t.full}&rdquo;
                   </blockquote>
 
-                  <figcaption style={{ display: "flex", alignItems: "center", gap: 13, marginTop: "auto" }}>
+                  <figcaption style={{ display: "flex", alignItems: "center", gap: 13 }}>
                     {t.avatar ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -2693,14 +2722,18 @@ export default function RootPage() {
           </div>
 
           <style>{`
-            .ph-quote-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
+            /* Masonry via CSS multi-column: cards size to their own content and
+               pack tightly instead of stretching to a shared row height. */
+            .ph-quote-grid { column-gap: 20px; }
             .ph-quote-card {
-              margin: 0; background: #111; border: 1px solid #222; border-radius: 18px;
-              padding: 30px 32px; display: flex; flex-direction: column;
+              break-inside: avoid; -webkit-column-break-inside: avoid;
+              margin: 0 0 20px; background: #111; border: 1px solid #222;
+              border-radius: 18px; padding: 30px 32px;
               transition: border-color .2s;
             }
             .ph-quote-card:hover { border-color: #2e2e38; }
-            @media (max-width: 820px) { .ph-quote-grid { grid-template-columns: 1fr; } }
+            @media (max-width: 1000px) { .ph-quote-grid { column-count: 2 !important; } }
+            @media (max-width: 720px) { .ph-quote-grid { column-count: 1 !important; } }
           `}</style>
         </section>
 
