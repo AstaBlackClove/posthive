@@ -163,7 +163,7 @@ const PLATFORMS_GRID = [
 const LANDING_FAQ = [
   {
     q: "Is there a free trial?",
-    a: "Yes. Every new account gets a 14-day trial with 3 connected accounts and 30 posts. No card needed to start.",
+    a: "Yes. Every new account gets a 14-day trial with 3 connected accounts and 10 posts. No card needed to start.",
   },
   {
     q: "Which platforms can I post to?",
@@ -187,7 +187,7 @@ const LANDING_FAQ = [
   },
   {
     q: "Do you support first comments?",
-    a: "Yes, and not only on Instagram. Posthive fires the first comment on Bluesky, Threads, Mastodon and LinkedIn too, the second the post goes live — handy for hashtag stacks and links you don't want in the main copy.",
+    a: "Yes, and not only on Instagram. Posthive fires the first comment on Bluesky, Threads, Mastodon and LinkedIn too, the second the post goes live handy for hashtag stacks and links you don't want in the main copy.",
   },
   {
     q: "Can I cancel any time?",
@@ -823,6 +823,8 @@ export default function RootPage() {
         .ph-announce-arrow { transition: transform .18s; }
         @media (max-width: 560px) { .ph-announce { font-size: 12px; gap: 8px; padding: 10px 14px; } }
 
+        @media (max-width: 640px) { .ph-proof-divider { display: none !important; } }
+
         .ph-hero-badge {
           display: inline-flex; align-items: center; gap: 8px;
           background: #111; border: 1px solid #242424; border-radius: 30px;
@@ -1280,7 +1282,9 @@ export default function RootPage() {
                     </div>
                     {publicStats && (
                       <>
-                        <span style={{ width: 1, height: 26, background: "#222" }} />
+                        {/* Divider only when the row is on one line — it wraps
+                            onto its own line on mobile and reads as a stray pipe */}
+                        <span className="ph-proof-divider" style={{ width: 1, height: 26, background: "#222" }} />
                         <p className="mono" style={{ margin: 0, fontSize: 13, color: "#777" }}>
                           <span style={{ color: "#ededed", fontWeight: 700 }}>
                             {publicStats.published.toLocaleString()}
