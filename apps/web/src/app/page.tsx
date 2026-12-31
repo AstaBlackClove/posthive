@@ -10,15 +10,29 @@ import { LaunchVideo } from "@/components/LaunchVideo";
 
 const GITHUB_URL = "https://github.com/AstaBlackClove/posthive";
 
-// Our one real customer review — short line runs in the hero, full quote in the
-// testimonials section. Keep both from the same object so they can't drift apart.
-const TESTIMONIAL = {
-  name: "Vibe with Kiki",
-  role: "Content Creator · Instagram, YouTube & LinkedIn",
-  avatar: "https://pub-3d086e1182384cb5a8b0b360696831bc.r2.dev/8e89cb88-a775-45d9-bc93-42f3d3c8ae83-avatar.png",
-  short: "Makes my work a little less hectic!",
-  full: "Honestly, PostHive has been really helpful for me! \u2764\ufe0f I usually post on Instagram, YouTube and LinkedIn, and managing everything separately takes time. With PostHive, I can schedule all my videos in one place and it\u2019s so much easier to manage. Makes my work a little less hectic! \ud83d\ude05\u2728",
-};
+// Real customer reviews only. [0] also supplies the short line in the hero proof
+// row, so the quote, name and avatar can't drift between the two places.
+const TESTIMONIALS = [
+  {
+    name: "Vibe with Kiki",
+    role: "Content Creator · Instagram, YouTube & LinkedIn",
+    avatar: "https://pub-3d086e1182384cb5a8b0b360696831bc.r2.dev/8e89cb88-a775-45d9-bc93-42f3d3c8ae83-avatar.png",
+    short: "Makes my work a little less hectic!",
+    full: "Honestly, PostHive has been really helpful for me! \u2764\ufe0f I usually post on Instagram, YouTube and LinkedIn, and managing everything separately takes time. With PostHive, I can schedule all my videos in one place and it\u2019s so much easier to manage. Makes my work a little less hectic! \ud83d\ude05\u2728",
+    source: null as { label: string; href: string } | null,
+  },
+  {
+    name: "Yusuke",
+    role: "LandingBoost",
+    avatar: null,
+    short: "This tool deserves way more attention",
+    full: "This tool deserves way more attention.",
+    source: {
+      label: "ScrollLaunch",
+      href: "https://www.scrolllaunch.com/products/posthive/reviews",
+    },
+  },
+];
 
 const PLATFORMS_GRID = [
   {
@@ -1115,14 +1129,16 @@ export default function RootPage() {
                       margin: "0 0 52px",
                     }}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={TESTIMONIAL.avatar}
-                      alt={TESTIMONIAL.name}
-                      width={34}
-                      height={34}
-                      style={{ borderRadius: "50%", objectFit: "cover", border: "1px solid #2a2a2a" }}
-                    />
+                    {TESTIMONIALS[0].avatar && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={TESTIMONIALS[0].avatar}
+                        alt={TESTIMONIALS[0].name}
+                        width={34}
+                        height={34}
+                        style={{ borderRadius: "50%", objectFit: "cover", border: "1px solid #2a2a2a" }}
+                      />
+                    )}
                     <div style={{ textAlign: "left" }}>
                       <div style={{ display: "flex", gap: 2, marginBottom: 3 }}>
                         {[...Array(5)].map((_, i) => (
@@ -1132,8 +1148,8 @@ export default function RootPage() {
                         ))}
                       </div>
                       <p style={{ margin: 0, fontSize: 13, color: "#aaa" }}>
-                        &ldquo;{TESTIMONIAL.short}&rdquo;{" "}
-                        <span style={{ color: "#666" }}>— {TESTIMONIAL.name}</span>
+                        &ldquo;{TESTIMONIALS[0].short}&rdquo;{" "}
+                        <span style={{ color: "#666" }}>— {TESTIMONIALS[0].name}</span>
                       </p>
                     </div>
                     {publicStats && (
@@ -2589,43 +2605,103 @@ export default function RootPage() {
 
         {/* ── TESTIMONIALS ── */}
         <section style={{ borderTop: "1px solid #161616", background: "#0a0a0a" }}>
-          <div style={{ maxWidth: 760, margin: "0 auto", padding: "80px 24px" }}>
-            <div style={{ textAlign: "center", marginBottom: 40 }}>
-              <p className="section-label" style={{ marginBottom: 12 }}>What people say</p>
-              <h2 style={{ fontSize: "clamp(26px, 4vw, 36px)", fontWeight: 700, color: "#ededed", margin: 0 }}>
-                Loved by creators & teams
+          <div className="ph-section" style={{ maxWidth: 1000, margin: "0 auto", padding: "88px 40px" }}>
+            <div style={{ textAlign: "center", marginBottom: 44 }}>
+              <p className="section-label" style={{ marginBottom: 12 }}>WHAT PEOPLE SAY</p>
+              <h2 style={{ fontSize: "clamp(26px, 4vw, 38px)", fontWeight: 700, letterSpacing: "-0.03em", color: "#ededed", margin: 0 }}>
+                Loved by creators &amp; teams
               </h2>
             </div>
-            <div style={{ background: "#111", border: "1px solid #2a2a2a", borderRadius: 16, padding: "32px 36px" }}>
-              {/* Stars */}
-              <div style={{ display: "flex", gap: 4, marginBottom: 20 }}>
-                {[...Array(5)].map((_, i) => (
-                  <svg key={i} width="18" height="18" viewBox="0 0 24 24" fill="#f59e0b">
-                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                  </svg>
-                ))}
-              </div>
-              {/* Quote */}
-              <p style={{ fontSize: 17, color: "#ccc", lineHeight: 1.75, margin: "0 0 28px", fontStyle: "italic" }}>
-                &ldquo;{TESTIMONIAL.full}&rdquo;
-              </p>
-              {/* Author */}
-              <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={TESTIMONIAL.avatar}
-                  alt={TESTIMONIAL.name}
-                  width={44}
-                  height={44}
-                  style={{ borderRadius: "50%", objectFit: "cover" }}
-                />
-                <div>
-                  <p style={{ margin: 0, fontWeight: 700, color: "#ededed", fontSize: 15 }}>{TESTIMONIAL.name}</p>
-                  <p style={{ margin: 0, fontSize: 13, color: "#555" }}>{TESTIMONIAL.role}</p>
-                </div>
-              </div>
+
+            <div className="ph-quote-grid">
+              {TESTIMONIALS.map((t) => (
+                <figure key={t.name} className="ph-quote-card">
+                  <div style={{ display: "flex", gap: 4, marginBottom: 18 }}>
+                    {[...Array(5)].map((_, i) => (
+                      <svg key={i} width="16" height="16" viewBox="0 0 24 24" fill="#f59e0b">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                      </svg>
+                    ))}
+                  </div>
+
+                  {/* Short quotes get larger type so a one-liner card doesn't read as empty */}
+                  <blockquote
+                    style={{
+                      fontSize: t.full.length < 90 ? 21 : 16,
+                      color: "#ccc",
+                      lineHeight: 1.7,
+                      margin: "0 0 26px",
+                    }}
+                  >
+                    &ldquo;{t.full}&rdquo;
+                  </blockquote>
+
+                  <figcaption style={{ display: "flex", alignItems: "center", gap: 13, marginTop: "auto" }}>
+                    {t.avatar ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={t.avatar}
+                        alt={t.name}
+                        width={42}
+                        height={42}
+                        style={{ borderRadius: "50%", objectFit: "cover", flexShrink: 0 }}
+                      />
+                    ) : (
+                      <span
+                        aria-hidden
+                        style={{
+                          width: 42,
+                          height: 42,
+                          flexShrink: 0,
+                          borderRadius: "50%",
+                          background: "#1d1d2b",
+                          border: "1px solid #2e2e40",
+                          color: "#9ba2ee",
+                          fontWeight: 700,
+                          fontSize: 17,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                      >
+                        {t.name.charAt(0)}
+                      </span>
+                    )}
+                    <div style={{ minWidth: 0 }}>
+                      <p style={{ margin: 0, fontWeight: 700, color: "#ededed", fontSize: 14.5 }}>{t.name}</p>
+                      <p style={{ margin: 0, fontSize: 12.5, color: "#555" }}>
+                        {t.role}
+                        {t.source && (
+                          <>
+                            {" · "}
+                            <a
+                              href={t.source.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{ color: "#6f77cf" }}
+                            >
+                              via {t.source.label}
+                            </a>
+                          </>
+                        )}
+                      </p>
+                    </div>
+                  </figcaption>
+                </figure>
+              ))}
             </div>
           </div>
+
+          <style>{`
+            .ph-quote-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
+            .ph-quote-card {
+              margin: 0; background: #111; border: 1px solid #222; border-radius: 18px;
+              padding: 30px 32px; display: flex; flex-direction: column;
+              transition: border-color .2s;
+            }
+            .ph-quote-card:hover { border-color: #2e2e38; }
+            @media (max-width: 820px) { .ph-quote-grid { grid-template-columns: 1fr; } }
+          `}</style>
         </section>
 
         {/* ── FINAL CTA ── */}
@@ -2634,85 +2710,134 @@ export default function RootPage() {
         >
           <div
             className="ph-section"
-            style={{
-              maxWidth: 760,
-              margin: "0 auto",
-              padding: "104px 40px",
-              textAlign: "center",
-            }}
+            style={{ maxWidth: 1180, margin: "0 auto", padding: "104px 40px" }}
           >
-            <h2
-              style={{
-                fontSize: 48,
-                fontWeight: 800,
-                letterSpacing: "-0.035em",
-                color: "#f4f4f4",
-                margin: "0 0 18px",
-                lineHeight: 1.08,
-              }}
-            >
-              Stop switching tabs.
-              <br />
-              <span style={{ color: "#8b8b8b" }}>
-                Start posting consistently.
-              </span>
-            </h2>
-            <p
-              style={{
-                fontSize: 17,
-                color: "#8a8a8a",
-                lineHeight: 1.65,
-                margin: "0 0 38px",
-              }}
-            >
-              One composer for every platform. Schedule your first post in under
-              two minutes.
-            </p>
-            <div
-              style={{
-                display: "flex",
-                gap: 14,
-                justifyContent: "center",
-                flexWrap: "wrap",
-              }}
-            >
-              <Link
-                href={ctaHref}
-                className="ph-btn-primary"
-                style={{ fontSize: 16, padding: "15px 28px" }}
+            <div className="ph-glow-panel ph-cta-panel">
+              {/* Platform icons — the promise, shown not told */}
+              <div className="ph-cta-icons">
+                {PLATFORMS_GRID.map((p) => (
+                  <span key={p.platform} className="ph-cta-icon">
+                    <PlatformIcon platform={p.platform} size={18} />
+                  </span>
+                ))}
+              </div>
+
+              <h2
+                style={{
+                  fontSize: "clamp(32px, 5vw, 52px)",
+                  fontWeight: 800,
+                  letterSpacing: "-0.035em",
+                  color: "#f4f4f4",
+                  margin: "0 0 18px",
+                  lineHeight: 1.06,
+                }}
               >
-                {ctaLabel}
-              </Link>
-              <Link
-                href="/docs"
-                className="ph-btn-secondary"
-                style={{ fontSize: 16, padding: "15px 28px" }}
+                Stop switching tabs.
+                <br />
+                <span style={{ color: "#8b8b8b" }}>
+                  Start posting consistently.
+                </span>
+              </h2>
+
+              <p
+                style={{
+                  fontSize: 17,
+                  color: "#9a9a9a",
+                  lineHeight: 1.65,
+                  margin: "0 auto 34px",
+                  maxWidth: 520,
+                }}
               >
-                View docs
-              </Link>
+                One composer for {PLATFORMS_GRID.length} platforms. Schedule your
+                first post in under two minutes.
+              </p>
+
+              <div
+                style={{
+                  display: "flex",
+                  gap: 14,
+                  justifyContent: "center",
+                  flexWrap: "wrap",
+                }}
+              >
+                <Link
+                  href={ctaHref}
+                  className="ph-btn-primary"
+                  style={{ fontSize: 16, padding: "15px 30px" }}
+                >
+                  {ctaLabel}
+                </Link>
+                <Link
+                  href="/docs"
+                  className="ph-btn-secondary"
+                  style={{ fontSize: 16, padding: "15px 30px" }}
+                >
+                  View docs
+                </Link>
+              </div>
+
+              {/* Reassurance strip */}
+              <div className="ph-cta-reassure">
+                {[
+                  "14-day free trial",
+                  "No credit card",
+                  "Cancel anytime",
+                  "Self-hostable (AGPL-3.0)",
+                ].map((item) => (
+                  <span key={item} className="ph-cta-reassure-item">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#34d399" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M20 6L9 17l-5-5" />
+                    </svg>
+                    {item}
+                  </span>
+                ))}
+              </div>
+
+              <p className="mono" style={{ fontSize: 12, color: "#4a4a4a", marginTop: 22 }}>
+                <a
+                  href={GITHUB_URL}
+                  target="_blank"
+                  rel="noopener"
+                  style={{ color: "#4a4a4a", textDecoration: "none" }}
+                >
+                  open source
+                </a>{" "}
+                ·{" "}
+                <Link
+                  href="/blog/open-source-social-media-scheduler"
+                  style={{ color: "#4a4a4a", textDecoration: "none" }}
+                >
+                  open-source social media scheduler
+                </Link>
+              </p>
             </div>
-            <p
-              className="mono"
-              style={{ fontSize: 12, color: "#444", marginTop: 20 }}
-            >
-              14-day free trial ·{" "}
-              <a
-                href={GITHUB_URL}
-                target="_blank"
-                rel="noopener"
-                style={{ color: "#444", textDecoration: "none" }}
-              >
-                open source
-              </a>{" "}
-              ·{" "}
-              <Link
-                href="/blog/open-source-social-media-scheduler"
-                style={{ color: "#444", textDecoration: "none" }}
-              >
-                open-source social media scheduler
-              </Link>
-            </p>
           </div>
+
+          <style>{`
+            .ph-cta-panel { text-align: center; padding: 64px 48px; }
+            .ph-cta-icons {
+              display: flex; justify-content: center; flex-wrap: wrap;
+              gap: 8px; margin-bottom: 30px;
+            }
+            .ph-cta-icon {
+              width: 36px; height: 36px; border-radius: 10px;
+              background: #141420; border: 1px solid #23233a;
+              display: flex; align-items: center; justify-content: center;
+            }
+            .ph-cta-reassure {
+              display: flex; justify-content: center; flex-wrap: wrap;
+              gap: 10px 22px; margin-top: 28px;
+            }
+            .ph-cta-reassure-item {
+              display: inline-flex; align-items: center; gap: 7px;
+              font-size: 13px; color: #8f8f8f;
+            }
+            @media (max-width: 640px) {
+              .ph-cta-panel { padding: 44px 22px; }
+              .ph-cta-icon { width: 30px; height: 30px; border-radius: 8px; }
+              .ph-cta-reassure { gap: 8px 16px; }
+            }
+          `}</style>
         </section>
 
         {/* ── FOOTER ── */}
