@@ -149,7 +149,7 @@ export async function sendWelcomeEmail(to: string, name: string): Promise<void> 
   const body = `
     ${eyebrow("You are in")}
     ${heading(`Welcome, ${name}. Your 14-day trial starts now.`)}
-    ${bodyText("Schedule posts to <strong style=\"color:#ededed;\">14 platforms</strong> from one place. Connect your first social account to get started.")}
+    ${bodyText("Schedule posts to <strong style=\"color:#ededed;\">17 platforms</strong> from one place. Connect your first social account to get started.")}
     ${bodyText("Bluesky, Threads, Instagram, LinkedIn, Mastodon, YouTube, X, Discord and more are all waiting. Your trial includes everything, no credit card required.")}
     ${ctaButton(`${APP_URL}/accounts`, "Connect your first account")}
     ${divider()}
@@ -222,7 +222,7 @@ export async function sendDay3NudgeEmail(to: string, name: string): Promise<void
     ${eyebrow("Still here")}
     ${heading(`${name}, your accounts are not connected yet.`)}
     ${bodyText("You signed up 3 days ago but have not connected a social account. It takes under 2 minutes. Connect one now and schedule your first post.")}
-    ${bodyText("Posthive supports <strong style=\"color:#ededed;\">14 platforms</strong> including YouTube, LinkedIn, Instagram, Bluesky, Threads, TikTok and more.")}
+    ${bodyText("Posthive supports <strong style=\"color:#ededed;\">17 platforms</strong> including YouTube, LinkedIn, Instagram, Bluesky, Threads, TikTok and more.")}
     ${ctaButton(`${APP_URL}/accounts`, "Connect an account")}
     ${divider()}
     ${bodyText("Hit a snag? Reply to this email and I will help you get set up.", "font-size:12.5px;")}
@@ -246,7 +246,7 @@ export async function sendTrialExpiryEmail(to: string, name: string): Promise<vo
         <tr>
           <td style="padding:8px 0;border-bottom:1px solid #2a2a2a;">
             <p style="font-size:11px;font-weight:700;color:#7a7a7a;text-transform:uppercase;letter-spacing:0.06em;margin:0 0 2px;">Creator</p>
-            <p style="font-size:13px;color:#ededed;margin:0;">₹550/mo · 5 accounts · 60 posts</p>
+            <p style="font-size:13px;color:#ededed;margin:0;">₹550/mo · 5 accounts · 400 posts</p>
           </td>
         </tr>
         <tr>
@@ -258,7 +258,7 @@ export async function sendTrialExpiryEmail(to: string, name: string): Promise<vo
         <tr>
           <td style="padding:8px 0;">
             <p style="font-size:11px;font-weight:700;color:#7a7a7a;text-transform:uppercase;letter-spacing:0.06em;margin:0 0 2px;">Team</p>
-            <p style="font-size:13px;color:#ededed;margin:0;">₹2,600/mo · 30 accounts · 5 seats · everything in Pro</p>
+            <p style="font-size:13px;color:#ededed;margin:0;">₹2,600/mo · 50 accounts · 4 seats · everything in Pro</p>
           </td>
         </tr>
       </table>
@@ -280,7 +280,7 @@ export async function sendDay0ConnectNudgeEmail(to: string, name: string): Promi
   const body = `
     ${eyebrow("Quick start")}
     ${heading(`${name}, connect your first account.`)}
-    ${bodyText("Takes under 2 minutes. Pick any of the 14 platforms Posthive supports and you can schedule your first post today.")}
+    ${bodyText("Takes under 2 minutes. Pick any of the 17 platforms Posthive supports and you can schedule your first post today.")}
     ${ctaButton(`${APP_URL}/accounts`, "Connect an account")}
     ${divider()}
     ${bodyText("Stuck? Reply to this email and I will help you get set up.", "font-size:12.5px;")}
@@ -298,7 +298,7 @@ export async function sendDay1ConnectNudgeEmail(to: string, name: string): Promi
   const body = `
     ${eyebrow("Still waiting")}
     ${heading(`${name}, your trial is running and no account is connected yet.`)}
-    ${bodyText("Posthive supports <strong style=\"color:#ededed;\">14 platforms</strong> including YouTube, LinkedIn, Instagram, Bluesky, Threads and TikTok. Connect one now so your trial does not go to waste.")}
+    ${bodyText("Posthive supports <strong style=\"color:#ededed;\">17 platforms</strong> including YouTube, LinkedIn, Instagram, Bluesky, Threads and TikTok. Connect one now so your trial does not go to waste.")}
     ${ctaButton(`${APP_URL}/accounts`, "Connect an account")}
     ${divider()}
     ${bodyText("Hit a snag connecting? Reply here and I will help you get set up.", "font-size:12.5px;")}
@@ -359,7 +359,7 @@ export async function sendDay14WinbackEmail(to: string, name: string): Promise<v
         <tr>
           <td style="padding:8px 0;border-bottom:1px solid #2a2a2a;">
             <p style="font-size:11px;font-weight:700;color:#7a7a7a;text-transform:uppercase;letter-spacing:0.06em;margin:0 0 2px;">Creator</p>
-            <p style="font-size:13px;color:#ededed;margin:0;">₹550/mo · 5 accounts · 60 posts</p>
+            <p style="font-size:13px;color:#ededed;margin:0;">₹550/mo · 5 accounts · 400 posts</p>
           </td>
         </tr>
         <tr>
@@ -371,7 +371,7 @@ export async function sendDay14WinbackEmail(to: string, name: string): Promise<v
         <tr>
           <td style="padding:8px 0;">
             <p style="font-size:11px;font-weight:700;color:#7a7a7a;text-transform:uppercase;letter-spacing:0.06em;margin:0 0 2px;">Team</p>
-            <p style="font-size:13px;color:#ededed;margin:0;">₹2,600/mo · 30 accounts · 5 seats · everything in Pro</p>
+            <p style="font-size:13px;color:#ededed;margin:0;">₹2,600/mo · 50 accounts · 4 seats · everything in Pro</p>
           </td>
         </tr>
       </table>

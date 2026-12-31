@@ -26,9 +26,10 @@ function VerifyContent() {
       await verifyPendingSignup(body);
       await refresh();
       // Every successful verify here is a brand-new account (registration always creates one) —
-      // always show onboarding, same as the Google signup path does for isNew users.
+      // always show onboarding. Skip Welcome and land straight on Connect: most signups stall
+      // there (see onboarding funnel analysis), so don't waste a screen before it.
       if (ANALYTICS_ENABLED) posthog.capture("signed_up", { method: "email" });
-      router.replace("/onboarding");
+      router.replace("/onboarding?step=2");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Verification failed");
     } finally {

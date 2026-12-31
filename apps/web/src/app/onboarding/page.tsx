@@ -97,18 +97,22 @@ const PLANS = [
 const OAUTH_PLATFORMS = [
   { platform: "instagram", label: "Instagram",  sub: "Meta OAuth",         path: "/auth/instagram", proOnly: false },
   { platform: "youtube",   label: "YouTube",    sub: "Google OAuth",       path: "/auth/youtube",   proOnly: false },
-  { platform: "twitter",   label: "X",          sub: "X OAuth",            path: "/auth/twitter",   proOnly: true },
-  { platform: "tiktok",    label: "TikTok",     sub: "Content Posting API", path: "/auth/tiktok",   proOnly: false },
-  { platform: "linkedin",  label: "LinkedIn",   sub: "LinkedIn OAuth",     path: "/auth/linkedin",  proOnly: false },
-  { platform: "threads",   label: "Threads",    sub: "Meta OAuth",         path: "/auth/threads",   proOnly: false },
   { platform: "facebook",  label: "Facebook",   sub: "Facebook OAuth",     path: "/auth/facebook",  proOnly: false },
+  { platform: "linkedin",  label: "LinkedIn",   sub: "LinkedIn OAuth",     path: "/auth/linkedin",  proOnly: false },
+  { platform: "tiktok",    label: "TikTok",     sub: "Content Posting API", path: "/auth/tiktok",   proOnly: false },
+  { platform: "threads",   label: "Threads",    sub: "Meta OAuth",         path: "/auth/threads",   proOnly: false },
   { platform: "discord",   label: "Discord",    sub: "Webhook + OAuth",    path: "/auth/discord",   proOnly: false },
+  { platform: "twitter",   label: "X",          sub: "X OAuth",            path: "/auth/twitter",   proOnly: true },
 ];
 
 // Lower-demand / more setup — tucked behind "More platforms".
 const MORE_OAUTH_PLATFORMS = [
   { platform: "tumblr",    label: "Tumblr",     sub: "Tumblr OAuth",       path: "/auth/tumblr",    proOnly: false },
 ];
+
+// These platforms reject a text-only post — the first-post step must ask for media
+// instead of letting the user submit a draft that will just fail (see onboarding funnel analysis).
+const MEDIA_REQUIRED_PLATFORMS = new Set(["instagram", "youtube", "tiktok"]);
 
 const WELCOME_PLATFORMS = [
   "bluesky", "threads", "instagram", "linkedin", "youtube",
@@ -695,6 +699,9 @@ function OnboardingContent() {
   });
   const [scheduling, setScheduling] = useState(false);
   const [scheduleError, setScheduleError] = useState<string | null>(null);
+  const [mediaUrl, setMediaUrl] = useState<string | null>(null);
+  const [mediaUploading, setMediaUploading] = useState(false);
+  const [mediaError, setMediaError] = useState<string | null>(null);
 
   const connected = searchParams.get("connected");
   const oauthError = searchParams.get("error");
@@ -742,8 +749,40 @@ function OnboardingContent() {
     router.push(`/onboarding?step=${n}`);
   }
 
+  const selectedPlatforms = accounts.filter((a) => selectedIds.includes(a.id)).map((a) => a.platform);
+  const needsMedia = selectedPlatforms.some((p) => MEDIA_REQUIRED_PLATFORMS.has(p));
+  // YouTube rejects an image upload outright (adapter requires a video file) — don't let the
+  // user pick one and hit that failure after the fact.
+  const mediaAccept = selectedPlatforms.includes("youtube") ? "video/*" : "image/*,video/*";
+  const hasTextPlatform = accounts.some((a) => !MEDIA_REQUIRED_PLATFORMS.has(a.platform));
+
+  async function uploadMedia(file: File) {
+    setMediaUploading(true);
+    setMediaError(null);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch(`${API_BASE}/upload`, { method: "POST", body: formData, credentials: "include" });
+      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? "Upload failed");
+      const data = await res.json() as { url: string };
+      setMediaUrl(data.url);
+    } catch (err) {
+      setMediaError(String(err));
+    } finally {
+      setMediaUploading(false);
+    }
+  }
+
+  function dropMediaPlatforms() {
+    setSelectedIds((prev) => prev.filter((id) => {
+      const acc = accounts.find((a) => a.id === id);
+      return acc && !MEDIA_REQUIRED_PLATFORMS.has(acc.platform);
+    }));
+  }
+
   async function scheduleFirstPost() {
     if (!postText.trim() || selectedIds.length === 0) return;
+    if (needsMedia && !mediaUrl) return;
     setScheduling(true);
     setScheduleError(null);
     try {
@@ -753,7 +792,7 @@ function OnboardingContent() {
         body: JSON.stringify({
           scheduledFor: firstPostTime,
           draft: false,
-          content: { text: postText.trim(), mediaUrls: [] },
+          content: { text: postText.trim(), mediaUrls: mediaUrl ? [mediaUrl] : [] },
           accountIds: selectedIds,
         }),
       });
@@ -908,13 +947,7 @@ function OnboardingContent() {
             </div>
           ) : (
             <>
-              {/* Most-requested — Bluesky + Telegram (inline) first */}
-              <div className="mb-3 space-y-2.5">
-                <BlueskyConnect onConnected={fetchAccounts} />
-                <TelegramConnect onConnected={fetchAccounts} />
-              </div>
-
-              {/* Most-requested — LinkedIn, Threads, Facebook, Discord (OAuth) */}
+              {/* Most-requested — Instagram, YouTube, Facebook, LinkedIn, TikTok first (OAuth) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
                 {OAUTH_PLATFORMS.map(({ platform, label, sub, path, proOnly }) => {
                   const tiktokPending = platform === "tiktok" && TIKTOK_REVIEW_PENDING;
@@ -964,11 +997,13 @@ function OnboardingContent() {
                 className="w-full text-xs font-semibold text-center py-2 mb-3 hover:opacity-70 transition-opacity"
                 style={{ color: "#5b63d3" }}
               >
-                {showMorePlatforms ? "Hide more platforms ↑" : "More platforms (Mastodon, Lemmy, Nostr, Tumblr) ↓"}
+                {showMorePlatforms ? "Hide more platforms ↑" : "More platforms (Bluesky, Telegram, Mastodon, Lemmy, Nostr, Tumblr) ↓"}
               </button>
 
               {showMorePlatforms && (
                 <div className="mb-4 space-y-2.5">
+                  <BlueskyConnect onConnected={fetchAccounts} />
+                  <TelegramConnect onConnected={fetchAccounts} />
                   <MastodonConnect />
                   <LemmyConnect onConnected={fetchAccounts} />
                   <NostrConnect onConnected={fetchAccounts} />
@@ -1086,6 +1121,42 @@ function OnboardingContent() {
                 </div>
               )}
 
+              {needsMedia && (
+                <div className="px-5 py-4" style={{ borderBottom: "1px solid #1a1a1a" }}>
+                  {mediaUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={mediaUrl} alt="" className="h-20 rounded-lg object-cover" />
+                  ) : (
+                    <>
+                      <p className="text-xs mb-2" style={{ color: "#fb923c" }}>
+                        Instagram, YouTube and TikTok need an image or video — text-only posts will fail.
+                      </p>
+                      <div className="flex items-center gap-2">
+                        <label
+                          className="text-xs font-semibold px-3 py-2 rounded-lg cursor-pointer"
+                          style={{ backgroundColor: "#1a1a1a", color: "#ededed", border: "1px solid #2a2a2a" }}
+                        >
+                          {mediaUploading ? "Uploading…" : "Add image or video"}
+                          <input
+                            type="file"
+                            accept={mediaAccept}
+                            className="hidden"
+                            disabled={mediaUploading}
+                            onChange={(e) => e.target.files?.[0] && uploadMedia(e.target.files[0])}
+                          />
+                        </label>
+                        {hasTextPlatform && (
+                          <button onClick={dropMediaPlatforms} className="text-xs hover:opacity-70" style={{ color: "#5b63d3" }}>
+                            or post to a text platform instead
+                          </button>
+                        )}
+                      </div>
+                      {mediaError && <p className="text-xs mt-2" style={{ color: "#f87171" }}>{mediaError}</p>}
+                    </>
+                  )}
+                </div>
+              )}
+
               <div className="px-5 py-4" style={{ borderBottom: "1px solid #1a1a1a" }}>
                 <textarea
                   placeholder="What do you want to share today?"
@@ -1133,7 +1204,7 @@ function OnboardingContent() {
             {accounts.length > 0 && (
               <button
                 onClick={scheduleFirstPost}
-                disabled={scheduling || !postText.trim() || selectedIds.length === 0}
+                disabled={scheduling || !postText.trim() || selectedIds.length === 0 || (needsMedia && !mediaUrl)}
                 className="w-full py-3 rounded-xl text-sm font-semibold transition-all disabled:opacity-30 disabled:cursor-not-allowed hover:bg-gray-100 active:scale-[0.98]"
                 style={{ backgroundColor: "#ffffff", color: "#0a0a0a" }}
               >
