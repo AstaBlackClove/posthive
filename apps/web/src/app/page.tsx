@@ -7,6 +7,7 @@ import { NavBar } from "../components/LandingNav";
 import { PlatformIcon } from "../components/PlatformIcon";
 import { LandingFooter } from "@/components/LandingFooter";
 import { LaunchVideo } from "@/components/LaunchVideo";
+import { AGENT_TOOLS, agentToolIcon } from "../lib/agentTools";
 
 const GITHUB_URL = "https://github.com/AstaBlackClove/posthive";
 
@@ -155,20 +156,6 @@ const PLATFORMS_GRID = [
     accent: "#4285f4",
     platform: "googlebusiness",
   },
-];
-
-// Agents and automation tools that drive Posthive over MCP or the REST API.
-// These call us — we don't ship bespoke integrations for each one.
-// Keep in step with AI_TOOLS in app/pricing/page.tsx — same list, two surfaces.
-const AGENT_TOOLS = [
-  { name: "Claude", domain: "claude.ai" },
-  { name: "ChatGPT", domain: "chatgpt.com" },
-  { name: "Cursor", domain: "cursor.com" },
-  { name: "Gemini", domain: "gemini.google.com" },
-  { name: "Grok", domain: "grok.com" },
-  { name: "OpenClaw", domain: "openclaw.ai" },
-  { name: "Windsurf", domain: "windsurf.com" },
-  { name: "n8n", domain: "n8n.io" },
 ];
 
 // Feature bento — each card pairs copy with the live mockup that demonstrates it.
@@ -2008,7 +1995,7 @@ export default function RootPage() {
                 <span key={t.domain} className="ph-tool-tile">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={`https://www.google.com/s2/favicons?domain=${t.domain}&sz=64`}
+                    src={agentToolIcon(t)}
                     alt=""
                     width={22}
                     height={22}
@@ -2618,7 +2605,7 @@ export default function RootPage() {
                               >
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
-                                  src={`https://www.google.com/s2/favicons?domain=${t.domain}&sz=64`}
+                                  src={agentToolIcon(t)}
                                   width={17} height={17} alt={t.name} loading="lazy"
                                   style={{ borderRadius: 4 }}
                                 />

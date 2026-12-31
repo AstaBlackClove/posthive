@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { NavBar, PLATFORMS_NAV } from "../../components/LandingNav";
 import { PlatformIcon } from "../../components/PlatformIcon";
+import { AGENT_TOOLS, agentToolIcon } from "../../lib/agentTools";
 import { useAuth } from "../../context/AuthContext";
 import { apiFetch } from "../../lib/api";
 
@@ -14,17 +15,8 @@ interface BillingStatus {
   billingInterval: string;
 }
 
-// MCP clients and automation tools people use with the Posthive API/MCP (favicon domains)
-const AI_TOOLS = [
-  { name: "Claude", domain: "claude.ai" },
-  { name: "ChatGPT", domain: "chatgpt.com" },
-  { name: "Cursor", domain: "cursor.com" },
-  { name: "Gemini", domain: "gemini.google.com" },
-  { name: "Grok", domain: "grok.com" },
-  { name: "OpenClaw", domain: "openclaw.ai" },
-  { name: "Windsurf", domain: "windsurf.com" },
-  { name: "n8n", domain: "n8n.io" },
-];
+// MCP clients and automation tools people use with the Posthive API/MCP
+const AI_TOOLS = AGENT_TOOLS;
 
 // Features every paid plan shares — listed once below the cards instead of
 // repeated in all three. Cards carry only what actually differs between plans.
@@ -387,7 +379,7 @@ export default function PricingPage() {
                             }}
                           >
                             <img
-                              src={`https://www.google.com/s2/favicons?domain=${t.domain}&sz=64`}
+                              src={agentToolIcon(t)}
                               width={18} height={18} alt={t.name} loading="lazy"
                               style={{ borderRadius: 4 }}
                             />
