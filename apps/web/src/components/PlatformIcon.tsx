@@ -38,6 +38,13 @@ export function PlatformIcon({ platform, size = 16, className }: Props) {
       style={{ objectFit: "contain", display: "inline-block", borderRadius: size * 0.18 }} />
   );
   if (platform === "telegram") return <TelegramSvg size={size} />;
+  // The favicon for pixelfed.social is the logo on an opaque white square,
+  // which reads as a white chip on the dark theme — use the transparent mark.
+  if (platform === "pixelfed") return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src="/pixelfed.svg" alt="pixelfed" width={size} height={size}
+      style={{ objectFit: "contain", display: "inline-block" }} />
+  );
   if (platform === "googlebusiness") return (
     // eslint-disable-next-line @next/next/no-img-element
     <img src="/googlebusiness-icon.svg" alt="google business profile" width={size} height={size}

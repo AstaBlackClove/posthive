@@ -2074,92 +2074,171 @@ export default function RootPage() {
           className="ph-section"
           style={{ maxWidth: 1120, margin: "0 auto", padding: "104px 40px" }}
         >
-          <div style={{ textAlign: "center", marginBottom: 60 }}>
+          <div style={{ textAlign: "center", marginBottom: 56 }}>
             <span className="section-label">HOW IT WORKS</span>
             <h2
               style={{
-                fontSize: 44,
+                fontSize: "clamp(28px, 4vw, 42px)",
                 fontWeight: 700,
                 letterSpacing: "-0.03em",
-                margin: "16px 0 0",
+                margin: "16px 0 14px",
                 color: "#f2f2f2",
+                lineHeight: 1.15,
               }}
             >
               From zero to scheduled in minutes
             </h2>
+            <p style={{ fontSize: 17, color: "#8a8a8a", maxWidth: 520, margin: "0 auto", lineHeight: 1.6 }}>
+              Three steps, once. After that it runs on its own.
+            </p>
           </div>
-          <div
-            className="ph-how-grid"
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(3, 1fr)",
-              gap: 20,
-            }}
-          >
-            {[
-              {
-                n: "01",
-                title: "Connect your accounts",
-                desc: "Authenticate all your networks in a couple of clicks. OAuth, encrypted at rest.",
-              },
-              {
-                n: "02",
-                title: "Compose & tailor",
-                desc: "Write once, then fine-tune copy and media per platform. Preview exactly what each network shows.",
-              },
-              {
-                n: "03",
-                title: "Set it and forget it",
-                desc: "Pick a date and time. Posthive fires on the second. Drag to reschedule from the calendar.",
-              },
-            ].map(({ n, title, desc }) => (
-              <div
-                key={n}
-                style={{
-                  background: "#111111",
-                  border: "1px solid #1e1e1e",
-                  borderRadius: 16,
-                  padding: 32,
-                }}
-              >
-                <span
-                  className="mono"
-                  style={{
-                    display: "inline-block",
-                    fontSize: 14,
-                    fontWeight: 500,
-                    color: "#8b91e8",
-                    border: "1px solid #26264a",
-                    background: "#17172a",
-                    borderRadius: 8,
-                    padding: "5px 10px",
-                  }}
-                >
-                  {n}
+
+          <div className="ph-how-grid">
+            {/* 01 — connect */}
+            <div className="ph-step scroll-hidden d1">
+              <div className="ph-step-visual">
+                <div className="ph-step-icons">
+                  {["instagram", "youtube", "linkedin", "bluesky", "threads"].map((p) => (
+                    <span key={p} className="ph-step-chip">
+                      <PlatformIcon platform={p} size={17} />
+                    </span>
+                  ))}
+                </div>
+                <span className="ph-step-ok">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M20 6L9 17l-5-5" />
+                  </svg>
+                  Connected
                 </span>
-                <h3
-                  style={{
-                    fontSize: 19,
-                    fontWeight: 600,
-                    margin: "24px 0 10px",
-                    color: "#ededed",
-                  }}
-                >
-                  {title}
-                </h3>
-                <p
-                  style={{
-                    fontSize: 14.5,
-                    color: "#888",
-                    lineHeight: 1.6,
-                    margin: 0,
-                  }}
-                >
-                  {desc}
-                </p>
               </div>
-            ))}
+              <span className="ph-step-n mono">01</span>
+              <h3 className="ph-step-title">Connect your accounts</h3>
+              <p className="ph-step-desc">
+                Authenticate every network in a couple of clicks. OAuth, with
+                tokens encrypted at rest.
+              </p>
+            </div>
+
+            {/* 02 — compose */}
+            <div className="ph-step scroll-hidden d2">
+              <div className="ph-step-visual">
+                <div className="ph-step-compose">
+                  <span className="ph-step-line" style={{ width: "92%" }} />
+                  <span className="ph-step-line" style={{ width: "74%" }} />
+                  <span className="ph-step-line ph-step-line-accent" style={{ width: "45%" }} />
+                </div>
+                <div className="ph-step-tabs">
+                  {["instagram", "linkedin", "bluesky"].map((p, i) => (
+                    <span key={p} className="ph-step-tab" data-on={i === 0 ? "true" : undefined}>
+                      <PlatformIcon platform={p} size={13} />
+                      {i === 0 ? "edited" : "synced"}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <span className="ph-step-n mono">02</span>
+              <h3 className="ph-step-title">Compose &amp; tailor</h3>
+              <p className="ph-step-desc">
+                Write once, then fine-tune the copy and media per platform.
+                Preview exactly what each network will show.
+              </p>
+            </div>
+
+            {/* 03 — schedule */}
+            <div className="ph-step scroll-hidden d3">
+              <div className="ph-step-visual">
+                <div className="ph-step-when">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8b91e8" strokeWidth="2" strokeLinecap="round">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v5l3 2" />
+                  </svg>
+                  <span style={{ color: "#ededed", fontWeight: 600 }}>Tue 9:00 AM</span>
+                  <span className="ph-step-pill">Scheduled</span>
+                </div>
+                <div className="ph-step-when" style={{ opacity: 0.55 }}>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M20 6L9 17l-5-5" />
+                  </svg>
+                  <span style={{ color: "#b4b4b4" }}>Mon 9:00 AM</span>
+                  <span className="ph-step-pill ph-step-pill-done">Published</span>
+                </div>
+              </div>
+              <span className="ph-step-n mono">03</span>
+              <h3 className="ph-step-title">Set it and forget it</h3>
+              <p className="ph-step-desc">
+                Pick a date and time. Posthive fires on the second, retries on
+                failure, and lets you drag to reschedule.
+              </p>
+            </div>
           </div>
+
+          <style>{`
+            .ph-how-grid {
+              display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+            }
+            .ph-step {
+              position: relative; background: #111111; border: 1px solid #1e1e1e;
+              border-radius: 18px; padding: 0 28px 28px; overflow: hidden;
+              transition: border-color .2s;
+            }
+            .ph-step:hover { border-color: #2c2c38; }
+            /* Arrow between steps, desktop only */
+            .ph-step:not(:last-child)::after {
+              content: ""; position: absolute; top: 96px; right: -14px; width: 8px; height: 8px;
+              border-top: 1.5px solid #333; border-right: 1.5px solid #333;
+              transform: rotate(45deg); z-index: 2;
+            }
+            .ph-step-visual {
+              margin: 0 -28px 22px; padding: 26px 28px; min-height: 142px;
+              background: linear-gradient(180deg, #14141c, #111118);
+              border-bottom: 1px solid #1d1d26;
+              display: flex; flex-direction: column; justify-content: center; gap: 12px;
+            }
+            .ph-step-icons { display: flex; gap: 7px; }
+            .ph-step-chip {
+              width: 32px; height: 32px; border-radius: 9px; background: #191922;
+              border: 1px solid #262633; display: flex; align-items: center; justify-content: center;
+            }
+            .ph-step-ok {
+              align-self: flex-start; display: inline-flex; align-items: center; gap: 5px;
+              background: #4ade80; color: #0a2616; font-size: 11px; font-weight: 700;
+              padding: 3px 9px; border-radius: 20px;
+            }
+            .ph-step-compose { display: flex; flex-direction: column; gap: 7px; }
+            .ph-step-line { height: 7px; border-radius: 4px; background: #23232e; display: block; }
+            .ph-step-line-accent { background: #3a3a66; }
+            .ph-step-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+            .ph-step-tab {
+              display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px;
+              color: #777; background: #191922; border: 1px solid #262633;
+              border-radius: 20px; padding: 3px 8px;
+            }
+            .ph-step-tab[data-on="true"] { color: #c9cdf5; border-color: #3a3a66; background: #1b1b2b; }
+            .ph-step-when {
+              display: flex; align-items: center; gap: 8px; font-size: 12.5px;
+              background: #191922; border: 1px solid #262633; border-radius: 10px;
+              padding: 8px 11px;
+            }
+            .ph-step-pill {
+              margin-left: auto; font-size: 10px; font-weight: 700; padding: 2px 8px;
+              border-radius: 20px; background: #2a2a4a; color: #a9afff;
+            }
+            .ph-step-pill-done { background: #11301f; color: #4ade80; }
+            .ph-step-n {
+              display: inline-block; font-size: 12px; font-weight: 600; color: #8b91e8;
+              border: 1px solid #26264a; background: #17172a; border-radius: 8px;
+              padding: 4px 9px;
+            }
+            .ph-step-title {
+              font-size: 19px; font-weight: 700; color: #ededed; margin: 16px 0 10px;
+              letter-spacing: -0.015em;
+            }
+            .ph-step-desc { font-size: 14.5px; color: #888; line-height: 1.65; margin: 0; }
+            @media (max-width: 900px) {
+              .ph-how-grid { grid-template-columns: 1fr !important; }
+              .ph-step:not(:last-child)::after { display: none; }
+            }
+          `}</style>
         </section>
 
         {/* ── FOUNDER ── */}

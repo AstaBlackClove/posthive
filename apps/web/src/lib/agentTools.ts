@@ -18,6 +18,7 @@ export const AGENT_TOOLS: AgentTool[] = [
   { name: "Cursor", domain: "cursor.com" },
   { name: "Gemini", domain: "gemini.google.com" },
   { name: "Grok", domain: "grok.com", iconUrl: "/grok.svg" },
+  { name: "Muse", domain: "muse.ai", iconUrl: "/muse.svg" },
   { name: "OpenClaw", domain: "openclaw.ai" },
   { name: "Windsurf", domain: "windsurf.com" },
   { name: "n8n", domain: "n8n.io" },
