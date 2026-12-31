@@ -10,6 +10,16 @@ import { LaunchVideo } from "@/components/LaunchVideo";
 
 const GITHUB_URL = "https://github.com/AstaBlackClove/posthive";
 
+// Our one real customer review — short line runs in the hero, full quote in the
+// testimonials section. Keep both from the same object so they can't drift apart.
+const TESTIMONIAL = {
+  name: "Vibe with Kiki",
+  role: "Content Creator · Instagram, YouTube & LinkedIn",
+  avatar: "https://pub-3d086e1182384cb5a8b0b360696831bc.r2.dev/8e89cb88-a775-45d9-bc93-42f3d3c8ae83-avatar.png",
+  short: "Makes my work a little less hectic!",
+  full: "Honestly, PostHive has been really helpful for me! \u2764\ufe0f I usually post on Instagram, YouTube and LinkedIn, and managing everything separately takes time. With PostHive, I can schedule all my videos in one place and it\u2019s so much easier to manage. Makes my work a little less hectic! \ud83d\ude05\u2728",
+};
+
 const PLATFORMS_GRID = [
   {
     name: "Bluesky",
@@ -991,12 +1001,60 @@ export default function RootPage() {
               </div>
 
               {!user && (
-                <p
-                  className="anim-5 mono"
-                  style={{ fontSize: 13, color: "#999", margin: "0 0 52px" }}
-                >
-                  14-day free trial · no credit card · cancel anytime
-                </p>
+                <>
+                  <p
+                    className="anim-5 mono"
+                    style={{ fontSize: 13, color: "#999", margin: "0 0 26px" }}
+                  >
+                    14-day free trial · no credit card · cancel anytime
+                  </p>
+
+                  {/* Proof row — real review + live numbers, above the fold */}
+                  <div
+                    className="anim-5 ph-hero-proof"
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 14,
+                      flexWrap: "wrap",
+                      margin: "0 0 52px",
+                    }}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={TESTIMONIAL.avatar}
+                      alt={TESTIMONIAL.name}
+                      width={34}
+                      height={34}
+                      style={{ borderRadius: "50%", objectFit: "cover", border: "1px solid #2a2a2a" }}
+                    />
+                    <div style={{ textAlign: "left" }}>
+                      <div style={{ display: "flex", gap: 2, marginBottom: 3 }}>
+                        {[...Array(5)].map((_, i) => (
+                          <svg key={i} width="12" height="12" viewBox="0 0 24 24" fill="#f59e0b">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                          </svg>
+                        ))}
+                      </div>
+                      <p style={{ margin: 0, fontSize: 13, color: "#aaa" }}>
+                        &ldquo;{TESTIMONIAL.short}&rdquo;{" "}
+                        <span style={{ color: "#666" }}>— {TESTIMONIAL.name}</span>
+                      </p>
+                    </div>
+                    {publicStats && (
+                      <>
+                        <span style={{ width: 1, height: 26, background: "#222" }} />
+                        <p className="mono" style={{ margin: 0, fontSize: 13, color: "#777" }}>
+                          <span style={{ color: "#ededed", fontWeight: 700 }}>
+                            {publicStats.published.toLocaleString()}
+                          </span>{" "}
+                          posts published
+                        </p>
+                      </>
+                    )}
+                  </div>
+                </>
               )}
 
               <div
@@ -1254,11 +1312,11 @@ export default function RootPage() {
             {/* Platforms supported — teal */}
             <div style={{ background: "#0d2d2a", border: "1px solid #1a4a46", borderRadius: 16, padding: "32px 28px", display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: 180 }}>
               <div>
-                <div style={{ fontSize: 56, fontWeight: 700, letterSpacing: "-0.03em", color: "#34d399", lineHeight: 1, marginBottom: 10 }}>14+</div>
+                <div style={{ fontSize: 56, fontWeight: 700, letterSpacing: "-0.03em", color: "#34d399", lineHeight: 1, marginBottom: 10 }}>{PLATFORMS_GRID.length}</div>
                 <p style={{ fontSize: 12, color: "#6b9e98", margin: "0 0 14px", letterSpacing: ".08em", textTransform: "uppercase", fontWeight: 600 }}>Platforms supported</p>
                 <div style={{ display: "flex", gap: 4, flexWrap: "nowrap", overflow: "hidden" }}>
-                  {["bluesky","threads","instagram","linkedin","twitter","youtube","tiktok","facebook","mastodon","pinterest","telegram","discord","tumblr","nostr"].map(p => (
-                    <PlatformIcon key={p} platform={p} size={14} />
+                  {PLATFORMS_GRID.map((p) => (
+                    <PlatformIcon key={p.platform} platform={p.platform} size={14} />
                   ))}
                 </div>
               </div>
@@ -2932,21 +2990,21 @@ export default function RootPage() {
               </div>
               {/* Quote */}
               <p style={{ fontSize: 17, color: "#ccc", lineHeight: 1.75, margin: "0 0 28px", fontStyle: "italic" }}>
-                &ldquo;Honestly, PostHive has been really helpful for me! ❤️ I usually post on Instagram, YouTube and LinkedIn, and managing everything separately takes time. With PostHive, I can schedule all my videos in one place and it&apos;s so much easier to manage. Makes my work a little less hectic! 😅✨&rdquo;
+                &ldquo;{TESTIMONIAL.full}&rdquo;
               </p>
               {/* Author */}
               <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="https://pub-3d086e1182384cb5a8b0b360696831bc.r2.dev/8e89cb88-a775-45d9-bc93-42f3d3c8ae83-avatar.png"
-                  alt="Vibe with Kiki"
+                  src={TESTIMONIAL.avatar}
+                  alt={TESTIMONIAL.name}
                   width={44}
                   height={44}
                   style={{ borderRadius: "50%", objectFit: "cover" }}
                 />
                 <div>
-                  <p style={{ margin: 0, fontWeight: 700, color: "#ededed", fontSize: 15 }}>Vibe with Kiki</p>
-                  <p style={{ margin: 0, fontSize: 13, color: "#555" }}>Content Creator · Instagram, YouTube & LinkedIn</p>
+                  <p style={{ margin: 0, fontWeight: 700, color: "#ededed", fontSize: 15 }}>{TESTIMONIAL.name}</p>
+                  <p style={{ margin: 0, fontSize: 13, color: "#555" }}>{TESTIMONIAL.role}</p>
                 </div>
               </div>
             </div>
