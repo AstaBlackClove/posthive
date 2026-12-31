@@ -158,6 +158,86 @@ const PLATFORMS_GRID = [
   },
 ];
 
+// Feature index — the scannable list under the bento, and the internal links
+// into /features/*. One line each: this is a directory, not a pitch.
+// `icon` is a thunk so the icon components defined below stay lazily referenced.
+const FEATURE_INDEX = [
+  {
+    icon: () => <ChatIcon />,
+    title: "First comment automation",
+    href: "/features/first-comment",
+    tag: "RARE",
+    body: "The reply fires the second your post lands — on every platform, not just Instagram.",
+  },
+  {
+    icon: () => <LayersIcon />,
+    title: "Multi-platform posting",
+    href: "/features/multi-platform-posting",
+    body: "Draft once and ship to all 17 networks in a single click.",
+  },
+  {
+    icon: () => <PlayIcon />,
+    title: "Reels & Stories scheduling",
+    href: "/features/instagram-reels-scheduler",
+    body: "Full Instagram media support, plus YouTube Shorts with native previews.",
+  },
+  {
+    icon: () => <CalGridIcon />,
+    title: "Drag-to-reschedule calendar",
+    href: "/features/drag-to-reschedule",
+    body: "See the whole week at a glance. Drag any post to a new slot.",
+  },
+  {
+    icon: () => <PenIcon />,
+    title: "Per-platform overrides",
+    href: "/features/per-platform-overrides",
+    body: "Tweak copy and media per network without leaving the composer.",
+  },
+  {
+    icon: () => <ServerIcon />,
+    title: "Reliable scheduling",
+    href: "/features/multi-platform-posting",
+    body: "Posts fire on the exact second. Queue-backed, with automatic retries.",
+  },
+  {
+    icon: () => <CsvIcon />,
+    title: "Bulk CSV scheduling",
+    href: "/features/bulk-csv-scheduling",
+    body: "Upload a spreadsheet and schedule hundreds of posts at once.",
+  },
+  {
+    icon: () => <RssIcon />,
+    title: "Content Library & RSS",
+    href: "/docs#content-library",
+    body: "Drip an evergreen queue, or auto-post new articles from an RSS feed.",
+  },
+  {
+    icon: () => <McpIcon />,
+    title: "Give your agents hands",
+    href: "/docs#mcp-overview",
+    tag: "MCP",
+    body: "Drive Posthive from Claude or Cursor. Nothing publishes without your approval.",
+  },
+  {
+    icon: () => <RepeatIcon />,
+    title: "Repeat post scheduling",
+    href: "/docs#repeat-posts",
+    body: "Repeat daily, weekly or monthly. Each run schedules the next one.",
+  },
+  {
+    icon: () => <SparklesIcon />,
+    title: "AI caption assist",
+    href: "/features/ai-caption-assist",
+    body: "Fix grammar, shorten, expand or rephrase a caption in one click.",
+  },
+  {
+    icon: () => <MediaIcon />,
+    title: "Media Library",
+    href: "/media",
+    body: "Reuse images and video across posts. Import straight from Google Drive.",
+  },
+];
+
 // Feature bento — each card pairs copy with the live mockup that demonstrates it.
 // `visual` is a thunk so the mockup components below stay lazily referenced.
 const FEATURE_BENTO = [
@@ -1528,15 +1608,16 @@ export default function RootPage() {
           className="ph-section"
           style={{ maxWidth: 1120, margin: "0 auto", padding: "104px 40px" }}
         >
-          <div style={{ textAlign: "center", marginBottom: 60 }}>
+          <div style={{ textAlign: "center", marginBottom: 48 }}>
             <span className="section-label">ALL FEATURES</span>
             <h2
               style={{
-                fontSize: 34,
+                fontSize: "clamp(26px, 3.4vw, 36px)",
                 fontWeight: 700,
                 letterSpacing: "-0.03em",
                 margin: "16px 0 14px",
                 color: "#f2f2f2",
+                lineHeight: 1.15,
               }}
             >
               Explore the full toolkit
@@ -1554,133 +1635,69 @@ export default function RootPage() {
               without the manual grind.
             </p>
           </div>
-          <div
-            className="ph-features-grid"
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(3, 1fr)",
-              gap: 18,
-            }}
-          >
-            {[
-              {
-                icon: <ChatIcon />,
-                title: "First comment automation",
-                href: "/features/first-comment",
-                body: "Schedule a reply that fires the second your post goes live on Bluesky, Threads, Mastodon, and LinkedIn. Other tools do this only on Instagram. We do it everywhere.",
-              },
-              {
-                icon: <LayersIcon />,
-                title: "Multi-platform posting",
-                href: "/features/multi-platform-posting",
-                body: "Draft once and ship to all nine networks in a single click.",
-              },
-              {
-                icon: <PlayIcon />,
-                title: "Reels & Stories scheduling",
-                href: "/features/instagram-reels-scheduler",
-                body: "Full Instagram media support plus YouTube Shorts with native previews.",
-              },
-              {
-                icon: <CalGridIcon />,
-                title: "Drag-to-reschedule calendar",
-                href: "/features/drag-to-reschedule",
-                body: "See your whole week at a glance. Drag any post to a new slot in seconds.",
-              },
-              {
-                icon: <PenIcon />,
-                title: "Per-platform text overrides",
-                href: "/features/per-platform-overrides",
-                body: "Tweak copy and media per network without leaving the composer.",
-              },
-              {
-                icon: <ServerIcon />,
-                title: "Reliable scheduling",
-                href: "/features/multi-platform-posting",
-                body: "Posts fire at the exact second. BullMQ-backed queue with automatic retries.",
-              },
-              {
-                icon: <CsvIcon />,
-                title: "Bulk CSV scheduling",
-                href: "/features/bulk-csv-scheduling",
-                body: "Upload a CSV and schedule hundreds of posts at once. Exclude platforms per row with !platform syntax.",
-              },
-              {
-                icon: <RssIcon />,
-                title: "Content Library & RSS auto-post",
-                href: "/docs#content-library",
-                body: "Drip out an evergreen content queue, or point a library at an RSS feed and new articles get queued and posted automatically no manual upload, ever.",
-              },
-              {
-                icon: <McpIcon />,
-                title: "Give your agents hands",
-                href: "/docs#mcp-overview",
-                body: "Drive Posthive from Claude Code or Cursor via MCP. Your agent drafts and schedules nothing publishes without your approval.",
-              },
-              {
-                icon: <RepeatIcon />,
-                title: "Repeat post scheduling",
-                href: "/docs#repeat-posts",
-                body: "Set a post to repeat daily, weekly, or monthly. Each occurrence auto-schedules the next stop anytime by deleting the upcoming post.",
-              },
-              {
-                icon: <SparklesIcon />,
-                title: "AI caption assist",
-                href: "/features/ai-caption-assist",
-                body: "Fix grammar, make it concise, expand, rephrase, or polish your caption in one click. Powered by Claude, built into the composer.",
-              },
-              {
-                icon: <MediaIcon />,
-                title: "Media Library",
-                href: "/media",
-                body: "Reuse images and videos across posts without re-uploading. Import straight from Google Drive, organize into folders and tags, and track storage usage at a glance.",
-              },
-            ].map(({ icon, title, href, body }) => (
-              <Link
-                key={title}
-                href={href}
-                className="ph-feature-card"
-                style={{ display: "block" }}
-              >
-                <div
-                  style={{
-                    width: 44,
-                    height: 44,
-                    borderRadius: 11,
-                    background: "#17172a",
-                    border: "1px solid #26264a",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    marginBottom: 20,
-                    color: "#8b91e8",
-                  }}
-                >
-                  {icon}
-                </div>
-                <h3
-                  style={{
-                    fontSize: 17,
-                    fontWeight: 600,
-                    margin: "0 0 8px",
-                    color: "#ededed",
-                  }}
-                >
-                  {title}
-                </h3>
-                <p
-                  style={{
-                    fontSize: 14.5,
-                    color: "#888",
-                    lineHeight: 1.55,
-                    margin: 0,
-                  }}
-                >
-                  {body}
-                </p>
+
+          <div className="ph-feat-grid">
+            {FEATURE_INDEX.map(({ icon, title, href, body, tag }) => (
+              <Link key={title} href={href} className="ph-feat-card">
+                <span className="ph-feat-top">
+                  <span className="ph-feat-icon">{icon()}</span>
+                  {tag && <span className="ph-feat-tag">{tag}</span>}
+                  <svg
+                    className="ph-feat-arrow"
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M7 17L17 7M9 7h8v8" />
+                  </svg>
+                </span>
+                <h3 className="ph-feat-title">{title}</h3>
+                <p className="ph-feat-body">{body}</p>
               </Link>
             ))}
           </div>
+
+          <style>{`
+            .ph-feat-grid {
+              display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+            }
+            .ph-feat-card {
+              display: flex; flex-direction: column;
+              background: #111111; border: 1px solid #1e1e1e; border-radius: 14px;
+              padding: 20px 22px 22px; text-decoration: none;
+              transition: border-color .18s, background .18s, transform .18s;
+            }
+            .ph-feat-card:hover {
+              border-color: #32324a; background: #13131b; transform: translateY(-2px);
+            }
+            .ph-feat-top {
+              display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+            }
+            .ph-feat-icon {
+              width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+              background: #17172a; border: 1px solid #26264a; color: #8b91e8;
+              display: flex; align-items: center; justify-content: center;
+            }
+            .ph-feat-tag {
+              font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 600;
+              letter-spacing: .1em; color: #7f86d8; background: #1a1a2b;
+              border: 1px solid #2a2a45; border-radius: 20px; padding: 3px 8px;
+            }
+            .ph-feat-arrow { margin-left: auto; color: #2f2f3a; transition: color .18s, transform .18s; }
+            .ph-feat-card:hover .ph-feat-arrow { color: #8b91e8; transform: translate(2px, -2px); }
+            .ph-feat-title {
+              font-size: 16px; font-weight: 650; color: #ededed; margin: 0 0 7px;
+              letter-spacing: -0.01em;
+            }
+            .ph-feat-body { font-size: 14px; color: #888; line-height: 1.55; margin: 0; }
+            @media (max-width: 900px) { .ph-feat-grid { grid-template-columns: repeat(2, 1fr); } }
+            @media (max-width: 600px) { .ph-feat-grid { grid-template-columns: 1fr; } }
+          `}</style>
         </section>
 
         {/* ── MCP / AI AGENTS ── */}
