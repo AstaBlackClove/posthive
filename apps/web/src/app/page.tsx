@@ -157,6 +157,20 @@ const PLATFORMS_GRID = [
   },
 ];
 
+// Agents and automation tools that drive Posthive over MCP or the REST API.
+// These call us — we don't ship bespoke integrations for each one.
+// Keep in step with AI_TOOLS in app/pricing/page.tsx — same list, two surfaces.
+const AGENT_TOOLS = [
+  { name: "Claude", domain: "claude.ai" },
+  { name: "ChatGPT", domain: "chatgpt.com" },
+  { name: "Cursor", domain: "cursor.com" },
+  { name: "Gemini", domain: "gemini.google.com" },
+  { name: "Grok", domain: "grok.com" },
+  { name: "OpenClaw", domain: "openclaw.ai" },
+  { name: "Windsurf", domain: "windsurf.com" },
+  { name: "n8n", domain: "n8n.io" },
+];
+
 // Feature bento — each card pairs copy with the live mockup that demonstrates it.
 // `visual` is a thunk so the mockup components below stay lazily referenced.
 const FEATURE_BENTO = [
@@ -426,7 +440,7 @@ const PLANS = [
       { text: "10 images per carousel", included: true },
       { text: "20,000 library items · 5 GB media", included: true },
       { text: "X/Twitter posting (100/mo)*", included: true },
-      { text: "API access & MCP", included: true },
+      { text: "API access & MCP", included: true, tools: AGENT_TOOLS },
       { text: "Webhook outbound", included: true },
     ],
     popular: true,
@@ -548,6 +562,8 @@ export default function RootPage() {
 
   const [cardIdx, setCardIdx] = useState([0, 0, 0, 0]);
   const [fade, setFade] = useState([true, true, true, true]);
+  // Which platform tile the caption under the grid is describing
+  const [activePlatform, setActivePlatform] = useState(0);
 
   useEffect(() => {
     const SLOTS = [
@@ -1913,20 +1929,23 @@ export default function RootPage() {
         >
           <div
             className="ph-section"
-            style={{ maxWidth: 1120, margin: "0 auto", padding: "104px 40px" }}
+            style={{ maxWidth: 1060, margin: "0 auto", padding: "104px 40px" }}
           >
-            <div style={{ textAlign: "center", marginBottom: 56 }}>
+            <div style={{ textAlign: "center", marginBottom: 48 }}>
               <span className="section-label">SUPPORTED PLATFORMS</span>
               <h2
                 style={{
-                  fontSize: 44,
+                  fontSize: "clamp(28px, 4vw, 42px)",
                   fontWeight: 700,
                   letterSpacing: "-0.03em",
                   margin: "16px 0 14px",
                   color: "#f2f2f2",
+                  lineHeight: 1.15,
                 }}
               >
-                Multiple networks. One workflow.
+                Schedule posts for
+                <br />
+                every social platform
               </h2>
               <p
                 style={{
@@ -1937,124 +1956,129 @@ export default function RootPage() {
                   lineHeight: 1.6,
                 }}
               >
-                Native support for the platforms creators and indie builders
-                actually use.
+                Pick a platform and see how Posthive plans, adapts and publishes
+                your content.
               </p>
             </div>
-            <div
-              className="ph-platforms-grid"
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(4, 1fr)",
-                gap: 16,
-              }}
-            >
-              {PLATFORMS_GRID.map((p) => (
+
+            {/* Tile grid — hovering a tile swaps the caption underneath */}
+            <div className="ph-plat-grid">
+              {PLATFORMS_GRID.map((p, i) => (
                 <Link
                   key={p.platform}
                   href={`/platforms/${p.platform}`}
-                  className="ph-platform-card"
+                  className="ph-plat-tile"
+                  data-active={i === activePlatform ? "true" : undefined}
+                  onMouseEnter={() => setActivePlatform(i)}
+                  onFocus={() => setActivePlatform(i)}
                 >
-                  <span
-                    style={{
-                      position: "absolute",
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      height: 2,
-                      background: p.accent,
-                    }}
-                  />
-                  <span
-                    style={{
-                      width: 42,
-                      height: 42,
-                      borderRadius: 11,
-                      background: "#181818",
-                      border: "1px solid #232323",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <PlatformIcon platform={p.platform} size={22} />
-                  </span>
-                  <div>
-                    <h3
-                      style={{
-                        fontSize: 15.5,
-                        fontWeight: 600,
-                        margin: "0 0 4px",
-                        color: "#ededed",
-                      }}
-                    >
-                      {p.name}
-                    </h3>
-                    <p
-                      className="mono"
-                      style={{ fontSize: 12.5, color: "#777", margin: 0 }}
-                    >
-                      {p.meta}
-                    </p>
-                  </div>
+                  <PlatformIcon platform={p.platform} size={26} />
+                  <span className="ph-plat-name">{p.name}</span>
                 </Link>
               ))}
               <a
                 href="mailto:guna@posthive.co?subject=Platform%20Request"
-                style={{
-                  background: "linear-gradient(140deg,#131320,#0f0f16)",
-                  border: "1px dashed #3d3060",
-                  borderRadius: 14,
-                  padding: 22,
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "center",
-                  gap: 8,
-                  textDecoration: "none",
-                  cursor: "pointer",
-                  transition: "border-color 150ms, box-shadow 150ms",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = "#5b63d3";
-                  e.currentTarget.style.boxShadow =
-                    "0 0 0 1px #5b63d340, 0 4px 24px #5b63d320";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = "#3d3060";
-                  e.currentTarget.style.boxShadow = "none";
-                }}
+                className="ph-plat-tile ph-plat-tile-request"
               >
-                <span
-                  style={{
-                    width: 36,
-                    height: 36,
-                    borderRadius: 10,
-                    background: "#1a1a2e",
-                    border: "1px solid #2a2a4a",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontSize: 20,
-                    color: "#5b63d3",
-                    marginBottom: 2,
-                  }}
-                >
-                  +
-                </span>
-                <span
-                  style={{ fontSize: 15.5, fontWeight: 600, color: "#ededed" }}
-                >
-                  More coming
-                </span>
-                <span
-                  className="mono"
-                  style={{ fontSize: 12.5, color: "#888" }}
-                >
-                  Request a platform →
-                </span>
+                <span className="ph-plat-plus">+</span>
+                <span className="ph-plat-name">Request</span>
               </a>
             </div>
+
+            <p className="ph-plat-caption">
+              <strong style={{ color: "#ededed", fontWeight: 700 }}>
+                {PLATFORMS_GRID[activePlatform].name} scheduling
+              </strong>{" "}
+              {PLATFORMS_GRID[activePlatform].meta}
+            </p>
+
+            {/* Agents and automation that drive it */}
+            <p
+              style={{
+                textAlign: "center",
+                fontSize: 14,
+                color: "#777",
+                margin: "56px 0 18px",
+              }}
+            >
+              And the agents you already use
+            </p>
+            <div className="ph-tool-grid">
+              {AGENT_TOOLS.map((t) => (
+                <span key={t.domain} className="ph-tool-tile">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={`https://www.google.com/s2/favicons?domain=${t.domain}&sz=64`}
+                    alt=""
+                    width={22}
+                    height={22}
+                    loading="lazy"
+                    style={{ borderRadius: 5 }}
+                  />
+                  <span className="ph-plat-name">{t.name}</span>
+                </span>
+              ))}
+              <Link href="/docs" className="ph-tool-tile">
+                <span className="ph-plat-plus" style={{ fontSize: 15 }}>
+                  API
+                </span>
+                <span className="ph-plat-name">REST &amp; MCP</span>
+              </Link>
+            </div>
           </div>
+
+          <style>{`
+            .ph-plat-grid {
+              display: grid; grid-template-columns: repeat(6, 1fr);
+              border: 1px solid #1e1e1e; border-radius: 16px; overflow: hidden;
+              background: #0e0e12;
+            }
+            .ph-plat-tile {
+              display: flex; flex-direction: column; align-items: center;
+              justify-content: center; gap: 10px; padding: 22px 8px;
+              border-right: 1px solid #1a1a1a; border-bottom: 1px solid #1a1a1a;
+              text-decoration: none; transition: background .16s;
+            }
+            .ph-plat-tile:hover, .ph-plat-tile[data-active="true"] { background: #17171f; }
+            .ph-plat-name {
+              font-size: 12.5px; color: #9a9a9a; text-align: center; line-height: 1.3;
+            }
+            .ph-plat-tile:hover .ph-plat-name,
+            .ph-plat-tile[data-active="true"] .ph-plat-name { color: #ededed; }
+            .ph-plat-tile-request { border-style: dashed; border-color: #2c2448; }
+            .ph-plat-plus {
+              width: 26px; height: 26px; display: flex; align-items: center;
+              justify-content: center; font-size: 18px; color: #8b91e8;
+            }
+            .ph-plat-caption {
+              text-align: center; font-size: 14px; color: #8a8a8a;
+              margin: 22px auto 0; max-width: 520px; line-height: 1.6; min-height: 44px;
+            }
+            .ph-tool-grid {
+              display: grid; grid-template-columns: repeat(3, 1fr);
+              border: 1px solid #1e1e1e; border-radius: 16px; overflow: hidden;
+              background: #0e0e12;
+            }
+            .ph-tool-tile {
+              display: flex; flex-direction: column; align-items: center;
+              justify-content: center; gap: 9px; padding: 20px 8px;
+              border-right: 1px solid #1a1a1a; border-bottom: 1px solid #1a1a1a;
+              text-decoration: none; transition: background .16s;
+            }
+            .ph-tool-tile:hover { background: #17171f; }
+            .ph-tool-tile:hover .ph-plat-name { color: #ededed; }
+            @media (min-width: 721px) {
+              .ph-tool-grid { grid-template-columns: repeat(5, 1fr); }
+            }
+            @media (max-width: 900px) {
+              .ph-plat-grid { grid-template-columns: repeat(4, 1fr); }
+            }
+            @media (max-width: 560px) {
+              .ph-plat-grid { grid-template-columns: repeat(3, 1fr); }
+              .ph-tool-grid { grid-template-columns: repeat(2, 1fr); }
+              .ph-plat-tile { padding: 18px 6px; }
+            }
+          `}</style>
         </section>
 
         {/* ── HOW IT WORKS ── */}
@@ -2548,35 +2572,60 @@ export default function RootPage() {
                     }}
                   >
                     {plan.highlights.map((f) => (
-                      <div
-                        key={f.text}
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 10,
-                        }}
-                      >
-                        <span
+                      <div key={f.text}>
+                        <div
                           style={{
-                            fontSize: 14,
-                            color: f.included ? "#4ade80" : "#333",
-                            flexShrink: 0,
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 10,
                           }}
                         >
-                          {f.included ? "✓" : "—"}
-                        </span>
-                        <span
-                          style={{
-                            fontSize: 13.5,
-                            color: f.included
-                              ? plan.popular
-                                ? "#cfcfcf"
-                                : "#b4b4b4"
-                              : "#444",
-                          }}
-                        >
-                          {f.text}
-                        </span>
+                          <span
+                            style={{
+                              fontSize: 14,
+                              color: f.included ? "#4ade80" : "#333",
+                              flexShrink: 0,
+                            }}
+                          >
+                            {f.included ? "✓" : "—"}
+                          </span>
+                          <span
+                            style={{
+                              fontSize: 13.5,
+                              color: f.included
+                                ? plan.popular
+                                  ? "#cfcfcf"
+                                  : "#b4b4b4"
+                                : "#444",
+                            }}
+                          >
+                            {f.text}
+                          </span>
+                        </div>
+                        {"tools" in f && f.tools && (
+                          <div style={{ display: "flex", alignItems: "center", marginTop: 8, marginLeft: 24 }}>
+                            {f.tools.map((t, i) => (
+                              <span
+                                key={t.domain}
+                                title={t.name}
+                                style={{
+                                  width: 28, height: 28, borderRadius: "50%", background: "#1a1a1a",
+                                  border: "2px solid #111", display: "inline-flex", flexShrink: 0,
+                                  alignItems: "center", justifyContent: "center",
+                                  marginLeft: i === 0 ? 0 : -8, position: "relative",
+                                  zIndex: f.tools.length - i,
+                                }}
+                              >
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                  src={`https://www.google.com/s2/favicons?domain=${t.domain}&sz=64`}
+                                  width={17} height={17} alt={t.name} loading="lazy"
+                                  style={{ borderRadius: 4 }}
+                                />
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
