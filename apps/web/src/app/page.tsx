@@ -143,6 +143,47 @@ const PLATFORMS_GRID = [
   },
 ];
 
+// Feature bento — each card pairs copy with the live mockup that demonstrates it.
+// `visual` is a thunk so the mockup components below stay lazily referenced.
+const FEATURE_BENTO = [
+  {
+    label: "CALENDAR",
+    title: "Drag to reschedule. Instantly.",
+    desc: "See the whole pipeline on a month, week, or day calendar. Drag any post to a new slot and the job is rescheduled server-side in real time.",
+    visual: () => <DragCalendarMockup />,
+  },
+  {
+    label: "MULTI-PLATFORM",
+    title: "Write once, post everywhere",
+    desc: "Compose in a single editor and publish to every connected account at once. Each platform renders its own preview, limits and link handling.",
+    visual: () => <ComposeTypingMockup />,
+  },
+  {
+    label: "INSTAGRAM",
+    title: "Reels, Stories and Carousels",
+    desc: "Full Instagram media support baked in. Schedule a Reel, a Story, or a carousel of up to 10 slides from the same composer.",
+    visual: () => <InstagramMediaMockup />,
+  },
+  {
+    label: "FIRST COMMENT",
+    title: "First comment, on every platform",
+    desc: "Posthive fires the reply the second your post goes live on Bluesky, Threads, Mastodon and LinkedIn too. Hashtag stacks and links, without cluttering the main copy.",
+    visual: () => <FirstCommentMockup />,
+  },
+  {
+    label: "PER-PLATFORM",
+    title: "Tailor every post per account",
+    desc: "One base post, multiple voices. Override the caption and first comment per connected account so each audience gets the right take.",
+    visual: () => <PerPlatformMockup />,
+  },
+  {
+    label: "BULK CSV",
+    title: "Schedule hundreds from a CSV",
+    desc: "Upload a spreadsheet and Posthive schedules every row. Mix platforms per row, attach images, and exclude networks from a single file.",
+    visual: () => <BulkCsvMockup />,
+  },
+];
+
 // Hero card cycling data — one array per card slot
 const HERO_CARD_SCHEDULED = [
   {
@@ -631,6 +672,28 @@ export default function RootPage() {
         .scroll-hidden.d4 { transition-delay: .35s; }
         .scroll-hidden.d5 { transition-delay: .45s; }
 
+        .ph-announce {
+          display: flex; align-items: center; justify-content: center; gap: 10px;
+          padding: 11px 20px; background: #0f0f16; border-bottom: 1px solid #1c1c26;
+          font-size: 13.5px; color: #b9b9c6; text-decoration: none;
+          transition: background .18s, color .18s;
+        }
+        .ph-announce:hover { background: #13131d; color: #ededed; }
+        .ph-announce:hover .ph-announce-arrow { transform: translateX(3px); }
+        .ph-announce-tag {
+          font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 600;
+          letter-spacing: .12em; color: #a9afff; background: #5b63d322;
+          border: 1px solid #5b63d340; border-radius: 20px; padding: 3px 9px;
+        }
+        .ph-announce-arrow { transition: transform .18s; }
+        @media (max-width: 560px) { .ph-announce { font-size: 12px; gap: 8px; padding: 10px 14px; } }
+
+        .ph-hero-badge {
+          display: inline-flex; align-items: center; gap: 8px;
+          background: #111; border: 1px solid #242424; border-radius: 30px;
+          padding: 6px 14px 6px 8px; font-size: 12.5px; color: #9a9a9a; margin-bottom: 22px;
+        }
+
         .mono { font-family: 'JetBrains Mono', monospace; }
         .section-label { font-size: 12px; letter-spacing: .16em; color: #5b63d3; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
 
@@ -757,6 +820,13 @@ export default function RootPage() {
       />
 
       <div className="mkt" style={{ paddingTop: 64 }}>
+        {/* ── ANNOUNCEMENT BAR ── */}
+        <Link href="/agents" className="ph-announce">
+          <span className="ph-announce-tag">NEW</span>
+          <span>Schedule straight from Claude, ChatGPT &amp; Cursor over MCP</span>
+          <span className="ph-announce-arrow">→</span>
+        </Link>
+
         {/* ── HERO ── */}
         <section
           className="ph-section"
@@ -916,8 +986,32 @@ export default function RootPage() {
               </div>
             </div>
 
-            {/* Center — untouched */}
+            {/* Center */}
             <div style={{ textAlign: "center" }}>
+              <a
+                className="anim-1 ph-hero-badge"
+                href="https://github.com/punkpeye/awesome-mcp-servers"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 4,
+                    background: "#1a1a1a",
+                    borderRadius: 20,
+                    padding: "3px 9px",
+                  }}
+                >
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="#f0a500">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                  </svg>
+                  <span style={{ color: "#f0a500", fontWeight: 600, fontSize: 11.5 }}>Featured</span>
+                </span>
+                in awesome-mcp-servers
+              </a>
+
               <h1
                 className="anim-2 ph-hero-h1"
                 style={{
@@ -1337,6 +1431,88 @@ export default function RootPage() {
           `}</style>
         </section>
 
+        {/* ── FEATURE BENTO ── */}
+        <section
+          id="feature-bento"
+          style={{ borderTop: "1px solid #161616", background: "#0c0c0c" }}
+        >
+          <div
+            className="ph-section"
+            style={{ maxWidth: 1180, margin: "0 auto", padding: "96px 40px" }}
+          >
+            <div style={{ textAlign: "center", maxWidth: 680, margin: "0 auto 56px" }}>
+              <p className="section-label" style={{ marginBottom: 14 }}>
+                EVERY FORMAT, EVERY NETWORK
+              </p>
+              <h2
+                style={{
+                  fontSize: "clamp(28px, 4vw, 42px)",
+                  fontWeight: 700,
+                  letterSpacing: "-0.03em",
+                  color: "#f2f2f2",
+                  lineHeight: 1.15,
+                  margin: "0 0 16px",
+                }}
+              >
+                One composer. Every platform.
+              </h2>
+              <p style={{ color: "#888", fontSize: 17, lineHeight: 1.65, margin: 0 }}>
+                Reels, carousels, threads, first comments, and bulk uploads all schedule
+                from the same place and publish on time.
+              </p>
+            </div>
+
+            <div className="ph-bento-grid">
+              {FEATURE_BENTO.map((f) => (
+                <div key={f.label} className="ph-bento-card scroll-hidden">
+                  <div className="ph-bento-copy">
+                    <span className="ph-bento-label mono">{f.label}</span>
+                    <h3 className="ph-bento-title">{f.title}</h3>
+                    <p className="ph-bento-desc">{f.desc}</p>
+                  </div>
+                  <div className="ph-bento-visual">{f.visual()}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <style>{`
+            .ph-bento-grid {
+              display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+            }
+            .ph-bento-card {
+              background: #111111; border: 1px solid #1e1e1e; border-radius: 20px;
+              padding: 28px 28px 0; display: flex; flex-direction: column;
+              overflow: hidden; transition: border-color .2s, transform .2s;
+            }
+            .ph-bento-card:hover { border-color: #2e2e38; transform: translateY(-2px); }
+            .ph-bento-copy { margin-bottom: 22px; }
+            .ph-bento-label {
+              font-size: 11px; letter-spacing: .14em; color: #8b91e8; font-weight: 600;
+            }
+            .ph-bento-title {
+              font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #f2f2f2;
+              margin: 10px 0 10px; line-height: 1.25;
+            }
+            .ph-bento-desc {
+              color: #888; font-size: 14.5px; line-height: 1.65; margin: 0;
+            }
+            /* Clip each live mockup to a consistent height and fade it into the card */
+            .ph-bento-visual {
+              position: relative; margin-top: auto; height: 300px; overflow: hidden;
+              -webkit-mask-image: linear-gradient(#000 72%, transparent 100%);
+              mask-image: linear-gradient(#000 72%, transparent 100%);
+            }
+            @media (max-width: 900px) {
+              .ph-bento-grid { grid-template-columns: 1fr !important; }
+            }
+            @media (max-width: 560px) {
+              .ph-bento-card { padding: 22px 20px 0; }
+              .ph-bento-visual { height: 260px; }
+            }
+          `}</style>
+        </section>
+
         {/* ── FEATURES ── */}
         <section
           id="features"
@@ -1344,21 +1520,21 @@ export default function RootPage() {
           style={{ maxWidth: 1120, margin: "0 auto", padding: "104px 40px" }}
         >
           <div style={{ textAlign: "center", marginBottom: 60 }}>
-            <span className="section-label">FEATURES</span>
+            <span className="section-label">ALL FEATURES</span>
             <h2
               style={{
-                fontSize: 44,
+                fontSize: 34,
                 fontWeight: 700,
                 letterSpacing: "-0.03em",
                 margin: "16px 0 14px",
                 color: "#f2f2f2",
               }}
             >
-              Everything you need to post consistently
+              Explore the full toolkit
             </h2>
             <p
               style={{
-                fontSize: 17,
+                fontSize: 16,
                 color: "#8a8a8a",
                 maxWidth: 560,
                 margin: "0 auto",
@@ -1498,591 +1674,15 @@ export default function RootPage() {
           </div>
         </section>
 
-        {/* ── FEATURE DEEP-DIVE: 1 MULTI-PLATFORM ── */}
-        <section
-          style={{ borderTop: "1px solid #161616", background: "#0c0c0c" }}
-        >
-          <div
-            className="ph-feature-detail-row ph-section"
-            style={{
-              maxWidth: 1100,
-              margin: "0 auto",
-              padding: "88px 40px",
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: 80,
-              alignItems: "center",
-            }}
-          >
-            <div>
-              <div
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 8,
-                  padding: "5px 12px",
-                  border: "1px solid #26264a",
-                  background: "#17172a",
-                  borderRadius: 999,
-                  marginBottom: 20,
-                }}
-              >
-                <span
-                  className="mono"
-                  style={{
-                    fontSize: 11.5,
-                    color: "#8b91e8",
-                    fontWeight: 600,
-                    letterSpacing: ".08em",
-                  }}
-                >
-                  MULTI-PLATFORM
-                </span>
-              </div>
-              <h2
-                style={{
-                  fontSize: 34,
-                  fontWeight: 700,
-                  letterSpacing: "-0.025em",
-                  margin: "0 0 16px",
-                  color: "#f2f2f2",
-                  lineHeight: 1.2,
-                }}
-              >
-                Write once,
-                <br />
-                post everywhere
-              </h2>
-              <p
-                style={{
-                  color: "#888",
-                  lineHeight: 1.75,
-                  fontSize: 16,
-                  marginBottom: 28,
-                }}
-              >
-                Compose your post in a single editor and publish to every
-                connected account simultaneously. Each platform renders its own
-                preview character limits, hashtags, and link handling all
-                accounted for.
-              </p>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                {PLATFORMS_GRID.map((p) => (
-                  <span
-                    key={p.domain}
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 6,
-                      padding: "6px 12px",
-                      borderRadius: 999,
-                      border: "1px solid #1e1e1e",
-                      background: "#111",
-                      fontSize: 13,
-                      color: "#ccc",
-                    }}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={
-                        p.iconUrl ??
-                        `https://www.google.com/s2/favicons?domain=${p.domain}&sz=32`
-                      }
-                      alt={p.name}
-                      width={14}
-                      height={14}
-                    />
-                    {p.name}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <ComposeTypingMockup />
-          </div>
-        </section>
-
-        {/* ── FEATURE DEEP-DIVE: 2 REELS & STORIES ── */}
-        <section style={{ borderTop: "1px solid #161616" }}>
-          <div
-            className="ph-feature-detail-row ph-section"
-            style={{
-              maxWidth: 1100,
-              margin: "0 auto",
-              padding: "88px 40px",
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: 80,
-              alignItems: "center",
-              direction: "rtl",
-            }}
-          >
-            <div style={{ direction: "ltr" }}>
-              <div
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 8,
-                  padding: "5px 12px",
-                  border: "1px solid #26264a",
-                  background: "#17172a",
-                  borderRadius: 999,
-                  marginBottom: 20,
-                }}
-              >
-                <span
-                  className="mono"
-                  style={{
-                    fontSize: 11.5,
-                    color: "#8b91e8",
-                    fontWeight: 600,
-                    letterSpacing: ".08em",
-                  }}
-                >
-                  INSTAGRAM
-                </span>
-              </div>
-              <h2
-                style={{
-                  fontSize: 34,
-                  fontWeight: 700,
-                  letterSpacing: "-0.025em",
-                  margin: "0 0 16px",
-                  color: "#f2f2f2",
-                  lineHeight: 1.2,
-                }}
-              >
-                Reels, Stories,
-                <br />
-                and Carousels
-              </h2>
-              <p
-                style={{
-                  color: "#888",
-                  lineHeight: 1.75,
-                  fontSize: 16,
-                  marginBottom: 24,
-                }}
-              >
-                Full Instagram media support baked in. Schedule a Reel, a Story,
-                or a carousel with up to 10 slides all from the same composer.
-              </p>
-              <div
-                style={{ display: "flex", flexDirection: "column", gap: 10 }}
-              >
-                {[
-                  "Reel - short-form video with caption",
-                  "Story - image or video, 24-hour expiry",
-                  "Post - static or carousel up to 10 images",
-                ].map((item) => (
-                  <div
-                    key={item}
-                    style={{
-                      display: "flex",
-                      alignItems: "flex-start",
-                      gap: 10,
-                      fontSize: 14,
-                      color: "#ccc",
-                    }}
-                  >
-                    <CheckCircleIcon />
-                    {item}
-                  </div>
-                ))}
-              </div>
-            </div>
-            <InstagramMediaMockup />
-          </div>
-        </section>
-
-        {/* ── FEATURE DEEP-DIVE: 3 CALENDAR ── */}
-        <section
-          style={{ borderTop: "1px solid #161616", background: "#0c0c0c" }}
-        >
-          <div
-            className="ph-feature-detail-row ph-section"
-            style={{
-              maxWidth: 1100,
-              margin: "0 auto",
-              padding: "88px 40px",
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: 80,
-              alignItems: "center",
-            }}
-          >
-            <div>
-              <div
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 8,
-                  padding: "5px 12px",
-                  border: "1px solid #26264a",
-                  background: "#17172a",
-                  borderRadius: 999,
-                  marginBottom: 20,
-                }}
-              >
-                <span
-                  className="mono"
-                  style={{
-                    fontSize: 11.5,
-                    color: "#8b91e8",
-                    fontWeight: 600,
-                    letterSpacing: ".08em",
-                  }}
-                >
-                  CALENDAR
-                </span>
-              </div>
-              <h2
-                style={{
-                  fontSize: 34,
-                  fontWeight: 700,
-                  letterSpacing: "-0.025em",
-                  margin: "0 0 16px",
-                  color: "#f2f2f2",
-                  lineHeight: 1.2,
-                }}
-              >
-                Drag to reschedule.
-                <br />
-                Instantly.
-              </h2>
-              <p
-                style={{
-                  color: "#888",
-                  lineHeight: 1.75,
-                  fontSize: 16,
-                  marginBottom: 24,
-                }}
-              >
-                See your entire content pipeline on a month, week, or day
-                calendar. Drag any scheduled post to a new date and time the job
-                is rescheduled server-side in real time.
-              </p>
-              <div
-                style={{ display: "flex", flexDirection: "column", gap: 10 }}
-              >
-                {[
-                  "Month, week, and day views",
-                  "Drag-and-drop rescheduling",
-                  "Color-coded by platform",
-                ].map((item) => (
-                  <div
-                    key={item}
-                    style={{
-                      display: "flex",
-                      alignItems: "flex-start",
-                      gap: 10,
-                      fontSize: 14,
-                      color: "#ccc",
-                    }}
-                  >
-                    <CheckCircleIcon />
-                    {item}
-                  </div>
-                ))}
-              </div>
-            </div>
-            <DragCalendarMockup />
-          </div>
-        </section>
-
-        {/* ── FEATURE DEEP-DIVE: 4 FIRST COMMENT ── */}
-        <section style={{ borderTop: "1px solid #161616" }}>
-          <div
-            className="ph-feature-detail-row ph-section"
-            style={{
-              maxWidth: 1100,
-              margin: "0 auto",
-              padding: "88px 40px",
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: 80,
-              alignItems: "center",
-              direction: "rtl",
-            }}
-          >
-            <div style={{ direction: "ltr" }}>
-              <div
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 8,
-                  padding: "5px 12px",
-                  border: "1px solid #26264a",
-                  background: "#17172a",
-                  borderRadius: 999,
-                  marginBottom: 20,
-                }}
-              >
-                <span
-                  className="mono"
-                  style={{
-                    fontSize: 11.5,
-                    color: "#8b91e8",
-                    fontWeight: 600,
-                    letterSpacing: ".08em",
-                  }}
-                >
-                  FIRST COMMENT
-                </span>
-              </div>
-              <h2
-                style={{
-                  fontSize: 34,
-                  fontWeight: 700,
-                  letterSpacing: "-0.025em",
-                  margin: "0 0 16px",
-                  color: "#f2f2f2",
-                  lineHeight: 1.2,
-                }}
-              >
-                First comment.
-                <br />
-                On every platform.
-              </h2>
-              <p
-                style={{
-                  color: "#888",
-                  lineHeight: 1.75,
-                  fontSize: 16,
-                  marginBottom: 24,
-                }}
-              >
-                Buffer and Hootsuite do first comments on Instagram. That&apos;s
-                it. Posthive fires a reply the second your post goes live on
-                Bluesky, Threads, Mastodon, and LinkedIn too. Hashtag stacks,
-                affiliate links, thread continuations without cluttering your
-                main copy.
-              </p>
-              <div
-                style={{ display: "flex", flexDirection: "column", gap: 10 }}
-              >
-                {[
-                  "Works on Bluesky, Threads, Mastodon & LinkedIn",
-                  "Fires within seconds of the main post",
-                  "Per-platform override different comment per network",
-                ].map((item) => (
-                  <div
-                    key={item}
-                    style={{
-                      display: "flex",
-                      alignItems: "flex-start",
-                      gap: 10,
-                      fontSize: 14,
-                      color: "#ccc",
-                    }}
-                  >
-                    <CheckCircleIcon />
-                    {item}
-                  </div>
-                ))}
-              </div>
-            </div>
-            <FirstCommentMockup />
-          </div>
-        </section>
-
-        {/* ── FEATURE DEEP-DIVE: 5 PER-PLATFORM OVERRIDES ── */}
-        <section
-          style={{ borderTop: "1px solid #161616", background: "#0c0c0c" }}
-        >
-          <div
-            className="ph-feature-detail-row ph-section"
-            style={{
-              maxWidth: 1100,
-              margin: "0 auto",
-              padding: "88px 40px",
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: 80,
-              alignItems: "center",
-            }}
-          >
-            <div>
-              <div
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 8,
-                  padding: "5px 12px",
-                  border: "1px solid #26264a",
-                  background: "#17172a",
-                  borderRadius: 999,
-                  marginBottom: 20,
-                }}
-              >
-                <span
-                  className="mono"
-                  style={{
-                    fontSize: 11.5,
-                    color: "#8b91e8",
-                    fontWeight: 600,
-                    letterSpacing: ".08em",
-                  }}
-                >
-                  PER-PLATFORM
-                </span>
-              </div>
-              <h2
-                style={{
-                  fontSize: 34,
-                  fontWeight: 700,
-                  letterSpacing: "-0.025em",
-                  margin: "0 0 16px",
-                  color: "#f2f2f2",
-                  lineHeight: 1.2,
-                }}
-              >
-                Tailor every post
-                <br />
-                per account
-              </h2>
-              <p
-                style={{
-                  color: "#888",
-                  lineHeight: 1.75,
-                  fontSize: 16,
-                  marginBottom: 24,
-                }}
-              >
-                One base post, multiple voices. Override the caption and first
-                comment for each connected account. Your Bluesky audience gets
-                the long-form take; your Threads followers get the hook.
-              </p>
-              <div
-                style={{ display: "flex", flexDirection: "column", gap: 10 }}
-              >
-                {[
-                  "Override text per connected account",
-                  "Override first comment per account",
-                  "Fallback to global copy if no override set",
-                ].map((item) => (
-                  <div
-                    key={item}
-                    style={{
-                      display: "flex",
-                      alignItems: "flex-start",
-                      gap: 10,
-                      fontSize: 14,
-                      color: "#ccc",
-                    }}
-                  >
-                    <CheckCircleIcon />
-                    {item}
-                  </div>
-                ))}
-              </div>
-            </div>
-            <PerPlatformMockup />
-          </div>
-        </section>
-
-        {/* ── FEATURE DEEP-DIVE: 6 BULK CSV ── */}
-        <section style={{ borderTop: "1px solid #161616" }}>
-          <div
-            className="ph-feature-detail-row ph-section"
-            style={{
-              maxWidth: 1100,
-              margin: "0 auto",
-              padding: "88px 40px",
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: 80,
-              alignItems: "center",
-              direction: "rtl",
-            }}
-          >
-            <div style={{ direction: "ltr" }}>
-              <div
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 8,
-                  padding: "5px 12px",
-                  border: "1px solid #26264a",
-                  background: "#17172a",
-                  borderRadius: 999,
-                  marginBottom: 20,
-                }}
-              >
-                <span
-                  className="mono"
-                  style={{
-                    fontSize: 11.5,
-                    color: "#8b91e8",
-                    fontWeight: 600,
-                    letterSpacing: ".08em",
-                  }}
-                >
-                  BULK SCHEDULING
-                </span>
-              </div>
-              <h2
-                style={{
-                  fontSize: 34,
-                  fontWeight: 700,
-                  letterSpacing: "-0.025em",
-                  margin: "0 0 16px",
-                  color: "#f2f2f2",
-                  lineHeight: 1.2,
-                }}
-              >
-                Schedule hundreds
-                <br />
-                of posts from a CSV
-              </h2>
-              <p
-                style={{
-                  color: "#888",
-                  lineHeight: 1.75,
-                  fontSize: 16,
-                  marginBottom: 24,
-                }}
-              >
-                Upload a spreadsheet and Posthive schedules every row
-                automatically. Mix platforms per row, attach images, exclude
-                specific networks all from a single file.
-              </p>
-              <div
-                style={{ display: "flex", flexDirection: "column", gap: 10 }}
-              >
-                {[
-                  "Schedule dozens of posts in seconds with a CSV upload",
-                  "Exclude platforms per row !instagram, !linkedin",
-                  "Attach image URLs per row (up to 4, semicolon-separated)",
-                  "Preview table shows ✓ Ready or ✕ error before sending",
-                ].map((item) => (
-                  <div
-                    key={item}
-                    style={{
-                      display: "flex",
-                      alignItems: "flex-start",
-                      gap: 10,
-                      fontSize: 14,
-                      color: "#ccc",
-                    }}
-                  >
-                    <CheckCircleIcon />
-                    {item}
-                  </div>
-                ))}
-              </div>
-            </div>
-            <BulkCsvMockup />
-          </div>
-        </section>
-
         {/* ── MCP / AI AGENTS ── */}
         <section
           style={{ borderTop: "1px solid #161616", background: "#0c0c0c" }}
         >
           <div
             className="ph-section"
-            style={{ maxWidth: 1100, margin: "0 auto", padding: "104px 40px" }}
+            style={{ maxWidth: 1180, margin: "0 auto", padding: "104px 40px" }}
           >
+            <div className="ph-glow-panel">
             <div
               style={{
                 display: "grid",
@@ -2281,7 +1881,24 @@ export default function RootPage() {
                 </div>
               </div>
             </div>
+            </div>
           </div>
+          <style>{`
+            .ph-glow-panel {
+              position: relative; border-radius: 28px; padding: 56px;
+              background:
+                linear-gradient(#0e0e14, #0e0e14) padding-box,
+                linear-gradient(135deg, #5b63d3, #8b5cf6 45%, #2a2a3a 100%) border-box;
+              border: 1px solid transparent;
+            }
+            .ph-glow-panel::before {
+              content: ""; position: absolute; inset: 0; border-radius: 28px;
+              background: radial-gradient(60% 50% at 50% 0%, rgba(91,99,211,.16), transparent 70%);
+              pointer-events: none;
+            }
+            .ph-glow-panel > * { position: relative; }
+            @media (max-width: 900px) { .ph-glow-panel { padding: 36px 24px; border-radius: 22px; } }
+          `}</style>
         </section>
 
         {/* ── PLATFORMS ── */}
