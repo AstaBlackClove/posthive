@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { FEATURES_NAV } from "./LandingNav";
+import { FEATURES_NAV, PLATFORMS_NAV } from "./LandingNav";
 
 export function LandingFooter() {
   return (
@@ -149,7 +149,7 @@ export function LandingFooter() {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "2fr 1fr 1fr 1fr",
+            gridTemplateColumns: "1.35fr 1.7fr 1fr 0.9fr",
             gap: 40,
           }}
           className="ph-foot-cols"
@@ -194,7 +194,7 @@ export function LandingFooter() {
             ))}
           </div>
 
-          {/* Free Tools */}
+          {/* Platforms — every supported network has its own page */}
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <span
               className="mono"
@@ -207,24 +207,27 @@ export function LandingFooter() {
                 textTransform: "uppercase",
               }}
             >
-              Free Tools
+              Platforms
             </span>
-            {(
-              [
-                ["/tools/character-counter", "Character Counter"],
-                ["/tools/image-size-guide", "Image Size Guide"],
-              ] as [string, string][]
-            ).map(([href, label]) => (
-              <Link
-                key={label}
-                href={href}
-                style={{ textDecoration: "none", color: "#777", fontSize: 13.5 }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = "#ededed")}
-                onMouseLeave={(e) => (e.currentTarget.style.color = "#666")}
-              >
-                {label}
-              </Link>
-            ))}
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "1fr 1fr",
+                gap: "10px 16px",
+              }}
+            >
+              {PLATFORMS_NAV.map((p) => (
+                <Link
+                  key={p.platform}
+                  href={`/platforms/${p.platform}`}
+                  style={{ textDecoration: "none", color: "#777", fontSize: 13.5 }}
+                  onMouseEnter={(e) => (e.currentTarget.style.color = "#ededed")}
+                  onMouseLeave={(e) => (e.currentTarget.style.color = "#777")}
+                >
+                  {p.label}
+                </Link>
+              ))}
+            </div>
           </div>
 
           {/* Product */}
@@ -245,8 +248,14 @@ export function LandingFooter() {
             {(
               [
                 ["/pricing", "Pricing"],
-                ["/blog", "Blog"],
+                ["/agent", "AI agents & MCP"],
+                ["/integrations", "Integrations"],
+                ["/for-developers", "For developers"],
                 ["/docs", "Docs"],
+                ["/blog", "Blog"],
+                ["/reviews", "Reviews"],
+                ["/tools/character-counter", "Character counter"],
+                ["/tools/image-size-guide", "Image size guide"],
                 ["/connect/rakazo", "Connect Rakazo"],
                 ["https://github.com/AstaBlackClove/posthive", "GitHub"],
               ] as [string, string][]
@@ -330,15 +339,16 @@ export function LandingFooter() {
           <span className="mono" style={{ fontSize: 12.5, color: "#999" }}>
             Open-source · AGPL-3.0 · Built by an indie builder.
           </span>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          {/* Launch badges — normalised to one height so the row reads as a set */}
+          <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
             <a href="https://kittylaunch.com/p/posthive?utm_source=badge" target="_blank" rel="noopener">
-              <img src="https://kittylaunch.com/api/public/badges/launch_badge.svg?style=pill&theme=dark" width="160" alt="Posthive — Verified by KittyLaunch" />
+              <img src="https://kittylaunch.com/api/public/badges/launch_badge.svg?style=pill&theme=dark" alt="Posthive — Verified by KittyLaunch" style={{ height: 28, width: "auto", display: "block" }} />
             </a>
             <a href="https://startupbase.io/products/posthive?utm_source=startupbase&utm_medium=badge&utm_campaign=launch-badge-dark" target="_blank" rel="noopener noreferrer">
-              <img src="https://statics.startupbase.io/site/badges/launched-on-sb-dark.svg" alt="Launched on StartupBase" height="55" style={{ height: 55, width: "auto" }} />
+              <img src="https://statics.startupbase.io/site/badges/launched-on-sb-dark.svg" alt="Launched on StartupBase" style={{ height: 28, width: "auto", display: "block" }} />
             </a>
             <a href="https://www.opensourcealternatives.to" target="_blank" rel="noopener noreferrer">
-              <img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20" style={{ height: 20, width: "auto" }} />
+              <img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" style={{ height: 22, width: "auto", display: "block" }} />
             </a>
           </div>
         </div>

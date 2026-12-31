@@ -158,6 +158,53 @@ const PLATFORMS_GRID = [
   },
 ];
 
+// Landing FAQ. Answers are plain strings so the same copy feeds the FAQPage
+// schema below — the markup and the structured data can't drift apart.
+const LANDING_FAQ = [
+  {
+    q: "Is there a free trial?",
+    a: "Yes. Every new account gets a 14-day trial with 3 connected accounts and 30 posts. No card needed to start.",
+  },
+  {
+    q: "Which platforms can I post to?",
+    a: "All 17: Bluesky, Threads, Instagram, TikTok, Facebook Pages, LinkedIn, X, Mastodon, Pixelfed, YouTube, Pinterest, Telegram, Nostr, Discord, Tumblr, Lemmy and Google Business Profile. Every plan includes every platform.",
+  },
+  {
+    q: "Can I really self-host it?",
+    a: "Yes, and it stays free if you do. Posthive is AGPL-3.0 on GitHub, billing is disabled by default on self-hosted instances, and the hosted plans exist so you don't have to run Redis and a worker yourself.",
+  },
+  {
+    q: "How do AI agents fit in?",
+    a: "Posthive speaks MCP, so Claude, ChatGPT, Cursor or any MCP client can draft and schedule posts for you. Agent-created posts land as drafts by default, so nothing publishes without your approval. Available on Pro and Team.",
+  },
+  {
+    q: "What happens if a post fails to publish?",
+    a: "The job retries automatically, and each platform is tracked separately, so one network failing never blocks the others. You get an email when something needs you, and the error is shown on the post itself.",
+  },
+  {
+    q: "Can I schedule Reels, Stories and carousels?",
+    a: "Yes. Instagram Reels, Stories and carousels of up to 10 images, plus YouTube Shorts and video, all from the same composer with a native preview per platform.",
+  },
+  {
+    q: "Do you support first comments?",
+    a: "Yes, and not only on Instagram. Posthive fires the first comment on Bluesky, Threads, Mastodon and LinkedIn too, the second the post goes live — handy for hashtag stacks and links you don't want in the main copy.",
+  },
+  {
+    q: "Can I cancel any time?",
+    a: "Yes. Plans are monthly or yearly with no lock-in, you can cancel from the billing page whenever you like, and your scheduled posts stay visible until the period ends.",
+  },
+];
+
+const landingFaqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: LANDING_FAQ.map((item) => ({
+    "@type": "Question",
+    name: item.q,
+    acceptedAnswer: { "@type": "Answer", text: item.a },
+  })),
+};
+
 // Feature index — the scannable list under the bento, and the internal links
 // into /features/*. One line each: this is a directory, not a pitch.
 // `icon` is a thunk so the icon components defined below stay lazily referenced.
@@ -631,6 +678,7 @@ export default function RootPage() {
   const [fade, setFade] = useState([true, true, true, true]);
   // Which platform tile the caption under the grid is describing
   const [activePlatform, setActivePlatform] = useState(0);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   useEffect(() => {
     const SLOTS = [
@@ -899,6 +947,11 @@ export default function RootPage() {
         }
       `}</style>
 
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(landingFaqSchema) }}
+      />
+
       <NavBar
         user={!!user}
         ctaHref={ctaHref}
@@ -908,7 +961,7 @@ export default function RootPage() {
 
       <div className="mkt" style={{ paddingTop: 64 }}>
         {/* ── ANNOUNCEMENT BAR ── */}
-        <Link href="/agents" className="ph-announce">
+        <Link href="/agent" className="ph-announce">
           <span className="ph-announce-tag">NEW</span>
           <span>Schedule straight from Claude, ChatGPT &amp; Cursor over MCP</span>
           <span className="ph-announce-arrow">→</span>
@@ -2866,6 +2919,89 @@ export default function RootPage() {
             .ph-quote-card:hover { border-color: #2e2e38; }
             @media (max-width: 1000px) { .ph-quote-grid { column-count: 2 !important; } }
             @media (max-width: 720px) { .ph-quote-grid { column-count: 1 !important; } }
+          `}</style>
+        </section>
+
+        {/* ── FAQ ── */}
+        <section
+          id="faq"
+          style={{ borderTop: "1px solid #161616", background: "#0c0c0c" }}
+        >
+          <div
+            className="ph-section"
+            style={{ maxWidth: 820, margin: "0 auto", padding: "96px 40px" }}
+          >
+            <div style={{ textAlign: "center", marginBottom: 44 }}>
+              <span className="section-label">FAQ</span>
+              <h2
+                style={{
+                  fontSize: "clamp(26px, 3.6vw, 38px)",
+                  fontWeight: 700,
+                  letterSpacing: "-0.03em",
+                  margin: "16px 0 14px",
+                  color: "#f2f2f2",
+                  lineHeight: 1.15,
+                }}
+              >
+                Questions, answered
+              </h2>
+              <p style={{ fontSize: 16, color: "#8a8a8a", margin: 0, lineHeight: 1.6 }}>
+                Still stuck?{" "}
+                <a href="mailto:guna@posthive.co" style={{ color: "#8b91e8" }}>
+                  Email me
+                </a>{" "}
+                and you will get a reply from the person who built it.
+              </p>
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              {LANDING_FAQ.map((item, i) => (
+                <div key={item.q} className="ph-faq-item" data-open={openFaq === i ? "true" : undefined}>
+                  <button
+                    className="ph-faq-q"
+                    onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                    aria-expanded={openFaq === i}
+                  >
+                    <span>{item.q}</span>
+                    <svg
+                      className="ph-faq-chev"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  </button>
+                  {openFaq === i && <div className="ph-faq-a">{item.a}</div>}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <style>{`
+            .ph-faq-item {
+              background: #111111; border: 1px solid #1e1e1e; border-radius: 14px;
+              overflow: hidden; transition: border-color .18s, background .18s;
+            }
+            .ph-faq-item:hover { border-color: #2c2c38; }
+            .ph-faq-item[data-open="true"] { border-color: #2e2e48; background: #121219; }
+            .ph-faq-q {
+              width: 100%; display: flex; align-items: center; justify-content: space-between;
+              gap: 16px; background: none; border: none; cursor: pointer; text-align: left;
+              padding: 18px 22px; font-size: 15.5px; font-weight: 600; color: #ededed;
+              font-family: inherit;
+            }
+            .ph-faq-chev { color: #555; flex-shrink: 0; transition: transform .18s, color .18s; }
+            .ph-faq-item[data-open="true"] .ph-faq-chev { transform: rotate(180deg); color: #8b91e8; }
+            .ph-faq-a {
+              padding: 0 22px 20px; font-size: 14.5px; color: #8d8d8d; line-height: 1.75;
+            }
+            .ph-faq-a a { color: #8b91e8; }
           `}</style>
         </section>
 
