@@ -24,7 +24,7 @@ const TESTIMONIALS = [
   {
     name: "Yusuke",
     role: "LandingBoost",
-    avatar: null,
+    avatar: "https://lh3.googleusercontent.com/a/ACg8ocIeD0_Zp7Mrv7I2PTckZXV48spRIH3qbsgiOfnV_Yxd8AvYt5Y=s96-c",
     short: "This tool deserves way more attention",
     full: "This tool deserves way more attention.",
     source: {
