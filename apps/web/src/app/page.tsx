@@ -6,13 +6,17 @@ import { useAuth } from "../context/AuthContext";
 import { NavBar } from "../components/LandingNav";
 import { PlatformIcon } from "../components/PlatformIcon";
 import { LandingFooter } from "@/components/LandingFooter";
+import { MarketingStyles } from "../components/MarketingStyles";
 import { LaunchVideo } from "@/components/LaunchVideo";
 import { AGENT_TOOLS, agentToolIcon } from "../lib/agentTools";
+import { INCLUDED_IN_ALL, PLANS } from "../lib/planCards";
+// One platform list for the whole site; the landing grid renders it in order.
+import { PLATFORMS_NAV as PLATFORMS_GRID } from "../lib/platforms";
 
 const GITHUB_URL = "https://github.com/AstaBlackClove/posthive";
 
-// Real customer reviews only. [0] also supplies the short line in the hero proof
-// row, so the quote, name and avatar can't drift between the two places.
+// Real customer reviews only. HERO_REVIEW below picks the one shown in the hero
+// proof row, so its quote, name and avatar can't drift from the grid copy.
 const TESTIMONIALS = [
   {
     name: "Vibe with Kiki",
@@ -35,135 +39,16 @@ const TESTIMONIALS = [
   },
 ];
 
-const PLATFORMS_GRID = [
-  {
-    name: "Bluesky",
-    domain: "bsky.app",
-    meta: "300 chars · AT Protocol",
-    accent: "#0085ff",
-    platform: "bluesky",
-  },
-  {
-    name: "Threads",
-    domain: "threads.net",
-    meta: "500 chars · Meta OAuth",
-    accent: "#e6e6e6",
-    platform: "threads",
-  },
-  {
-    name: "Instagram",
-    domain: "instagram.com",
-    meta: "Posts, Reels & Stories",
-    accent: "#e1306c",
-    platform: "instagram",
-  },
-  {
-    name: "TikTok",
-    domain: "tiktok.com",
-    meta: "Videos · Content Posting API",
-    accent: "#010101",
-    platform: "tiktok",
-  },
-  {
-    name: "Facebook Pages",
-    domain: "facebook.com",
-    meta: "Pages · Graph API",
-    accent: "#1877f2",
-    platform: "facebook",
-  },
-  {
-    name: "LinkedIn",
-    domain: "linkedin.com",
-    meta: "3,000 chars · Professional",
-    accent: "#0a66c2",
-    platform: "linkedin",
-  },
-  {
-    name: "X (Twitter)",
-    domain: "x.com",
-    meta: "100 tweets/mo · Pro & Team",
-    accent: "#e7e7e7",
-    platform: "twitter",
-  },
-  {
-    name: "Mastodon",
-    domain: "mastodon.social",
-    meta: "500 chars · Federated",
-    accent: "#6364ff",
-    platform: "mastodon",
-  },
-  {
-    name: "Pixelfed",
-    domain: "pixelfed.social",
-    meta: "2,001 chars · Photo-first · Fediverse",
-    accent: "#ff8c00",
-    platform: "pixelfed",
-  },
-  {
-    name: "YouTube",
-    domain: "youtube.com",
-    meta: "Shorts & video · Google OAuth",
-    accent: "#ff0000",
-    platform: "youtube",
-  },
-  {
-    name: "Pinterest",
-    domain: "pinterest.com",
-    meta: "Pins · image required",
-    accent: "#e60023",
-    platform: "pinterest",
-  },
-  {
-    name: "Telegram",
-    domain: "telegram.org",
-    meta: "4,096 chars · Bot API",
-    accent: "#229ED9",
-    platform: "telegram",
-  },
-  {
-    name: "Nostr",
-    domain: "nostr.com",
-    meta: "Keypair · decentralized · no approval",
-    accent: "#8B5CF6",
-    platform: "nostr",
-    iconUrl: "/Nostr.svg",
-  },
-  {
-    name: "Discord",
-    domain: "discord.com",
-    meta: "2,000 chars · Bot + webhook",
-    accent: "#5865F2",
-    platform: "discord",
-  },
-  {
-    name: "Tumblr",
-    domain: "tumblr.com",
-    meta: "4,096 chars · OAuth 1.0a",
-    accent: "#35465c",
-    platform: "tumblr",
-  },
-  {
-    name: "Lemmy",
-    domain: "join-lemmy.org",
-    meta: "Federated · username + password",
-    accent: "#ff6314",
-    platform: "lemmy",
-  },
-  {
-    name: "Google Business",
-    domain: "business.google.com",
-    meta: "1,500 chars · Google OAuth",
-    accent: "#4285f4",
-    platform: "googlebusiness",
-  },
-];
-
 // Landing FAQ. Answers are plain strings so the same copy feeds the FAQPage
 // schema below — the markup and the structured data can't drift apart.
+// The review shown in the hero proof row. Looked up by name so reordering
+// TESTIMONIALS cannot silently swap who appears above the fold.
+const HERO_REVIEW = TESTIMONIALS.find((t) => t.name === "Yusuke") ?? TESTIMONIALS[0];
+
 const LANDING_FAQ = [
   {
     q: "Is there a free trial?",
-    a: "Yes. Every new account gets a 14-day trial with 3 connected accounts and 10 posts. No card needed to start.",
+    a: "Yes. Every new account gets a 14-day trial with 3 connected accounts and 30 posts. No card needed to start.",
   },
   {
     q: "Which platforms can I post to?",
@@ -214,7 +99,7 @@ const FEATURE_INDEX = [
     title: "First comment automation",
     href: "/features/first-comment",
     tag: "RARE",
-    body: "The reply fires the second your post lands — on every platform, not just Instagram.",
+    body: "The reply fires the second your post lands, on every platform, not just Instagram.",
   },
   {
     icon: () => <LayersIcon />,
@@ -503,81 +388,6 @@ const HERO_CARD_RESCHEDULED = [
 
 // Shared across every paid plan — rendered once under the cards rather than
 // repeated in all three. Mirrors INCLUDED_IN_ALL on /pricing.
-const INCLUDED_IN_ALL = [
-  "All 17 platforms",
-  "Calendar & drag-reschedule",
-  "First comment automation",
-  "Reels, Stories & carousels",
-  "Per-platform overrides",
-  "Bulk CSV scheduling",
-  "Post templates",
-  "Repeat post scheduling",
-  "Content Library + RSS auto-post",
-  "Media Library",
-  "Self-host anytime (AGPL-3.0)",
-];
-
-const PLANS = [
-  {
-    id: "creator",
-    name: "Creator",
-    desc: "For solo creators finding their rhythm.",
-    inr: "₹550",
-    usd: "$9",
-    inrYearly: "₹5,500",
-    usdYearly: "$90",
-    inherits: null,
-    highlights: [
-      { text: "5 connected accounts", included: true },
-      { text: "400 posts / month", included: true },
-      { text: "1 team member", included: true },
-      { text: "4 images per carousel", included: true },
-      { text: "1,000 library items · 1 GB media", included: true },
-      { text: "X/Twitter posting", included: false },
-      { text: "API access & MCP", included: false },
-    ],
-    popular: false,
-  },
-  {
-    id: "pro",
-    name: "Pro",
-    desc: "For creators who are serious about growth.",
-    inr: "₹1,700",
-    usd: "$29",
-    inrYearly: "₹17,000",
-    usdYearly: "$290",
-    inherits: "Creator",
-    highlights: [
-      { text: "15 connected accounts", included: true },
-      { text: "Unlimited posts", included: true },
-      { text: "2 team members", included: true },
-      { text: "10 images per carousel", included: true },
-      { text: "20,000 library items · 5 GB media", included: true },
-      { text: "X/Twitter posting (100/mo)*", included: true },
-      { text: "API access & MCP", included: true, tools: AGENT_TOOLS },
-      { text: "Webhook outbound", included: true },
-    ],
-    popular: true,
-  },
-  {
-    id: "team",
-    name: "Team",
-    desc: "For agencies and fast-moving teams.",
-    inr: "₹2,600",
-    usd: "$49",
-    inrYearly: "₹26,000",
-    usdYearly: "$490",
-    inherits: "Pro",
-    highlights: [
-      { text: "50 connected accounts", included: true },
-      { text: "4 team members", included: true },
-      { text: "100,000 library items · 10 GB media", included: true },
-      { text: "Priority support", included: true },
-    ],
-    popular: false,
-  },
-];
-
 function useIsIndia(): [boolean, (v: boolean) => void] {
   const [india, setIndia] = useState(false);
   useEffect(() => {
@@ -623,7 +433,7 @@ function usePublicStats() {
     fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001"}/stats/public`)
       .then((r) => r.json())
       .then((d) => setStats(d))
-      .catch(() => { /* silently fail — bar shows static fallbacks */ });
+      .catch(() => { /* silently fail: bar shows static fallbacks */ });
   }, []);
   return stats;
 }
@@ -793,7 +603,6 @@ export default function RootPage() {
           .ph-hero-grid { padding: 0 4px !important; }
         }
 
-        .anim-1 { animation: fadeUp .6s cubic-bezier(.22,1,.36,1) both; }
         .anim-2 { animation: fadeUp .6s cubic-bezier(.22,1,.36,1) .1s both; }
         .anim-3 { animation: fadeUp .6s cubic-bezier(.22,1,.36,1) .2s both; }
         .anim-4 { animation: fadeUp .6s cubic-bezier(.22,1,.36,1) .3s both; }
@@ -825,27 +634,8 @@ export default function RootPage() {
 
         @media (max-width: 640px) { .ph-proof-divider { display: none !important; } }
 
-        .ph-hero-badge {
-          display: inline-flex; align-items: center; gap: 8px;
-          background: #111; border: 1px solid #242424; border-radius: 30px;
-          padding: 6px 14px 6px 8px; font-size: 12.5px; color: #9a9a9a; margin-bottom: 22px;
-        }
 
-        .mono { font-family: 'JetBrains Mono', monospace; }
-        .section-label { font-size: 12px; letter-spacing: .16em; color: #5b63d3; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
 
-        .ph-feature-card {
-          background: #111111; border: 1px solid #1e1e1e; border-radius: 16px; padding: 28px;
-          transition: border-color .2s;
-        }
-        .ph-feature-card:hover { border-color: #2c2c2c; }
-
-        .ph-platform-card {
-          background: #111111; border: 1px solid #1e1e1e; border-radius: 14px; padding: 22px;
-          display: flex; flex-direction: column; gap: 14px; position: relative; overflow: hidden;
-          transition: border-color .2s; text-decoration: none; color: inherit;
-        }
-        .ph-platform-card:hover { border-color: #2c2c2c; }
 
         .ph-plan-card {
           background: #111111; border: 1px solid #1e1e1e; border-radius: 16px; padding: 30px;
@@ -861,21 +651,7 @@ export default function RootPage() {
           box-shadow: 0 0 0 1px #5b63d3, 0 24px 70px -24px rgba(91,99,211,.55);
         }
 
-        .ph-btn-primary {
-          display: inline-flex; align-items: center; gap: 8px;
-          background: #5b63d3; color: #fff; font-size: 15px; font-weight: 600;
-          padding: 13px 24px; border-radius: 11px; text-decoration: none;
-          box-shadow: 0 8px 30px -8px rgba(91,99,211,.75); transition: filter .15s;
-        }
-        .ph-btn-primary:hover { filter: brightness(1.12); }
 
-        .ph-btn-secondary {
-          display: inline-flex; align-items: center; gap: 8px;
-          background: #111111; color: #ededed; font-size: 15px; font-weight: 600;
-          padding: 13px 24px; border: 1px solid #2a2a2a; border-radius: 11px; text-decoration: none;
-          transition: border-color .15s, background .15s;
-        }
-        .ph-btn-secondary:hover { border-color: #3a3a3a; background: #151515; }
 
         .ph-plan-btn-pro {
           display: block; text-align: center; background: #5b63d3; color: #fff;
@@ -897,43 +673,23 @@ export default function RootPage() {
         }
         .ph-plan-btn-team:hover { background: #222; }
 
-        .ph-gh-btn {
-          display: inline-flex; align-items: center; justify-content: center; gap: 9px;
-          background: #ededed; color: #0a0a0a; font-size: 14.5px; font-weight: 600;
-          padding: 13px 22px; border-radius: 11px; text-decoration: none; white-space: nowrap;
-          transition: filter .15s;
-        }
-        .ph-gh-btn:hover { filter: brightness(.92); }
 
-        .ph-docs-btn {
-          display: inline-flex; align-items: center; justify-content: center; gap: 9px;
-          background: #111111; color: #ededed; font-size: 14.5px; font-weight: 600;
-          padding: 13px 22px; border: 1px solid #2a2a2a; border-radius: 11px; text-decoration: none;
-          white-space: nowrap; transition: border-color .15s;
-        }
-        .ph-docs-btn:hover { border-color: #3a3a3a; }
 
         .foot-link { font-size: 13.5px; color: #9a9a9a; text-decoration: none; transition: color .15s; }
         .foot-link:hover { color: #ededed; }
 
         @media (max-width: 1024px) {
-          .ph-platforms-grid { grid-template-columns: repeat(3, 1fr) !important; }
         }
         @media (max-width: 900px) {
-          .ph-features-grid { grid-template-columns: repeat(2, 1fr) !important; }
           .ph-how-grid { grid-template-columns: 1fr !important; }
           .ph-pricing-grid { grid-template-columns: 1fr !important; }
-          .ph-selfhost-inner { flex-direction: column !important; }
           .ph-footer-inner { grid-template-columns: 1fr !important; gap: 40px !important; }
           .ph-foot-cols { grid-template-columns: repeat(2, 1fr) !important; gap: 28px !important; }
         }
         @media (max-width: 640px) {
-          .ph-features-grid { grid-template-columns: 1fr !important; }
-          .ph-platforms-grid { grid-template-columns: repeat(2, 1fr) !important; }
           .ph-hero-h1 { font-size: clamp(32px, 9vw, 48px) !important; font-family: var(--font-caprasimo), system-ui, sans-serif !important; font-weight: 400 !important; }
           .ph-section { padding-left: 20px !important; padding-right: 20px !important; }
           .ph-hero-cta { flex-direction: column !important; align-items: stretch !important; }
-          .ph-proof-bar { gap: 18px !important; }
         }
         .feature-visual { transition: box-shadow .3s; }
         .feature-visual:hover { box-shadow: 0 0 40px rgba(91,99,211,.08); }
@@ -943,8 +699,6 @@ export default function RootPage() {
           .ph-feature-detail-row > * { direction: ltr !important; min-width: 0; max-width: 100%; overflow: hidden; }
         }
         @media (max-width: 480px) {
-          .ph-platforms-grid { grid-template-columns: 1fr !important; }
-          .ph-selfhost-btns { flex-direction: row !important; flex-wrap: wrap !important; }
           .ph-feature-detail-row { gap: 28px !important; }
         }
       `}</style>
@@ -954,6 +708,7 @@ export default function RootPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(landingFaqSchema) }}
       />
 
+      <MarketingStyles />
       <NavBar
         user={!!user}
         ctaHref={ctaHref}
@@ -1130,30 +885,6 @@ export default function RootPage() {
 
             {/* Center */}
             <div style={{ textAlign: "center" }}>
-              <a
-                className="anim-1 ph-hero-badge"
-                href="https://github.com/punkpeye/awesome-mcp-servers"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 4,
-                    background: "#1a1a1a",
-                    borderRadius: 20,
-                    padding: "3px 9px",
-                  }}
-                >
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="#f0a500">
-                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                  </svg>
-                  <span style={{ color: "#f0a500", fontWeight: 600, fontSize: 11.5 }}>Featured</span>
-                </span>
-                in awesome-mcp-servers
-              </a>
-
               <h1
                 className="anim-2 ph-hero-h1"
                 style={{
@@ -1257,11 +988,11 @@ export default function RootPage() {
                       margin: "0 0 52px",
                     }}
                   >
-                    {TESTIMONIALS[0].avatar && (
+                    {HERO_REVIEW.avatar && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={TESTIMONIALS[0].avatar}
-                        alt={TESTIMONIALS[0].name}
+                        src={HERO_REVIEW.avatar}
+                        alt={HERO_REVIEW.name}
                         width={34}
                         height={34}
                         style={{ borderRadius: "50%", objectFit: "cover", border: "1px solid #2a2a2a" }}
@@ -1276,8 +1007,8 @@ export default function RootPage() {
                         ))}
                       </div>
                       <p style={{ margin: 0, fontSize: 13, color: "#aaa" }}>
-                        &ldquo;{TESTIMONIALS[0].short}&rdquo;{" "}
-                        <span style={{ color: "#666" }}>— {TESTIMONIALS[0].name}</span>
+                        &ldquo;{HERO_REVIEW.short}&rdquo;{" "}
+                        <span style={{ color: "#888" }}>· {HERO_REVIEW.name}</span>
                       </p>
                     </div>
                     {publicStats && (
@@ -1285,7 +1016,7 @@ export default function RootPage() {
                         {/* Divider only when the row is on one line — it wraps
                             onto its own line on mobile and reads as a stray pipe */}
                         <span className="ph-proof-divider" style={{ width: 1, height: 26, background: "#222" }} />
-                        <p className="mono" style={{ margin: 0, fontSize: 13, color: "#777" }}>
+                        <p className="mono" style={{ margin: 0, fontSize: 13, color: "#888" }}>
                           <span style={{ color: "#ededed", fontWeight: 700 }}>
                             {publicStats.published.toLocaleString()}
                           </span>{" "}
@@ -1927,7 +1658,7 @@ export default function RootPage() {
                 </div>
                 <div style={{ marginBottom: 16 }}>
                   <span style={{ color: "#5b63d3" }}>
-                    # Claude Code — one command
+                    # Claude Code, one command
                   </span>
                 </div>
                 <div style={{ marginBottom: 24 }}>
@@ -1967,20 +1698,12 @@ export default function RootPage() {
             </div>
           </div>
           <style>{`
-            .ph-glow-panel {
-              position: relative; border-radius: 28px; padding: 56px;
-              background:
-                linear-gradient(#0e0e14, #0e0e14) padding-box,
-                linear-gradient(135deg, #5b63d3, #8b5cf6 45%, #2a2a3a 100%) border-box;
-              border: 1px solid transparent;
-            }
             .ph-glow-panel::before {
               content: ""; position: absolute; inset: 0; border-radius: 28px;
               background: radial-gradient(60% 50% at 50% 0%, rgba(91,99,211,.16), transparent 70%);
               pointer-events: none;
             }
             .ph-glow-panel > * { position: relative; }
-            @media (max-width: 900px) { .ph-glow-panel { padding: 36px 24px; border-radius: 22px; } }
           `}</style>
         </section>
 
@@ -2034,7 +1757,7 @@ export default function RootPage() {
                   onFocus={() => setActivePlatform(i)}
                 >
                   <PlatformIcon platform={p.platform} size={26} />
-                  <span className="ph-plat-name">{p.name}</span>
+                  <span className="ph-plat-name">{p.label}</span>
                 </Link>
               ))}
               <a
@@ -2048,9 +1771,9 @@ export default function RootPage() {
 
             <p className="ph-plat-caption">
               <strong style={{ color: "#ededed", fontWeight: 700 }}>
-                {PLATFORMS_GRID[activePlatform].name} scheduling
+                {PLATFORMS_GRID[activePlatform].label} scheduling
               </strong>{" "}
-              {PLATFORMS_GRID[activePlatform].meta}
+              {PLATFORMS_GRID[activePlatform].desc}
             </p>
 
             {/* Agents and automation that drive it */}
@@ -2058,7 +1781,7 @@ export default function RootPage() {
               style={{
                 textAlign: "center",
                 fontSize: 14,
-                color: "#777",
+                color: "#888",
                 margin: "56px 0 18px",
               }}
             >
@@ -2127,6 +1850,9 @@ export default function RootPage() {
               text-decoration: none; transition: background .16s;
             }
             .ph-tool-tile:hover { background: #17171f; }
+            /* The API link closes the grid: give it the whole last row so an
+               even tile count never leaves it stranded in a half-empty one. */
+            .ph-tool-grid > :last-child { grid-column: 1 / -1; border-right: 0; }
             .ph-tool-tile:hover .ph-plat-name { color: #ededed; }
             @media (min-width: 721px) {
               .ph-tool-grid { grid-template-columns: repeat(5, 1fr); }
@@ -2284,7 +2010,7 @@ export default function RootPage() {
             .ph-step-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
             .ph-step-tab {
               display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px;
-              color: #777; background: #191922; border: 1px solid #262633;
+              color: #888; background: #191922; border: 1px solid #262633;
               border-radius: 20px; padding: 3px 8px;
             }
             .ph-step-tab[data-on="true"] { color: #c9cdf5; border-color: #3a3a66; background: #1b1b2b; }
@@ -2580,7 +2306,7 @@ export default function RootPage() {
                   style={{
                     padding: "10px 20px",
                     background: "#111",
-                    color: "#666",
+                    color: "#888",
                   }}
                 >
                   7 channels on Buffer:{" "}
@@ -3598,7 +3324,7 @@ function FirstCommentMockup() {
             }}
           >
             yourhandle{" "}
-            <span style={{ fontWeight: 400, color: "#666" }}>· just now</span>
+            <span style={{ fontWeight: 400, color: "#888" }}>· just now</span>
             {isDone && (
               <span
                 style={{
@@ -3795,7 +3521,7 @@ function InstagramMediaMockup() {
           className="mono"
           style={{
             fontSize: 11,
-            color: "#666",
+            color: "#888",
             marginBottom: 10,
             letterSpacing: ".08em",
           }}
@@ -4566,30 +4292,9 @@ function DragCalendarMockup() {
           animation: "ph-toast 3.8s ease-in-out infinite",
         }}
       >
-        <span>✓</span> Post rescheduled to Jun 19 — saved instantly
+        <span>✓</span> Post rescheduled to Jun 19, saved instantly
       </div>
     </div>
-  );
-}
-
-function CheckCircleIcon() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 16 16"
-      fill="none"
-      style={{ flexShrink: 0, marginTop: 1 }}
-    >
-      <circle cx="8" cy="8" r="7" stroke="#5b63d3" strokeWidth="1.2" />
-      <path
-        d="M5 8l2 2 4-4"
-        stroke="#5b63d3"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
   );
 }
 

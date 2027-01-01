@@ -178,7 +178,7 @@ export function LandingFooter() {
                   alignItems: "center",
                   gap: 8,
                   textDecoration: "none",
-                  color: "#777",
+                  color: "#888",
                   fontSize: 13.5,
                 }}
                 onMouseEnter={(e) => (e.currentTarget.style.color = "#ededed")}
@@ -220,7 +220,7 @@ export function LandingFooter() {
                 <Link
                   key={p.platform}
                   href={`/platforms/${p.platform}`}
-                  style={{ textDecoration: "none", color: "#777", fontSize: 13.5 }}
+                  style={{ textDecoration: "none", color: "#888", fontSize: 13.5 }}
                   onMouseEnter={(e) => (e.currentTarget.style.color = "#ededed")}
                   onMouseLeave={(e) => (e.currentTarget.style.color = "#777")}
                 >
@@ -269,7 +269,7 @@ export function LandingFooter() {
                 }
                 style={{
                   textDecoration: "none",
-                  color: "#777",
+                  color: "#888",
                   fontSize: 13.5,
                 }}
                 onMouseEnter={(e) => (e.currentTarget.style.color = "#ededed")}
@@ -307,7 +307,7 @@ export function LandingFooter() {
                 href={href}
                 style={{
                   textDecoration: "none",
-                  color: "#777",
+                  color: "#888",
                   fontSize: 13.5,
                 }}
                 onMouseEnter={(e) => (e.currentTarget.style.color = "#ededed")}
@@ -342,7 +342,7 @@ export function LandingFooter() {
           {/* Launch badges — normalised to one height so the row reads as a set */}
           <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
             <a href="https://kittylaunch.com/p/posthive?utm_source=badge" target="_blank" rel="noopener">
-              <img src="https://kittylaunch.com/api/public/badges/launch_badge.svg?style=pill&theme=dark" alt="Posthive — Verified by KittyLaunch" style={{ height: 28, width: "auto", display: "block" }} />
+              <img src="https://kittylaunch.com/api/public/badges/launch_badge.svg?style=pill&theme=dark" alt="Posthive, verified by KittyLaunch" style={{ height: 28, width: "auto", display: "block" }} />
             </a>
             <a href="https://startupbase.io/products/posthive?utm_source=startupbase&utm_medium=badge&utm_campaign=launch-badge-dark" target="_blank" rel="noopener noreferrer">
               <img src="https://statics.startupbase.io/site/badges/launched-on-sb-dark.svg" alt="Launched on StartupBase" style={{ height: 28, width: "auto", display: "block" }} />

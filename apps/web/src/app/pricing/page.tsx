@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { NavBar, PLATFORMS_NAV } from "../../components/LandingNav";
 import { PlatformIcon } from "../../components/PlatformIcon";
-import { AGENT_TOOLS, agentToolIcon } from "../../lib/agentTools";
+import { agentToolIcon } from "../../lib/agentTools";
+import { INCLUDED_IN_ALL, PLANS } from "../../lib/planCards";
 import { useAuth } from "../../context/AuthContext";
 import { apiFetch } from "../../lib/api";
 
@@ -16,85 +17,9 @@ interface BillingStatus {
 }
 
 // MCP clients and automation tools people use with the Posthive API/MCP
-const AI_TOOLS = AGENT_TOOLS;
 
 // Features every paid plan shares — listed once below the cards instead of
 // repeated in all three. Cards carry only what actually differs between plans.
-const INCLUDED_IN_ALL = [
-  "All 17 platforms",
-  "Calendar & drag-reschedule",
-  "First comment automation",
-  "Reels, Stories & carousels",
-  "Per-platform overrides",
-  "Bulk CSV scheduling",
-  "Post templates",
-  "Repeat post scheduling",
-  "Content Library + RSS auto-post",
-  "Media Library",
-  "Self-host anytime (AGPL-3.0)",
-];
-
-const PLANS = [
-  {
-    id: "creator",
-    name: "Creator",
-    desc: "For solo creators finding their rhythm.",
-    inr: "₹550",
-    usd: "$9",
-    inrYearly: "₹5,500",
-    usdYearly: "$90",
-    popular: false,
-    inherits: null,
-    highlights: [
-      { text: "5 connected accounts", included: true },
-      { text: "400 posts / month", included: true },
-      { text: "1 team member", included: true },
-      { text: "4 images per carousel", included: true },
-      { text: "1,000 library items · 1 GB media", included: true },
-      { text: "X/Twitter posting", included: false },
-      { text: "API access & MCP", included: false },
-    ],
-  },
-  {
-    id: "pro",
-    name: "Pro",
-    desc: "For creators who are serious about growth.",
-    inr: "₹1,700",
-    usd: "$29",
-    inrYearly: "₹17,000",
-    usdYearly: "$290",
-    popular: true,
-    inherits: "Creator",
-    highlights: [
-      { text: "15 connected accounts", included: true },
-      { text: "Unlimited posts", included: true },
-      { text: "2 team members", included: true },
-      { text: "10 images per carousel", included: true },
-      { text: "20,000 library items · 5 GB media", included: true },
-      { text: "X/Twitter posting (100/mo)", included: true },
-      { text: "API access & MCP", included: true, tools: AI_TOOLS },
-      { text: "Webhook outbound", included: true },
-    ],
-  },
-  {
-    id: "team",
-    name: "Team",
-    desc: "For agencies and fast-moving teams.",
-    inr: "₹2,600",
-    usd: "$49",
-    inrYearly: "₹26,000",
-    usdYearly: "$490",
-    popular: false,
-    inherits: "Pro",
-    highlights: [
-      { text: "50 connected accounts", included: true },
-      { text: "4 team members", included: true },
-      { text: "100,000 library items · 10 GB media", included: true },
-      { text: "Priority support", included: true },
-    ],
-  },
-];
-
 const COMPARISON = [
   { feature: "Connected accounts",      trial: "3",       creator: "5",        pro: "15",       team: "50" },
   { feature: "Posts per month",         trial: "30",      creator: "400",      pro: "Unlimited", team: "Unlimited" },
@@ -134,7 +59,7 @@ const FAQ = [
   },
   {
     q: "What is the API & MCP used for?",
-    a: "The Posthive REST API and MCP server let you schedule posts programmatically from AI agents (Claude, Cursor), automation scripts, or custom integrations. Connect Claude.ai directly as a custom connector — no install needed. Available on Pro and Team plans.",
+    a: "The Posthive REST API and MCP server let you schedule posts programmatically from AI agents (Claude, Cursor), automation scripts, or custom integrations. Connect Claude.ai directly as a custom connector, no install needed. Available on Pro and Team plans.",
   },
   {
     q: "What payment methods are accepted?",
@@ -204,7 +129,7 @@ export default function PricingPage() {
           <h1 style={{ fontSize: 52, fontWeight: 400, letterSpacing: "-0.02em", margin: "0 0 16px", lineHeight: 1.1 }}>
             Simple, transparent pricing
           </h1>
-          <p style={{ fontSize: 18, color: "#666", margin: "0 0 32px", maxWidth: 560, marginLeft: "auto", marginRight: "auto" }}>
+          <p style={{ fontSize: 18, color: "#888", margin: "0 0 32px", maxWidth: 560, marginLeft: "auto", marginRight: "auto" }}>
             Every plan includes all 17 platforms. No hidden fees, no per-seat nonsense,
             and you can self-host it for free at any time.
           </p>
@@ -261,7 +186,7 @@ export default function PricingPage() {
           {/* Reassurance strip */}
           <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "10px 22px", marginTop: 26 }}>
             {["14-day free trial", "No credit card to start", "Cancel anytime"].map((item) => (
-              <span key={item} style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13, color: "#777" }}>
+              <span key={item} style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13, color: "#888" }}>
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M20 6L9 17l-5-5" />
                 </svg>
@@ -314,7 +239,7 @@ export default function PricingPage() {
 
               <div style={{ marginBottom: 24 }}>
                 <div style={{ fontSize: 18, fontWeight: 700, color: "#ededed", marginBottom: 6 }}>{plan.name}</div>
-                <div style={{ fontSize: 13, color: "#666" }}>{plan.desc}</div>
+                <div style={{ fontSize: 13, color: "#888" }}>{plan.desc}</div>
               </div>
 
               <div style={{ marginBottom: 28 }}>
@@ -430,7 +355,7 @@ export default function PricingPage() {
               borderTop: "1px solid #1c1c1c",
             }}
           >
-            <span style={{ fontSize: 13, color: "#666", fontWeight: 600 }}>Works with</span>
+            <span style={{ fontSize: 13, color: "#888", fontWeight: 600 }}>Works with</span>
             {PLATFORMS_NAV.map((p) => (
               <span key={p.platform} title={p.label} style={{ display: "inline-flex" }}>
                 <PlatformIcon platform={p.platform} size={20} />
@@ -447,7 +372,7 @@ export default function PricingPage() {
         }}>
           <div>
             <div style={{ fontSize: 16, fontWeight: 700, color: "#ededed", marginBottom: 4 }}>Not sure yet?</div>
-            <div style={{ fontSize: 14, color: "#666" }}>Start with a 14-day free trial. 3 accounts, 30 posts.</div>
+            <div style={{ fontSize: 14, color: "#888" }}>Start with a 14-day free trial. 3 accounts, 30 posts.</div>
           </div>
           <Link href="/register" style={{
             background: "#fff", color: "#0a0a0a", padding: "10px 24px",
@@ -515,7 +440,7 @@ export default function PricingPage() {
                   <span style={{ color: "#555", fontSize: 16, flexShrink: 0, transform: openFaq === i ? "rotate(45deg)" : "none", transition: "transform .15s" }}>+</span>
                 </button>
                 {openFaq === i && (
-                  <div style={{ padding: "0 20px 16px", fontSize: 14, color: "#666", lineHeight: 1.7 }}>
+                  <div style={{ padding: "0 20px 16px", fontSize: 14, color: "#888", lineHeight: 1.7 }}>
                     {item.a}
                   </div>
                 )}

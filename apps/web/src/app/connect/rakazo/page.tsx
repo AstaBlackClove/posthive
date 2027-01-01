@@ -1,18 +1,22 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PlatformIcon } from "../../../components/PlatformIcon";
+// Server Component, so import the list from lib/, never from a "use client" module.
+import { PLATFORMS_NAV } from "../../../lib/platforms";
 import { MarketingNavBar } from "../../../components/MarketingNavBar";
 import { LandingFooter } from "../../../components/LandingFooter";
 
 const WEB_URL = process.env.NEXT_PUBLIC_WEB_URL ?? "https://posthive.co";
 
+const PLATFORM_COUNT = PLATFORMS_NAV.length;
+
 export const metadata: Metadata = {
   title: "Connect Posthive to Rakazo | Posthive",
-  description: "Give a Rakazo bot the ability to draft and schedule social posts across 14 platforms through Posthive's MCP server, as part of a scheduled routine.",
+  description: `Give a Rakazo bot the ability to draft and schedule social posts across ${PLATFORM_COUNT} platforms through Posthive's MCP server, as part of a scheduled routine.`,
   alternates: { canonical: `${WEB_URL}/connect/rakazo` },
   openGraph: {
     title: "Connect Posthive to Rakazo | Posthive",
-    description: "Give a Rakazo bot the ability to draft and schedule social posts across 14 platforms through Posthive's MCP server, as part of a scheduled routine.",
+    description: `Give a Rakazo bot the ability to draft and schedule social posts across ${PLATFORM_COUNT} platforms through Posthive's MCP server, as part of a scheduled routine.`,
     url: `${WEB_URL}/connect/rakazo`,
   },
 };
@@ -231,7 +235,7 @@ export default function ConnectRakazoPage() {
               </h1>
               <p style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.7, marginBottom: 14, maxWidth: 480 }}>
                 Give a <a href="https://rakazo.com" target="_blank" rel="noopener noreferrer" style={{ color: T.accentLit }}>Rakazo</a> bot
-                the ability to draft and schedule posts across 14 platforms through Posthive, on a schedule, a
+                the ability to draft and schedule posts across {PLATFORM_COUNT} platforms through Posthive, on a schedule, a
                 GitHub event, or whatever else triggers that bot, all as drafts, reviewed before anything goes live.
               </p>
               <p style={{ fontSize: 12, color: "#555", lineHeight: 1.6, marginBottom: 30, maxWidth: 480 }}>
@@ -280,7 +284,7 @@ Every weekday at 9am, draft 1 post about [topic] for [platforms] and leave it as
             </Step>
           </Section>
 
-          <Section eyebrow="Reach" title="14 platforms">
+          <Section eyebrow="Reach" title={`${PLATFORM_COUNT} platforms`}>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
               {PLATFORMS.map((p) => (
                 <span key={p} style={{

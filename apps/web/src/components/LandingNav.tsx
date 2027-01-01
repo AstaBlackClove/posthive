@@ -4,26 +4,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
 import { PlatformIcon } from "./PlatformIcon";
+import { PLATFORMS_NAV } from "../lib/platforms";
 
-export const PLATFORMS_NAV = [
-  { platform: "bluesky",   label: "Bluesky",   desc: "300 chars, AT Protocol" },
-  { platform: "threads",   label: "Threads",   desc: "500 chars, Meta OAuth" },
-  { platform: "instagram", label: "Instagram", desc: "Posts, Reels & Stories" },
-  { platform: "linkedin",  label: "LinkedIn",  desc: "3,000 chars, professional" },
-  { platform: "mastodon",  label: "Mastodon",  desc: "500 chars, federated" },
-  { platform: "pixelfed",  label: "Pixelfed",  desc: "2,001 chars, photo-first, fediverse" },
-  { platform: "youtube",   label: "YouTube",   desc: "Shorts & video, Google OAuth" },
-  { platform: "facebook",  label: "Facebook Pages", desc: "Pages, Graph API" },
-  { platform: "pinterest", label: "Pinterest",      desc: "Pins, image required" },
-  { platform: "twitter",   label: "X (Twitter)",    desc: "100 tweets/mo, Pro & Team" },
-  { platform: "telegram",  label: "Telegram",       desc: "4,096 chars, Bot API" },
-  { platform: "nostr",     label: "Nostr",          desc: "Keypair, decentralized" },
-  { platform: "discord",   label: "Discord",        desc: "2,000 chars, Bot + webhook" },
-  { platform: "tumblr",    label: "Tumblr",         desc: "4,096 chars, OAuth 1.0a" },
-  { platform: "lemmy",     label: "Lemmy",          desc: "Federated · username + password" },
-  { platform: "tiktok",   label: "TikTok",         desc: "Videos · Content Posting API" },
-  { platform: "googlebusiness", label: "Google Business", desc: "1,500 chars, Google OAuth" },
-];
+export { PLATFORMS_NAV } from "../lib/platforms";
 
 const SparklesNavIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -155,7 +138,7 @@ export function NavBar({ user, ctaHref, navCtaLabel, loading }: NavBarProps) {
                   <div style={{ width: 32, height: 32, borderRadius: 8, background: f.bg, color: f.color, display: "grid", placeItems: "center", flexShrink: 0 }}>{f.icon}</div>
                   <div>
                     <p style={{ fontSize: 13.5, fontWeight: 600, color: "#ededed", marginBottom: 1, lineHeight: 1.3 }}>{f.title}</p>
-                    <p style={{ fontSize: 11.5, color: "#666", lineHeight: 1.4 }}>{f.desc}</p>
+                    <p style={{ fontSize: 11.5, color: "#888", lineHeight: 1.4 }}>{f.desc}</p>
                   </div>
                 </a>
               ))}
@@ -178,7 +161,7 @@ export function NavBar({ user, ctaHref, navCtaLabel, loading }: NavBarProps) {
                   </div>
                   <div>
                     <p style={{ fontSize: 13.5, fontWeight: 600, color: "#ededed", marginBottom: 1, lineHeight: 1.3 }}>{p.label}</p>
-                    <p style={{ fontSize: 11.5, color: "#666", lineHeight: 1.4 }}>{p.desc}</p>
+                    <p style={{ fontSize: 11.5, color: "#888", lineHeight: 1.4 }}>{p.desc}</p>
                   </div>
                 </a>
               ))}
