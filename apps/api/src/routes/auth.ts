@@ -370,20 +370,27 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       console.warn("[instagram oauth] long-lived exchange error, using short-lived token:", err);
     }
 
+    // Webhook payloads (entry[].id) carry /me's own "user_id" field -- a
+    // different, legacy-format id than both the token-exchange body's
+    // user_id and /me's "id" (which are the same app-scoped id, used for
+    // Graph API calls and stored as userId below).
+    let webhookUserId: string | undefined;
+
     // Fetch profile. For accounts affected by the Meta bug (shortLivedFallback),
     // this also fails with code 100 — displayName stays as numeric igUserId in that case.
     let displayName = igUserId;
     let avatarUrl: string | null = null;
     try {
       const profileRes = await fetch(
-        `https://graph.instagram.com/v27.0/me?fields=id,username,profile_picture_url&access_token=${longToken}`
+        `https://graph.instagram.com/v27.0/me?fields=id,username,profile_picture_url,user_id&access_token=${longToken}`
       );
       const profileText = await profileRes.text();
       if (!profileRes.ok) {
         console.warn(`[instagram oauth] profile fetch failed (${profileRes.status}): ${profileText.slice(0, 200)}`);
       } else {
-        const profile = JSON.parse(profileText) as { id?: string; username?: string; profile_picture_url?: string };
+        const profile = JSON.parse(profileText) as { id?: string; username?: string; profile_picture_url?: string; user_id?: string };
         if (profile.id) igUserId = profile.id;
+        webhookUserId = profile.user_id;
         displayName = profile.username ?? igUserId;
         avatarUrl = profile.profile_picture_url ?? null;
       }
@@ -392,7 +399,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     }
     avatarUrl = await downloadAndStoreAvatar(avatarUrl);
 
-    const credentials = encrypt(JSON.stringify({ accessToken: longToken, userId: igUserId, expiresAt: expiresAt.toISOString(), ...(shortLivedFallback && { shortLivedFallback: true }) }));
+    const credentials = encrypt(JSON.stringify({ accessToken: longToken, userId: igUserId, webhookUserId, expiresAt: expiresAt.toISOString(), ...(shortLivedFallback && { shortLivedFallback: true }) }));
     const workspaceId = await getUserWorkspaceId(userId);
     if (workspaceId) {
       const roleBlocked = await requireAdminRole(userId, workspaceId);

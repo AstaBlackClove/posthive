@@ -14,6 +14,10 @@ export function setInstagramStorage(s: StorageAdapter): void { storageAdapter = 
 export interface InstagramCredentials {
   accessToken: string;
   userId: string;
+  // The id webhook payloads (entry[].id) carry -- different from userId
+  // (which is /me's app-scoped "id", used for Graph API calls). Absent on
+  // accounts connected before this field existed.
+  webhookUserId?: string;
   expiresAt?: string;
   shortLivedFallback?: boolean; // true when long-lived exchange failed; token can't be refreshed
 }

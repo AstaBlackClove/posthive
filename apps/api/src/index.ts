@@ -155,7 +155,6 @@ async function main() {
     allowList: (req: import("fastify").FastifyRequest) =>
       req.url === "/health" ||
       req.url === "/billing/webhook" ||
-      req.url.startsWith("/webhooks/instagram") ||
       req.url.startsWith("/uploads/"),
   });
 

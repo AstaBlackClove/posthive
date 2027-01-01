@@ -21,11 +21,14 @@ export async function instagramWebhookRoutes(app: FastifyInstance): Promise<void
     return reply.status(403).send({ error: "Verification failed" });
   });
 
-  // POST — the actual comment events.
-  app.post("/webhooks/instagram", { config: { rawBody: true } }, async (req, reply) => {
-    const appSecret = process.env.INSTAGRAM_APP_SECRET ?? "";
+  // POST — the actual comment events. Own rate limit, not the global 100/min
+  // default or an unbounded bypass: bursts from one post going viral are real
+  // and shouldn't throttle, but an unbounded endpoint (leaked URL, retry storm)
+  // shouldn't be able to hammer the DB/Redis/Graph API calls behind it either.
+  app.post("/webhooks/instagram", { config: { rawBody: true, rateLimit: { max: 300, timeWindow: "1 minute" } } }, async (req, reply) => {
+    const appSecret = process.env.INSTAGRAM_APP_SECRET;
     if (!appSecret) {
-      console.error("[ig-webhook] INSTAGRAM_APP_SECRET is not set — refusing all webhook events");
+      console.error("[ig-webhook] no webhook secret configured (INSTAGRAM_APP_SECRET) — refusing all webhook events");
       return reply.status(500).send({ error: "Webhook secret not configured" });
     }
 
@@ -36,6 +39,7 @@ export async function instagramWebhookRoutes(app: FastifyInstance): Promise<void
     }
     const signature = req.headers["x-hub-signature-256"] as string | undefined;
     if (!verifyWebhookSignature(rawBody.toString(), signature, appSecret)) {
+      console.warn(`[ig-webhook] signature rejected (header: ${signature ?? "missing"}) -- check INSTAGRAM_APP_SECRET`);
       return reply.status(401).send({ error: "Invalid signature" });
     }
 
@@ -63,13 +67,16 @@ async function processCommentEvent(event: CommentEvent): Promise<void> {
   // on Account once that stops being true.
   const candidates = await prisma.account.findMany({ where: { platform: "instagram" } });
   const account = candidates.find((a) => {
-    try { return getCredentials(a).userId === event.igAccountId; } catch { return false; }
+    try {
+      const creds = getCredentials(a);
+      return (creds.webhookUserId ?? creds.userId) === event.igAccountId;
+    } catch { return false; }
   });
   if (!account) { console.log(`[ig-webhook] ${event.commentId}: IG account ${event.igAccountId} isn't connected here -- skipped`); return; }
 
   if (event.fromUserId === event.igAccountId) { console.log(`[ig-webhook] ${event.commentId}: that's our own comment -- skipped`); return; }
 
-  const rules = await prisma.autoReplyRule.findMany({ where: { accountId: account.id, enabled: true } });
+  const rules = await prisma.autoReplyRule.findMany({ where: { accountId: account.id, enabled: true }, orderBy: { createdAt: "asc" } });
   const rule = selectMatchingRule(rules, event);
   if (!rule) { console.log(`[ig-webhook] ${event.commentId}: no enabled rule matched ("${event.text}" against ${rules.length} rule(s)) -- skipped`); return; }
 
