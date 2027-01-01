@@ -969,13 +969,6 @@ export default function RootPage() {
 
               {!user && (
                 <>
-                  <p
-                    className="anim-5 mono"
-                    style={{ fontSize: 13, color: "#999", margin: "0 0 26px" }}
-                  >
-                    14-day free trial · no credit card · cancel anytime
-                  </p>
-
                   {/* Proof row — real review + live numbers, above the fold */}
                   <div
                     className="anim-5 ph-hero-proof"
