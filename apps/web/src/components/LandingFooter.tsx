@@ -350,6 +350,9 @@ export function LandingFooter() {
             <a href="https://www.opensourcealternatives.to" target="_blank" rel="noopener noreferrer">
               <img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" style={{ height: 22, width: "auto", display: "block" }} />
             </a>
+            <a href="https://fazier.com/launches/posthive.co" target="_blank" rel="noopener noreferrer">
+              <img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=featured&theme=dark" alt="Featured on Fazier" style={{ height: 28, width: "auto", display: "block" }} />
+            </a>
           </div>
         </div>
       </div>
