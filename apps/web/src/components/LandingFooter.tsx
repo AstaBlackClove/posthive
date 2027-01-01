@@ -353,6 +353,9 @@ export function LandingFooter() {
             <a href="https://fazier.com/launches/posthive.co" target="_blank" rel="noopener noreferrer">
               <img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=featured&theme=dark" alt="Featured on Fazier" style={{ height: 28, width: "auto", display: "block" }} />
             </a>
+            <a href="https://startupfa.me/s/posthive?utm_source=posthive.co" target="_blank" rel="noopener noreferrer">
+              <img src="https://startupfa.me/badges/featured-badge-small.webp" alt="Posthive - Featured on Startup Fame" style={{ height: 28, width: "auto", display: "block" }} />
+            </a>
           </div>
         </div>
       </div>
