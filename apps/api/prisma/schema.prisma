@@ -648,6 +648,14 @@ model AutoReplyRule {
   keyword   String  // case-insensitive substring match against the comment text
   enabled   Boolean @default(true)
 
+  // null = fires on any post on this account. Set = fires only on comments
+  // left on this one post/video. mediaCaption/mediaThumbnail are a cached
+  // label for the UI -- the real media may be deleted or outside the
+  // account's recent-media window by the time the rule runs.
+  mediaId          String?
+  mediaCaption     String?
+  mediaThumbnail   String?
+
   dmEnabled     Boolean @default(true)
   dmMessage     String
 

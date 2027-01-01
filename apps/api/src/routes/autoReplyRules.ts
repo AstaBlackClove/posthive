@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { prisma } from "../lib/prisma.js";
 import { withAuth, getWorkspaceId } from "../lib/auth/withAuth.js";
+import { getCredentials, listRecentMedia } from "../adapters/instagram.js";
 
 const MAX_MESSAGE_LENGTH = 1000;
 
@@ -9,7 +10,42 @@ async function getOwnedInstagramAccount(accountId: string, workspaceId: string) 
   return prisma.account.findFirst({ where: { id: accountId, workspaceId, platform: "instagram" } });
 }
 
+/**
+ * Resolves a submitted mediaId against the account's own recent media rather
+ * than trusting the client for the id or the cached caption/thumbnail --
+ * otherwise a rule could be pointed at someone else's post, or the UI could
+ * display a caption that was never actually on the post.
+ */
+async function resolveMediaTarget(
+  account: Parameters<typeof getCredentials>[0],
+  mediaId: string | null | undefined,
+): Promise<{ ok: true; mediaId: string | null; mediaCaption: string | null; mediaThumbnail: string | null } | { ok: false; error: string }> {
+  if (!mediaId) return { ok: true, mediaId: null, mediaCaption: null, mediaThumbnail: null };
+  const { userId, accessToken } = getCredentials(account);
+  const media = await listRecentMedia(userId, accessToken);
+  const found = media.find((m) => m.id === mediaId);
+  if (!found) return { ok: false, error: "That post wasn't found in this account's recent media" };
+  return { ok: true, mediaId: found.id, mediaCaption: found.caption ?? null, mediaThumbnail: found.thumbnailUrl ?? null };
+}
+
 export async function autoReplyRuleRoutes(app: FastifyInstance): Promise<void> {
+  // GET /accounts/:accountId/media — recent posts, for the "scope to one post" picker
+  app.get("/accounts/:accountId/media", { preHandler: [withAuth] }, async (req, reply) => {
+    const workspaceId = getWorkspaceId(req);
+    const { accountId } = req.params as { accountId: string };
+    const account = await getOwnedInstagramAccount(accountId, workspaceId);
+    if (!account) return reply.status(404).send({ error: "Instagram account not found" });
+
+    const { userId, accessToken } = getCredentials(account);
+    try {
+      const media = await listRecentMedia(userId, accessToken);
+      return media;
+    } catch (err) {
+      console.error("[auto-reply] failed to list recent media:", err);
+      return reply.status(502).send({ error: "Couldn't load recent posts from Instagram" });
+    }
+  });
+
   // GET /accounts/:accountId/auto-reply-rules
   app.get("/accounts/:accountId/auto-reply-rules", { preHandler: [withAuth] }, async (req, reply) => {
     const workspaceId = getWorkspaceId(req);
@@ -33,7 +69,7 @@ export async function autoReplyRuleRoutes(app: FastifyInstance): Promise<void> {
 
     const body = req.body as {
       keyword?: string; dmEnabled?: boolean; dmMessage?: string;
-      replyEnabled?: boolean; replyMessage?: string | null;
+      replyEnabled?: boolean; replyMessage?: string | null; mediaId?: string | null;
     };
     const keyword = body.keyword?.trim() ?? "";
     if (!keyword) return reply.status(400).send({ error: "keyword is required" });
@@ -51,8 +87,14 @@ export async function autoReplyRuleRoutes(app: FastifyInstance): Promise<void> {
 
     if (!dmEnabled && !replyEnabled) return reply.status(400).send({ error: "Turn on at least one action (DM or comment reply)" });
 
+    const target = await resolveMediaTarget(account, body.mediaId);
+    if (!target.ok) return reply.status(400).send({ error: target.error });
+
     const rule = await prisma.autoReplyRule.create({
-      data: { accountId, keyword, dmEnabled, dmMessage, replyEnabled, replyMessage },
+      data: {
+        accountId, keyword, dmEnabled, dmMessage, replyEnabled, replyMessage,
+        mediaId: target.mediaId, mediaCaption: target.mediaCaption, mediaThumbnail: target.mediaThumbnail,
+      },
     });
     return reply.status(201).send(rule);
   });
@@ -66,7 +108,7 @@ export async function autoReplyRuleRoutes(app: FastifyInstance): Promise<void> {
 
     const body = req.body as Partial<{
       keyword: string; enabled: boolean; dmEnabled: boolean; dmMessage: string;
-      replyEnabled: boolean; replyMessage: string | null;
+      replyEnabled: boolean; replyMessage: string | null; mediaId: string | null;
     }>;
 
     const data: Record<string, unknown> = {};
@@ -87,6 +129,13 @@ export async function autoReplyRuleRoutes(app: FastifyInstance): Promise<void> {
       const replyMessage = body.replyMessage?.trim() || null;
       if (replyMessage && replyMessage.length > MAX_MESSAGE_LENGTH) return reply.status(400).send({ error: "replyMessage is too long" });
       data.replyMessage = replyMessage;
+    }
+    if (body.mediaId !== undefined) {
+      const target = await resolveMediaTarget(existing.account, body.mediaId);
+      if (!target.ok) return reply.status(400).send({ error: target.error });
+      data.mediaId = target.mediaId;
+      data.mediaCaption = target.mediaCaption;
+      data.mediaThumbnail = target.mediaThumbnail;
     }
 
     const dmEnabled = (data.dmEnabled as boolean | undefined) ?? existing.dmEnabled;

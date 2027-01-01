@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
-import { verifyWebhookSignature, parseCommentEvents, keywordMatches } from "./instagramWebhook.js";
+import { verifyWebhookSignature, parseCommentEvents, keywordMatches, selectMatchingRule, type CommentEvent } from "./instagramWebhook.js";
 
 const SECRET = "test_app_secret";
 
@@ -82,4 +82,40 @@ test("keyword matching is case-insensitive substring", () => {
 test("an empty or blank keyword never matches, so a blank rule can't fire on everything", () => {
   assert.equal(keywordMatches("anything at all", ""), false);
   assert.equal(keywordMatches("anything at all", "   "), false);
+});
+
+function event(overrides: Partial<CommentEvent> = {}): CommentEvent {
+  return { igAccountId: "IG1", commentId: "C1", text: "please send the code", fromUserId: "U1", mediaId: "MEDIA_A", ...overrides };
+}
+
+test("an account-wide rule (mediaId null) matches a comment on any post", () => {
+  const rules = [{ id: "r1", keyword: "code", mediaId: null }];
+  assert.equal(selectMatchingRule(rules, event())?.id, "r1");
+  assert.equal(selectMatchingRule(rules, event({ mediaId: "MEDIA_B" }))?.id, "r1");
+});
+
+test("a post-specific rule never matches a comment on a different post", () => {
+  const rules = [{ id: "r1", keyword: "code", mediaId: "MEDIA_A" }];
+  assert.equal(selectMatchingRule(rules, event({ mediaId: "MEDIA_B" })), undefined);
+  assert.equal(selectMatchingRule(rules, event({ mediaId: "MEDIA_A" }))?.id, "r1");
+});
+
+test("a post-specific rule never matches when the event has no media id at all", () => {
+  const rules = [{ id: "r1", keyword: "code", mediaId: "MEDIA_A" }];
+  assert.equal(selectMatchingRule(rules, event({ mediaId: undefined })), undefined);
+});
+
+test("when both an account-wide and a post-specific rule match, the post-specific one wins", () => {
+  const rules = [
+    { id: "account-wide", keyword: "code", mediaId: null },
+    { id: "post-specific", keyword: "code", mediaId: "MEDIA_A" },
+  ];
+  assert.equal(selectMatchingRule(rules, event({ mediaId: "MEDIA_A" }))?.id, "post-specific");
+  // on a different post, only the account-wide rule is even a candidate
+  assert.equal(selectMatchingRule(rules, event({ mediaId: "MEDIA_B" }))?.id, "account-wide");
+});
+
+test("no rule matching keyword returns undefined", () => {
+  const rules = [{ id: "r1", keyword: "giveaway", mediaId: null }];
+  assert.equal(selectMatchingRule(rules, event()), undefined);
 });

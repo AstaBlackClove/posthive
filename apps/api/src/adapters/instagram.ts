@@ -467,3 +467,31 @@ export async function replyToComment(
 ): Promise<{ id: string }> {
   return apiPost<{ id: string }>(`/${commentId}/replies`, accessToken, { message });
 }
+
+export interface RecentMedia {
+  id: string;
+  caption?: string;
+  mediaType: string; // IMAGE | VIDEO | CAROUSEL_ALBUM | REELS (Graph API's media_type/media_product_type)
+  thumbnailUrl?: string;
+  permalink?: string;
+  timestamp: string;
+}
+
+/** Recent posts for the "scope this rule to one post" picker. */
+export async function listRecentMedia(userId: string, accessToken: string, limit = 25): Promise<RecentMedia[]> {
+  const res = await apiGet<{ data: Array<{
+    id: string; caption?: string; media_type: string; media_product_type?: string;
+    thumbnail_url?: string; media_url?: string; permalink?: string; timestamp: string;
+  }> }>(`/${userId}/media`, accessToken, {
+    fields: "id,caption,media_type,media_product_type,thumbnail_url,media_url,permalink,timestamp",
+    limit: String(limit),
+  });
+  return res.data.map((m) => ({
+    id: m.id,
+    caption: m.caption,
+    mediaType: m.media_product_type === "REELS" ? "REELS" : m.media_type,
+    thumbnailUrl: m.thumbnail_url ?? m.media_url,
+    permalink: m.permalink,
+    timestamp: m.timestamp,
+  }));
+}

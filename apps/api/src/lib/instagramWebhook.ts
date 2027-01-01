@@ -76,3 +76,25 @@ export function keywordMatches(commentText: string, keyword: string): boolean {
   if (!keyword.trim()) return false;
   return commentText.toLowerCase().includes(keyword.toLowerCase());
 }
+
+export interface MatchableRule {
+  id: string;
+  keyword: string;
+  mediaId: string | null;
+}
+
+/**
+ * Picks which rule fires for a comment. A rule scoped to this exact post
+ * (mediaId set) always wins over an account-wide rule (mediaId null) with a
+ * matching keyword -- the more specific rule is the one the user meant.
+ * A rule scoped to a *different* post than this comment never matches at
+ * all, regardless of keyword.
+ */
+export function selectMatchingRule<T extends MatchableRule>(rules: T[], event: CommentEvent): T | undefined {
+  const candidates = rules.filter((r) => {
+    if (!keywordMatches(event.text, r.keyword)) return false;
+    if (r.mediaId && r.mediaId !== event.mediaId) return false;
+    return true;
+  });
+  return candidates.find((r) => r.mediaId !== null) ?? candidates[0];
+}

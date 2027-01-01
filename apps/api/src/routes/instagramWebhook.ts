@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { Redis } from "ioredis";
 import { prisma } from "../lib/prisma.js";
-import { verifyWebhookSignature, parseCommentEvents, keywordMatches, type CommentEvent } from "../lib/instagramWebhook.js";
+import { verifyWebhookSignature, parseCommentEvents, selectMatchingRule, type CommentEvent } from "../lib/instagramWebhook.js";
 import { getCredentials, sendPrivateReply, replyToComment } from "../adapters/instagram.js";
 
 const redis = new Redis(process.env.REDIS_URL!, { lazyConnect: true });
@@ -68,7 +68,7 @@ async function processCommentEvent(event: CommentEvent): Promise<void> {
   if (event.fromUserId === event.igAccountId) return; // don't react to our own comments (e.g. first-comment automation)
 
   const rules = await prisma.autoReplyRule.findMany({ where: { accountId: account.id, enabled: true } });
-  const rule = rules.find((r) => keywordMatches(event.text, r.keyword));
+  const rule = selectMatchingRule(rules, event);
   if (!rule) return;
 
   const { accessToken, userId } = getCredentials(account);

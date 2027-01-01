@@ -19,6 +19,30 @@ interface Account {
   avatarUrl: string | null;
 }
 
+function AccountAvatar({ account, size }: { account: Account; size: number }) {
+  if (account.avatarUrl) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={account.avatarUrl}
+        alt={account.displayName}
+        width={size}
+        height={size}
+        className="rounded-full object-cover flex-shrink-0"
+        style={{ width: size, height: size }}
+      />
+    );
+  }
+  return (
+    <div
+      className="rounded-full flex items-center justify-center font-bold text-white flex-shrink-0"
+      style={{ width: size, height: size, fontSize: size * 0.45, backgroundColor: "#e1306c" }}
+    >
+      {account.displayName[0]?.toUpperCase()}
+    </div>
+  );
+}
+
 export default function AutomationsPage() {
   const { error: toastError } = useToast();
   const [accounts, setAccounts] = useState<Account[] | null>(null);
@@ -70,19 +94,28 @@ export default function AutomationsPage() {
                   <button
                     key={a.id}
                     onClick={() => setSelectedId(a.id)}
-                    className="text-sm font-medium px-3 py-1.5 rounded-lg"
+                    className="flex items-center gap-2 text-sm font-medium px-3 py-1.5 rounded-lg"
                     style={{
                       backgroundColor: a.id === selectedId ? ACCENT : "#151515",
                       color: a.id === selectedId ? "#fff" : MUTED,
                       border: `1px solid ${a.id === selectedId ? ACCENT : BORDER}`,
                     }}
                   >
+                    <AccountAvatar account={a} size={20} />
                     @{a.displayName}
                   </button>
                 ))}
               </div>
             )}
-            {selected && <AutoReplyRulesPanel accountId={selected.id} accountName={selected.displayName} />}
+            {selected && (
+              <>
+                <div className="flex items-center gap-2.5 mb-4">
+                  <AccountAvatar account={selected} size={32} />
+                  <p className="text-sm font-semibold" style={{ color: TEXT }}>@{selected.displayName}</p>
+                </div>
+                <AutoReplyRulesPanel accountId={selected.id} accountName={selected.displayName} />
+              </>
+            )}
           </div>
         )}
       </div>
