@@ -15,6 +15,7 @@ import { downloadAndStoreAvatar } from "../lib/avatarStore.js";
 import { getGBPProfilePhoto, listGBPLocations } from "../adapters/googlebusiness.js";
 import { encryptTikTokCredentials } from "../adapters/tiktok.js";
 import { isSsrfBlocked } from "../lib/ssrf.js";
+import { subscribeToWebhookFields } from "../adapters/instagram.js";
 
 async function getUserWorkspaceId(userId: string): Promise<string | null> {
   const u = await prisma.user.findUnique({
@@ -407,6 +408,17 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       create: { platform: "instagram", displayName, credentials, avatarUrl, expiresAt, userId, ...(workspaceId ? { workspaceId } : {}) },
       update: { credentials, avatarUrl, expiresAt },
     });
+
+    // Best-effort: registering the webhook URL in the Meta dashboard doesn't
+    // make any account's events flow -- each one has to opt in separately,
+    // or its comments never reach /webhooks/instagram at all. Never block
+    // the connect flow on this; the account still works for posting either way.
+    try {
+      await subscribeToWebhookFields(igUserId, longToken);
+      console.log(`[instagram oauth] subscribed @${displayName} to comment webhooks`);
+    } catch (err) {
+      console.warn(`[instagram oauth] webhook subscription failed for @${displayName} (auto-DM rules won't fire until this succeeds):`, err);
+    }
 
     console.log(`[instagram oauth] connected @${displayName} → user ${userId}`);
     return reply.redirect(buildRedirect(redirectBase, { connected: "instagram" }));

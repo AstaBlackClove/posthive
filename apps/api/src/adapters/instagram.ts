@@ -477,6 +477,17 @@ export interface RecentMedia {
   timestamp: string;
 }
 
+/**
+ * Registering a webhook URL in the Meta dashboard is account-agnostic -- it
+ * doesn't make any one Instagram account's events start flowing. Each
+ * professional account must separately opt in via this call, or its
+ * comments never reach the webhook at all, even with everything else set
+ * up correctly. https://developers.facebook.com/docs/instagram-platform/webhooks/setup
+ */
+export async function subscribeToWebhookFields(userId: string, accessToken: string, fields = "comments"): Promise<void> {
+  await apiPost<{ success: boolean }>(`/${userId}/subscribed_apps`, accessToken, { subscribed_fields: fields });
+}
+
 /** Recent posts for the "scope this rule to one post" picker. */
 export async function listRecentMedia(userId: string, accessToken: string, limit = 25): Promise<RecentMedia[]> {
   const res = await apiGet<{ data: Array<{
