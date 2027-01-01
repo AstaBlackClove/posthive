@@ -480,8 +480,8 @@ export default function RootPage() {
   const [billingInterval, setBillingInterval] = useState<"monthly" | "yearly">("monthly");
   useScrollReveal();
   const ctaHref = user ? "/compose" : "/register";
-  const ctaLabel = user ? "Go to scheduler" : "Get started free";
-  const navCtaLabel = user ? "Go to scheduler" : "Get started free";
+  const ctaLabel = user ? "Go to scheduler" : "Start your 14-day free trial";
+  const navCtaLabel = user ? "Go to scheduler" : "Start free trial";
   const publicStats = usePublicStats();
 
   const [cardIdx, setCardIdx] = useState([0, 0, 0, 0]);
@@ -2522,19 +2522,6 @@ export default function RootPage() {
                 ))}
               </div>
             </div>
-
-            <p
-              className="mono"
-              style={{
-                textAlign: "center",
-                marginTop: 28,
-                fontSize: 12,
-                color: "#555",
-              }}
-            >
-              * The 100/mo cap and no-link restriction are X API limitations,
-              not Posthive limitations.
-            </p>
           </div>
 
           <style>{`
@@ -2844,31 +2831,6 @@ export default function RootPage() {
             </div>
           </div>
 
-          <style>{`
-            .ph-cta-panel { text-align: center; padding: 64px 48px; }
-            .ph-cta-icons {
-              display: flex; justify-content: center; flex-wrap: wrap;
-              gap: 8px; margin-bottom: 30px;
-            }
-            .ph-cta-icon {
-              width: 36px; height: 36px; border-radius: 10px;
-              background: #141420; border: 1px solid #23233a;
-              display: flex; align-items: center; justify-content: center;
-            }
-            .ph-cta-reassure {
-              display: flex; justify-content: center; flex-wrap: wrap;
-              gap: 10px 22px; margin-top: 28px;
-            }
-            .ph-cta-reassure-item {
-              display: inline-flex; align-items: center; gap: 7px;
-              font-size: 13px; color: #8f8f8f;
-            }
-            @media (max-width: 640px) {
-              .ph-cta-panel { padding: 44px 22px; }
-              .ph-cta-icon { width: 30px; height: 30px; border-radius: 8px; }
-              .ph-cta-reassure { gap: 8px 16px; }
-            }
-          `}</style>
         </section>
 
         {/* ── FOOTER ── */}

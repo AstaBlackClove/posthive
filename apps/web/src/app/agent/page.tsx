@@ -177,7 +177,10 @@ export default function AgentPage() {
 
 
         .ag-wrap { max-width: 1200px; margin: 0 auto; padding: 0 clamp(20px,5vw,72px); }
-        .ag-section { padding: clamp(64px,8vw,104px) 0; }
+        /* Longhand so this never competes with .ag-wrap's own left/right padding
+   (equal specificity, later in source -- a shorthand here would win and
+   zero the side padding on every section that carries both classes). */
+        .ag-section { padding-top: clamp(64px,8vw,104px); padding-bottom: clamp(64px,8vw,104px); }
 
         .ag-h1 {
           font-family: var(--font-caprasimo), system-ui, sans-serif; font-weight: 400;

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { NavBar, PLATFORMS_NAV } from "../../components/LandingNav";
+import { LandingFooter } from "../../components/LandingFooter";
+import { MarketingStyles } from "../../components/MarketingStyles";
 import { PlatformIcon } from "../../components/PlatformIcon";
 import { agentToolIcon } from "../../lib/agentTools";
 import { INCLUDED_IN_ALL, PLANS } from "../../lib/planCards";
@@ -80,7 +82,7 @@ const faqSchema = {
 export default function PricingPage() {
   const { user } = useAuth();
   const ctaHref = user ? "/compose" : "/register";
-  const navCtaLabel = user ? "Go to scheduler" : "Get started free";
+  const navCtaLabel = user ? "Go to scheduler" : "Start free trial";
   const [isIndia, setIsIndia] = useState(false);
   const [billingInterval, setBillingInterval] = useState<"monthly" | "yearly">("monthly");
   const [openFaq, setOpenFaq] = useState<number | null>(null);
@@ -101,6 +103,7 @@ export default function PricingPage() {
   return (
     <div className="mkt" style={{ background: "#0a0a0a", minHeight: "100vh", color: "#ededed", fontFamily: "var(--font-figtree), system-ui, sans-serif" }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <MarketingStyles />
       <NavBar user={!!user} ctaHref={ctaHref} navCtaLabel={navCtaLabel} />
 
       <div style={{ maxWidth: 1100, margin: "0 auto", padding: "120px 24px 100px" }}>
@@ -450,24 +453,43 @@ export default function PricingPage() {
         </div>
 
         {/* Bottom CTA */}
-        <div style={{ textAlign: "center" }}>
-          <p style={{ fontSize: 14, color: "#444", marginBottom: 16 }}>
-            Open-source · Self-hostable · AGPL-3.0
+        <div className="ph-glow-panel ph-cta-panel">
+          <div className="ph-cta-icons">
+            {PLATFORMS_NAV.map((p) => (
+              <span key={p.platform} className="ph-cta-icon">
+                <PlatformIcon platform={p.platform} size={18} />
+              </span>
+            ))}
+          </div>
+
+          <h2 style={{ fontSize: "clamp(28px, 4vw, 42px)", fontWeight: 800, letterSpacing: "-0.03em", color: "#f4f4f4", margin: "0 0 16px", lineHeight: 1.1 }}>
+            Ready to pick a plan?
+            <br />
+            <span style={{ color: "#8b8b8b" }}>Start free, upgrade when you need to.</span>
+          </h2>
+
+          <p style={{ fontSize: 16, color: "#9a9a9a", lineHeight: 1.6, margin: "0 auto 30px", maxWidth: 480 }}>
+            Every plan includes all {PLATFORMS_NAV.length} platforms and the MCP server for AI agents.
           </p>
-          <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-            <Link href="/register" style={{
-              background: "#fff", color: "#0a0a0a", padding: "12px 28px",
-              borderRadius: 10, fontSize: 15, fontWeight: 700, textDecoration: "none",
-            }}>
-              Start free trial
+
+          <div style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap" }}>
+            <Link href={ctaHref} className="ph-btn-primary" style={{ fontSize: 16, padding: "15px 30px" }}>
+              Start your 14-day free trial
             </Link>
-            <Link href="/docs" style={{
-              background: "transparent", color: "#888", padding: "12px 28px",
-              borderRadius: 10, fontSize: 15, fontWeight: 600, textDecoration: "none",
-              border: "1px solid #2a2a2a",
-            }}>
+            <Link href="/docs" className="ph-btn-secondary" style={{ fontSize: 16, padding: "15px 30px" }}>
               Read the docs
             </Link>
+          </div>
+
+          <div className="ph-cta-reassure">
+            {["14-day free trial", "No credit card", "Cancel anytime", "Self-hostable (AGPL-3.0)"].map((item) => (
+              <span key={item} className="ph-cta-reassure-item">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#34d399" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M20 6L9 17l-5-5" />
+                </svg>
+                {item}
+              </span>
+            ))}
           </div>
         </div>
       </div>
@@ -484,6 +506,8 @@ export default function PricingPage() {
           .pricing-included-grid { grid-template-columns: 1fr; }
         }
       `}</style>
+
+      <LandingFooter />
     </div>
   );
 }

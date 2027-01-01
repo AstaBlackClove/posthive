@@ -39,6 +39,32 @@ export function MarketingStyles() {
         border: 1px solid transparent;
       }
       @media (max-width: 900px) { .ph-glow-panel { padding: 36px 24px; border-radius: 22px; } }
+
+      /* The closing CTA panel: a .ph-glow-panel plus a platform-icon row and a
+         reassurance strip. Was landing-only; /pricing reuses it as-is. */
+      .ph-cta-panel { text-align: center; padding: 64px 48px; }
+      .ph-cta-icons {
+        display: flex; justify-content: center; flex-wrap: wrap;
+        gap: 8px; margin-bottom: 30px;
+      }
+      .ph-cta-icon {
+        width: 36px; height: 36px; border-radius: 10px;
+        background: #141420; border: 1px solid #23233a;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .ph-cta-reassure {
+        display: flex; justify-content: center; flex-wrap: wrap;
+        gap: 10px 22px; margin-top: 28px;
+      }
+      .ph-cta-reassure-item {
+        display: inline-flex; align-items: center; gap: 7px;
+        font-size: 13px; color: #8f8f8f;
+      }
+      @media (max-width: 640px) {
+        .ph-cta-panel { padding: 44px 22px; }
+        .ph-cta-icon { width: 30px; height: 30px; border-radius: 8px; }
+        .ph-cta-reassure { gap: 8px 16px; }
+      }
     `}</style>
   );
 }

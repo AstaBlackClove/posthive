@@ -10,7 +10,7 @@ export function MarketingNavBar() {
       user={!!user}
       loading={loading}
       ctaHref={user ? "/compose" : "/register"}
-      navCtaLabel={user ? "Go to app" : "Get started free"}
+      navCtaLabel={user ? "Go to app" : "Start free trial"}
     />
   );
 }

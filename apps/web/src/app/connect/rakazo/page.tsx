@@ -246,7 +246,7 @@ export default function ConnectRakazoPage() {
                   display: "inline-block", fontSize: 14, fontWeight: 700, padding: "12px 22px",
                   borderRadius: 9, background: "#ffffff", color: "#0a0a0a", textDecoration: "none",
                 }}>
-                  Get started free
+                  Start your 14-day free trial
                 </Link>
                 <a href="https://rakazo.com/integrations/" target="_blank" rel="noopener noreferrer" style={{
                   display: "inline-block", fontSize: 14, fontWeight: 700, padding: "12px 22px",
@@ -343,7 +343,7 @@ Every weekday at 9am, draft 1 post about [topic] for [platforms] and leave it as
               display: "inline-block", fontSize: 14.5, fontWeight: 700, padding: "13px 28px",
               borderRadius: 10, background: "#ffffff", color: "#0a0a0a", textDecoration: "none",
             }}>
-              Get started free
+              Start your 14-day free trial
             </Link>
           </div>
         </main>

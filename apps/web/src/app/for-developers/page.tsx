@@ -108,7 +108,7 @@ export default function ForDevelopersPage() {
         }
       `}</style>
 
-      <NavBar user={false} ctaHref="/register" navCtaLabel="Get started free" />
+      <NavBar user={false} ctaHref="/register" navCtaLabel="Start free trial" />
 
       {/* ── Hero ── */}
       <section style={{ padding: "120px 24px 80px", textAlign: "center" }}>

@@ -2783,7 +2783,7 @@ export default async function FeaturePage({
                 border: `1px solid ${accent}`,
               }}
             >
-              Get started free
+              Start your 14-day free trial
             </Link>
             <Link
               href="/pricing"
