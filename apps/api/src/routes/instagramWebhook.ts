@@ -51,8 +51,10 @@ export async function instagramWebhookRoutes(app: FastifyInstance): Promise<void
 }
 
 async function processCommentEvent(event: CommentEvent): Promise<void> {
+  console.log(`[ig-webhook] comment ${event.commentId} on media ${event.mediaId ?? "?"}: "${event.text}"`);
+
   const isNew = await redis.set(`ig-webhook:comment:${event.commentId}`, "1", "EX", DEDUP_TTL_SECONDS, "NX");
-  if (!isNew) return; // already handled this exact comment (a Meta retry)
+  if (!isNew) { console.log(`[ig-webhook] ${event.commentId}: already processed (Meta retry) -- skipped`); return; }
 
   // shortcut: decrypts every connected Instagram account to find the one this
   // comment belongs to, since the IG business account id lives inside the
@@ -63,30 +65,34 @@ async function processCommentEvent(event: CommentEvent): Promise<void> {
   const account = candidates.find((a) => {
     try { return getCredentials(a).userId === event.igAccountId; } catch { return false; }
   });
-  if (!account) return; // comment on an IG account we don't have connected
+  if (!account) { console.log(`[ig-webhook] ${event.commentId}: IG account ${event.igAccountId} isn't connected here -- skipped`); return; }
 
-  if (event.fromUserId === event.igAccountId) return; // don't react to our own comments (e.g. first-comment automation)
+  if (event.fromUserId === event.igAccountId) { console.log(`[ig-webhook] ${event.commentId}: that's our own comment -- skipped`); return; }
 
   const rules = await prisma.autoReplyRule.findMany({ where: { accountId: account.id, enabled: true } });
   const rule = selectMatchingRule(rules, event);
-  if (!rule) return;
+  if (!rule) { console.log(`[ig-webhook] ${event.commentId}: no enabled rule matched ("${event.text}" against ${rules.length} rule(s)) -- skipped`); return; }
 
+  console.log(`[ig-webhook] ${event.commentId}: matched rule "${rule.keyword}" (${account.displayName})`);
   const { accessToken, userId } = getCredentials(account);
 
   if (rule.dmEnabled) {
     try {
       await sendPrivateReply(userId, accessToken, event.commentId, rule.dmMessage);
       await logEvent(rule.id, event.commentId, "sent");
+      console.log(`[ig-webhook] ${event.commentId}: DM sent to commenter ${event.fromUserId}`);
     } catch (err) {
       await logEvent(rule.id, event.commentId, "failed", err);
+      console.error(`[ig-webhook] ${event.commentId}: DM failed --`, err);
     }
   }
 
   if (rule.replyEnabled && rule.replyMessage) {
     try {
       await replyToComment(accessToken, event.commentId, rule.replyMessage);
+      console.log(`[ig-webhook] ${event.commentId}: public reply posted`);
     } catch (err) {
-      console.error(`[ig-webhook] comment reply failed for rule ${rule.id}:`, err);
+      console.error(`[ig-webhook] ${event.commentId}: comment reply failed --`, err);
     }
   }
 }
