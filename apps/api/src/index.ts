@@ -66,6 +66,7 @@ import { mediaRoutes } from "./routes/media.js";
 import { storageRoutes } from "./routes/storage.js";
 import { accountGroupRoutes } from "./routes/accountGroups.js";
 import { instagramWebhookRoutes } from "./routes/instagramWebhook.js";
+import { autoReplyRuleRoutes } from "./routes/autoReplyRules.js";
 import { withAuth } from "./lib/auth/withAuth.js";
 import type { StorageAdapter } from "./lib/storage.js";
 
@@ -192,6 +193,7 @@ async function main() {
   await app.register(publicApiRoutes, { storage });
   await app.register(mcpRoutes);
   await app.register(instagramWebhookRoutes);
+  await app.register(autoReplyRuleRoutes);
   await app.register(publicReviewRoutes);
   await app.register(oauthRoutes);
   await app.register(analyticsRoutes);

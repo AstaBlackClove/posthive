@@ -7,6 +7,7 @@ import { PlatformIcon } from "../../components/PlatformIcon";
 import { useToast } from "../../components/Toast";
 import { useAuth } from "../../context/AuthContext";
 import { TIKTOK_REVIEW_PENDING } from "../../lib/platformFlags";
+import { AutoReplyRulesModal } from "../../components/AutoReplyRulesModal";
 
 // Module-level sets persist across re-mounts — prevents duplicate toasts/modals on navigation.
 const _handledDiscordGuilds = new Set<string>();
@@ -134,6 +135,7 @@ function ConnectedAccountRow({ account, onDisconnect, disconnecting, postsThisMo
   isAdmin?: boolean;
 }) {
   const [refreshing, setRefreshing] = useState(false);
+  const [autoReplyOpen, setAutoReplyOpen] = useState(false);
   // Short-lived fallback tokens bypass the normal auto-refresh path
   const isShortLived = account.shortLivedFallback === true;
   const shortLivedExpired = isShortLived && account.expiresAt != null && new Date(account.expiresAt).getTime() < Date.now();
@@ -200,6 +202,23 @@ function ConnectedAccountRow({ account, onDisconnect, disconnecting, postsThisMo
             )}
           </p>
         </div>
+        {account.platform === "instagram" && (
+          <>
+            <button
+              onClick={() => setAutoReplyOpen(true)}
+              title="Auto-DM and auto-reply on comment keyword"
+              className="text-xs font-medium transition-colors disabled:opacity-50 px-2.5 py-1.5 rounded-lg hover:opacity-80"
+              style={{ color: "#9ba2ee", border: `1px solid #2a2a4a` }}>
+              Auto-DM
+            </button>
+            <AutoReplyRulesModal
+              open={autoReplyOpen}
+              onClose={() => setAutoReplyOpen(false)}
+              accountId={account.id}
+              accountName={account.displayName}
+            />
+          </>
+        )}
         {PROFILE_REFRESH_PLATFORMS.has(account.platform) && (
           <button
             onClick={refreshProfile}
