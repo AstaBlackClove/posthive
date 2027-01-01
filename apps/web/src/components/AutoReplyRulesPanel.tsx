@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Modal } from "./Modal";
 import { apiFetch } from "../lib/api";
 import { useToast } from "./Toast";
 
@@ -116,21 +115,19 @@ function RuleForm({
   );
 }
 
-export function AutoReplyRulesModal({ open, onClose, accountId, accountName }: {
-  open: boolean;
-  onClose: () => void;
-  accountId: string;
-  accountName: string;
-}) {
+/**
+ * The rule list + add/edit form for one Instagram account. Plain content,
+ * no Modal wrapper, so a page can lay it out however it wants.
+ */
+export function AutoReplyRulesPanel({ accountId, accountName }: { accountId: string; accountName: string }) {
   const { success, error: toastError } = useToast();
   const [rules, setRules] = useState<AutoReplyRule[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (!open) return;
     setLoading(true);
     apiFetch<AutoReplyRule[]>(`/accounts/${accountId}/auto-reply-rules`)
       .then(setRules)
@@ -139,7 +136,7 @@ export function AutoReplyRulesModal({ open, onClose, accountId, accountName }: {
     setAdding(false);
     setEditingId(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, accountId]);
+  }, [accountId]);
 
   async function createRule(data: { keyword: string; dmEnabled: boolean; dmMessage: string; replyEnabled: boolean; replyMessage: string | null }) {
     setSaving(true);
@@ -181,82 +178,76 @@ export function AutoReplyRulesModal({ open, onClose, accountId, accountName }: {
   }
 
   return (
-    <Modal open={open} onClose={onClose} maxWidth={560}>
-      <div className="p-5 max-h-[80vh] overflow-y-auto">
-        <div className="flex items-center justify-between mb-1">
-          <h2 className="text-sm font-semibold" style={{ color: TEXT }}>Auto-DM & comment reply</h2>
-          <button onClick={onClose} style={{ color: MUTED }} className="text-sm">✕</button>
-        </div>
-        <p className="text-xs mb-4" style={{ color: MUTED }}>
-          For @{accountName}. When a comment contains a keyword below, Posthive can DM the
-          commenter privately and/or reply to the comment. Nothing fires until you turn it on,
-          and nothing fires at all until the Instagram permission for this is approved.
-        </p>
+    <div>
+      <p className="text-xs mb-4" style={{ color: MUTED }}>
+        For @{accountName}. When a comment contains a keyword below, Posthive can DM the
+        commenter privately and/or reply to the comment. Nothing fires until you turn it on,
+        and nothing fires at all until the Instagram permission for this is approved.
+      </p>
 
-        {loading ? (
-          <p className="text-sm" style={{ color: MUTED }}>Loading…</p>
-        ) : (
-          <div className="flex flex-col gap-3">
-            {rules.map((rule) =>
-              editingId === rule.id ? (
-                <RuleForm
-                  key={rule.id}
-                  initial={rule}
-                  saving={saving}
-                  onCancel={() => setEditingId(null)}
-                  onSave={(data) => updateRule(rule.id, data)}
-                />
-              ) : (
-                <div
-                  key={rule.id}
-                  className="rounded-xl p-3 flex items-start justify-between gap-3"
-                  style={{ backgroundColor: "#111111", border: `1px solid ${BORDER}`, opacity: rule.enabled ? 1 : 0.5 }}
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold truncate" style={{ color: TEXT }}>
-                      &ldquo;{rule.keyword}&rdquo;
-                    </p>
-                    <p className="text-xs mt-0.5" style={{ color: MUTED }}>
-                      {[rule.dmEnabled && "DM", rule.replyEnabled && "Comment reply"].filter(Boolean).join(" + ") || "No action set"}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1 flex-shrink-0">
-                    <button
-                      onClick={() => updateRule(rule.id, { enabled: !rule.enabled })}
-                      className="text-xs font-medium px-2 py-1 rounded-lg"
-                      style={{ color: rule.enabled ? "#4ade80" : MUTED, backgroundColor: BG, border: `1px solid ${BORDER}` }}
-                    >
-                      {rule.enabled ? "On" : "Off"}
-                    </button>
-                    <button onClick={() => setEditingId(rule.id)} className="text-xs font-medium px-2 py-1" style={{ color: MUTED }}>
-                      Edit
-                    </button>
-                    <button onClick={() => deleteRule(rule.id)} className="text-xs font-medium px-2 py-1" style={{ color: "#f87171" }}>
-                      Delete
-                    </button>
-                  </div>
-                </div>
-              )
-            )}
-
-            {adding ? (
-              <RuleForm saving={saving} onCancel={() => setAdding(false)} onSave={createRule} />
+      {loading ? (
+        <p className="text-sm" style={{ color: MUTED }}>Loading…</p>
+      ) : (
+        <div className="flex flex-col gap-3">
+          {rules.map((rule) =>
+            editingId === rule.id ? (
+              <RuleForm
+                key={rule.id}
+                initial={rule}
+                saving={saving}
+                onCancel={() => setEditingId(null)}
+                onSave={(data) => updateRule(rule.id, data)}
+              />
             ) : (
-              <button
-                onClick={() => setAdding(true)}
-                className="text-sm font-medium px-3 py-2 rounded-lg text-center"
-                style={{ backgroundColor: "#151515", color: "#9ba2ee", border: `1px dashed ${BORDER}` }}
+              <div
+                key={rule.id}
+                className="rounded-xl p-3 flex items-start justify-between gap-3"
+                style={{ backgroundColor: "#111111", border: `1px solid ${BORDER}`, opacity: rule.enabled ? 1 : 0.5 }}
               >
-                + Add a rule
-              </button>
-            )}
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold truncate" style={{ color: TEXT }}>
+                    &ldquo;{rule.keyword}&rdquo;
+                  </p>
+                  <p className="text-xs mt-0.5" style={{ color: MUTED }}>
+                    {[rule.dmEnabled && "DM", rule.replyEnabled && "Comment reply"].filter(Boolean).join(" + ") || "No action set"}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1 flex-shrink-0">
+                  <button
+                    onClick={() => updateRule(rule.id, { enabled: !rule.enabled })}
+                    className="text-xs font-medium px-2 py-1 rounded-lg"
+                    style={{ color: rule.enabled ? "#4ade80" : MUTED, backgroundColor: BG, border: `1px solid ${BORDER}` }}
+                  >
+                    {rule.enabled ? "On" : "Off"}
+                  </button>
+                  <button onClick={() => setEditingId(rule.id)} className="text-xs font-medium px-2 py-1" style={{ color: MUTED }}>
+                    Edit
+                  </button>
+                  <button onClick={() => deleteRule(rule.id)} className="text-xs font-medium px-2 py-1" style={{ color: "#f87171" }}>
+                    Delete
+                  </button>
+                </div>
+              </div>
+            )
+          )}
 
-            {!rules.length && !adding && (
-              <p className="text-sm text-center py-2" style={{ color: MUTED }}>No rules yet.</p>
-            )}
-          </div>
-        )}
-      </div>
-    </Modal>
+          {adding ? (
+            <RuleForm saving={saving} onCancel={() => setAdding(false)} onSave={createRule} />
+          ) : (
+            <button
+              onClick={() => setAdding(true)}
+              className="text-sm font-medium px-3 py-2 rounded-lg text-center"
+              style={{ backgroundColor: "#151515", color: "#9ba2ee", border: `1px dashed ${BORDER}` }}
+            >
+              + Add a rule
+            </button>
+          )}
+
+          {!rules.length && !adding && (
+            <p className="text-sm text-center py-2" style={{ color: MUTED }}>No rules yet.</p>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
