@@ -8,6 +8,7 @@
     "build": "tsc",
     "start": "node --max-old-space-size=640 dist/index.js",
     "typecheck": "tsc --noEmit",
+    "test": "tsx --test \"src/**/*.test.ts\"",
     "db:migrate": "prisma migrate dev",
     "db:generate": "prisma generate",
     "db:studio": "prisma studio"

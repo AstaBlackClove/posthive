@@ -2,8 +2,9 @@ import "./instrument.js";
 import * as Sentry from "@sentry/node";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import Fastify, { type FastifyError } from "fastify";
-import cors from "@fastify/cors";
+import Fastify, { type FastifyError, type FastifyRequest } from "fastify";
+import cors, { type FastifyCorsOptions } from "@fastify/cors";
+import { corsOptionsFor } from "./lib/cors.js";
 import cookie from "@fastify/cookie";
 import multipart from "@fastify/multipart";
 import staticFiles from "@fastify/static";
@@ -107,16 +108,9 @@ async function main() {
     process.env.WEB_URL,
   ].filter(Boolean) as string[];
 
-  await app.register(cors, {
-    origin: (origin, cb) => {
-      if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
-      cb(new Error("Not allowed by CORS"), false);
-    },
-    credentials: true,
-    // @fastify/cors v11 narrowed its default from GET,HEAD,PUT,PATCH,POST,DELETE
-    // to GET,HEAD,POST — set explicitly so cross-origin DELETE/PATCH/PUT keep working.
-    methods: ["GET", "HEAD", "PUT", "PATCH", "POST", "DELETE"],
-  });
+  type CorsCb = (err: Error | null, opts: FastifyCorsOptions) => void;
+  await app.register(cors, () => (req: FastifyRequest, cb: CorsCb) =>
+    cb(null, corsOptionsFor(req.url, req.headers.origin, allowedOrigins)));
   await app.register(helmet, {
     contentSecurityPolicy: false, // API — no HTML served here
     crossOriginResourcePolicy: { policy: "cross-origin" }, // allow media URLs from other origins
