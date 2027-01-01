@@ -170,6 +170,7 @@ model Account {
 
   targets      PostJobTarget[]
   groupMembers AccountGroupMember[]
+  autoReplyRules AutoReplyRule[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -635,4 +636,46 @@ model LifetimeStat {
   id             Int      @id @default(1)
   postsPublished Int      @default(0)
   updatedAt      DateTime @updatedAt
+}
+
+// A "when a comment contains X, DM and/or reply" rule for one connected account.
+// v1: Instagram only (the only platform with a private-reply API wired up).
+model AutoReplyRule {
+  id        String  @id @default(cuid())
+  accountId String
+  account   Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  keyword   String  // case-insensitive substring match against the comment text
+  enabled   Boolean @default(true)
+
+  dmEnabled     Boolean @default(true)
+  dmMessage     String
+
+  replyEnabled  Boolean @default(false)
+  replyMessage  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  events    AutoReplyEvent[]
+
+  @@index([accountId])
+}
+
+// One row per comment a rule fired (or tried to) on. Exists so a retried
+// webhook delivery can't double-DM the same commenter, and so a user can see
+// what actually happened.
+model AutoReplyEvent {
+  id        String   @id @default(cuid())
+  ruleId    String
+  rule      AutoReplyRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+
+  commentId String   // the IG comment id that triggered this
+  status    String   // "sent" | "failed"
+  error     String?
+
+  createdAt DateTime @default(now())
+
+  @@unique([ruleId, commentId])
+  @@index([commentId])
 }

@@ -65,6 +65,7 @@ import { libraryRoutes } from "./routes/library.js";
 import { mediaRoutes } from "./routes/media.js";
 import { storageRoutes } from "./routes/storage.js";
 import { accountGroupRoutes } from "./routes/accountGroups.js";
+import { instagramWebhookRoutes } from "./routes/instagramWebhook.js";
 import { withAuth } from "./lib/auth/withAuth.js";
 import type { StorageAdapter } from "./lib/storage.js";
 
@@ -153,6 +154,7 @@ async function main() {
     allowList: (req: import("fastify").FastifyRequest) =>
       req.url === "/health" ||
       req.url === "/billing/webhook" ||
+      req.url.startsWith("/webhooks/instagram") ||
       req.url.startsWith("/uploads/"),
   });
 
@@ -189,6 +191,7 @@ async function main() {
   await app.register(workspaceRoutes);
   await app.register(publicApiRoutes, { storage });
   await app.register(mcpRoutes);
+  await app.register(instagramWebhookRoutes);
   await app.register(publicReviewRoutes);
   await app.register(oauthRoutes);
   await app.register(analyticsRoutes);

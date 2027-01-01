@@ -11,14 +11,14 @@ const API = "https://graph.instagram.com/v27.0";
 let storageAdapter: StorageAdapter | null = null;
 export function setInstagramStorage(s: StorageAdapter): void { storageAdapter = s; }
 
-interface InstagramCredentials {
+export interface InstagramCredentials {
   accessToken: string;
   userId: string;
   expiresAt?: string;
   shortLivedFallback?: boolean; // true when long-lived exchange failed; token can't be refreshed
 }
 
-function getCredentials(account: Account): InstagramCredentials {
+export function getCredentials(account: Account): InstagramCredentials {
   return JSON.parse(decrypt(account.credentials)) as InstagramCredentials;
 }
 
@@ -420,3 +420,50 @@ export const instagramAdapter: PlatformAdapter = {
     };
   },
 };
+
+// ── Auto-reply (comment -> DM / comment reply) ──────────────────────────────
+// Reactive, webhook-driven — not part of PlatformAdapter, which is the
+// scheduled-publish job flow. Called from routes/instagramWebhook.ts.
+
+/**
+ * Sends a private-reply DM to whoever left a comment. Graph API convention
+ * for Instagram's messaging endpoints: nested objects are JSON-encoded as a
+ * single query-string value, so this fits apiPost's flat string-map shape
+ * without changing it.
+ *
+ * Meta's own limits: one message per comment, must be sent within 7 days of
+ * the comment. https://developers.facebook.com/docs/instagram-platform/private-replies/
+ */
+export async function sendPrivateReply(
+  igUserId: string,
+  accessToken: string,
+  commentId: string,
+  text: string,
+): Promise<{ recipientId: string; messageId: string }> {
+  const res = await apiPost<{ recipient_id: string; message_id: string }>(
+    `/${igUserId}/messages`,
+    accessToken,
+    {
+      recipient: JSON.stringify({ comment_id: commentId }),
+      message: JSON.stringify({ text }),
+    },
+  );
+  return { recipientId: res.recipient_id, messageId: res.message_id };
+}
+
+/**
+ * Public reply to a comment (not a DM). Docs confirm this path only for the
+ * older Facebook Login permission set (instagram_basic, instagram_manage_comments),
+ * not the instagram_business_* scopes this app requests via Instagram Login.
+ * createComment() above already calls POST /{id}/comments successfully on
+ * this same graph.instagram.com host with this same token family, so the
+ * sibling /{comment-id}/replies edge is the reasonable bet -- but unconfirmed
+ * for Instagram Login. Verify with a real comment before relying on it.
+ */
+export async function replyToComment(
+  accessToken: string,
+  commentId: string,
+  message: string,
+): Promise<{ id: string }> {
+  return apiPost<{ id: string }>(`/${commentId}/replies`, accessToken, { message });
+}
