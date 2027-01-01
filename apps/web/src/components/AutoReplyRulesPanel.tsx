@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { apiFetch } from "../lib/api";
 import { useToast } from "./Toast";
+import { Modal } from "./Modal";
 
 const BG = "#0a0a0a";
 const BORDER = "#2a2a2a";
@@ -37,7 +38,34 @@ const inputStyle: React.CSSProperties = {
   backgroundColor: "#151515", border: `1px solid ${BORDER}`, color: TEXT,
 };
 
-function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+/** A real switch, not a text button -- on/off should be readable at a glance. */
+function Switch({ checked, onChange, disabled }: { checked: boolean; onChange: () => void; disabled?: boolean }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={onChange}
+      disabled={disabled}
+      className="relative inline-flex items-center flex-shrink-0 disabled:opacity-40"
+      style={{
+        width: 38, height: 22, borderRadius: 999,
+        backgroundColor: checked ? "#4ade80" : "#2a2a2a",
+        transition: "background-color .15s",
+      }}
+    >
+      <span
+        style={{
+          position: "absolute", top: 2, left: checked ? 18 : 2,
+          width: 18, height: 18, borderRadius: "50%", backgroundColor: "#fff",
+          transition: "left .15s",
+        }}
+      />
+    </button>
+  );
+}
+
+function Checkbox({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
     <label className="flex items-center gap-2 cursor-pointer select-none" style={{ fontSize: 13, color: TEXT }}>
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="accent-indigo-500" />
@@ -150,29 +178,34 @@ function RuleForm({
   const canSave = keyword.trim() && (dmEnabled || replyEnabled) && (!dmEnabled || dmMessage.trim()) && (!replyEnabled || replyMessage.trim());
 
   return (
-    <div className="rounded-xl p-3.5 flex flex-col gap-3" style={{ backgroundColor: "#111111", border: `1px solid ${BORDER}` }}>
-      <div>
-        <label className="text-xs font-medium block mb-1" style={{ color: MUTED }}>
-          Applies to
-        </label>
-        <MediaPicker accountId={accountId} value={media} onChange={setMedia} />
+    <div className="rounded-xl p-4 flex flex-col gap-4" style={{ backgroundColor: "#111111", border: `1px solid #5b63d3` }}>
+      <div className="flex items-center gap-2" style={{ fontSize: 11, letterSpacing: ".06em", color: "#9ba2ee", textTransform: "uppercase", fontWeight: 600 }}>
+        1. When a comment says…
+      </div>
+      <input
+        value={keyword}
+        onChange={(e) => setKeyword(e.target.value)}
+        placeholder="e.g. CODE, price, link"
+        style={inputStyle}
+        maxLength={100}
+        autoFocus
+      />
+
+      <div className="flex items-center gap-2" style={{ fontSize: 11, letterSpacing: ".06em", color: "#9ba2ee", textTransform: "uppercase", fontWeight: 600 }}>
+        2. On which post
+      </div>
+      <MediaPicker accountId={accountId} value={media} onChange={setMedia} />
+      <p className="text-xs -mt-2" style={{ color: MUTED }}>
+        Leave as &ldquo;Any post&rdquo; to match comments everywhere on this account, or pick one post to
+        only react there.
+      </p>
+
+      <div className="flex items-center gap-2" style={{ fontSize: 11, letterSpacing: ".06em", color: "#9ba2ee", textTransform: "uppercase", fontWeight: 600 }}>
+        3. Then do this
       </div>
 
-      <div>
-        <label className="text-xs font-medium block mb-1" style={{ color: MUTED }}>
-          When a comment contains…
-        </label>
-        <input
-          value={keyword}
-          onChange={(e) => setKeyword(e.target.value)}
-          placeholder="e.g. CODE, price, link"
-          style={inputStyle}
-          maxLength={100}
-        />
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <Toggle checked={dmEnabled} onChange={setDmEnabled} label="Send a DM to the commenter" />
+      <div className="rounded-lg p-3 flex flex-col gap-2" style={{ backgroundColor: "#0a0a0a", border: `1px solid ${BORDER}` }}>
+        <Checkbox checked={dmEnabled} onChange={setDmEnabled} label="📩 Send a private DM to the commenter" />
         {dmEnabled && (
           <textarea
             value={dmMessage}
@@ -185,8 +218,8 @@ function RuleForm({
         )}
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <Toggle checked={replyEnabled} onChange={setReplyEnabled} label="Reply to the comment publicly" />
+      <div className="rounded-lg p-3 flex flex-col gap-2" style={{ backgroundColor: "#0a0a0a", border: `1px solid ${BORDER}` }}>
+        <Checkbox checked={replyEnabled} onChange={setReplyEnabled} label="💬 Reply to the comment publicly" />
         {replyEnabled && (
           <textarea
             value={replyMessage ?? ""}
@@ -199,11 +232,15 @@ function RuleForm({
         )}
       </div>
 
-      <div className="flex gap-2 justify-end">
+      {!dmEnabled && !replyEnabled && (
+        <p className="text-xs" style={{ color: "#f59e0b" }}>Turn on at least one action above.</p>
+      )}
+
+      <div className="flex gap-2 justify-end pt-1">
         <button
           onClick={onCancel}
           disabled={saving}
-          className="px-3 py-1.5 text-sm rounded-lg font-medium disabled:opacity-40"
+          className="px-3.5 py-1.5 text-sm rounded-lg font-medium disabled:opacity-40"
           style={{ backgroundColor: "#1a1a1a", color: MUTED, border: `1px solid ${BORDER}` }}
         >
           Cancel
@@ -211,13 +248,22 @@ function RuleForm({
         <button
           onClick={() => onSave({ keyword: keyword.trim(), dmEnabled, dmMessage: dmMessage.trim(), replyEnabled, replyMessage: replyEnabled ? replyMessage.trim() : null, mediaId: media?.id ?? null })}
           disabled={!canSave || saving}
-          className="px-3 py-1.5 text-sm rounded-lg font-semibold disabled:opacity-40"
+          className="px-3.5 py-1.5 text-sm rounded-lg font-semibold disabled:opacity-40"
           style={{ backgroundColor: "#5b63d3", color: "#fff" }}
         >
           {saving ? "Saving…" : "Save rule"}
         </button>
       </div>
     </div>
+  );
+}
+
+function ActionLine({ icon, text }: { icon: string; text: string }) {
+  return (
+    <p className="text-xs flex items-start gap-1.5" style={{ color: MUTED }}>
+      <span>{icon}</span>
+      <span className="truncate">{text}</span>
+    </p>
   );
 }
 
@@ -232,6 +278,9 @@ export function AutoReplyRulesPanel({ accountId, accountName }: { accountId: str
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [confirmToggle, setConfirmToggle] = useState<AutoReplyRule | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<AutoReplyRule | null>(null);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
 
   useEffect(() => {
     setLoading(true);
@@ -272,14 +321,33 @@ export function AutoReplyRulesPanel({ accountId, accountName }: { accountId: str
     } finally { setSaving(false); }
   }
 
-  async function deleteRule(id: string) {
-    if (!confirm("Delete this rule?")) return;
+  async function confirmToggleRule() {
+    if (!confirmToggle) return;
+    setTogglingId(confirmToggle.id);
     try {
-      await apiFetch(`/auto-reply-rules/${id}`, { method: "DELETE" });
-      setRules((r) => r.filter((x) => x.id !== id));
+      const updated = await apiFetch<AutoReplyRule>(`/auto-reply-rules/${confirmToggle.id}`, {
+        method: "PATCH", body: JSON.stringify({ enabled: !confirmToggle.enabled }),
+      });
+      setRules((r) => r.map((x) => (x.id === updated.id ? updated : x)));
+      success(updated.enabled ? "Rule turned on" : "Rule turned off");
+    } catch {
+      toastError("Couldn't update the rule");
+    } finally {
+      setTogglingId(null);
+      setConfirmToggle(null);
+    }
+  }
+
+  async function confirmDeleteRule() {
+    if (!confirmDelete) return;
+    try {
+      await apiFetch(`/auto-reply-rules/${confirmDelete.id}`, { method: "DELETE" });
+      setRules((r) => r.filter((x) => x.id !== confirmDelete.id));
       success("Rule deleted");
     } catch {
       toastError("Couldn't delete the rule");
+    } finally {
+      setConfirmDelete(null);
     }
   }
 
@@ -287,8 +355,8 @@ export function AutoReplyRulesPanel({ accountId, accountName }: { accountId: str
     <div>
       <p className="text-xs mb-4" style={{ color: MUTED }}>
         For @{accountName}. When a comment contains a keyword below, Posthive can DM the
-        commenter privately and/or reply to the comment. Nothing fires until you turn it on,
-        and nothing fires at all until the Instagram permission for this is approved.
+        commenter privately and/or reply to the comment. Nothing fires until the Instagram
+        permission for this is approved by Meta.
       </p>
 
       {loading ? (
@@ -308,37 +376,54 @@ export function AutoReplyRulesPanel({ accountId, accountName }: { accountId: str
             ) : (
               <div
                 key={rule.id}
-                className="rounded-xl p-3 flex items-start justify-between gap-3"
-                style={{ backgroundColor: "#111111", border: `1px solid ${BORDER}`, opacity: rule.enabled ? 1 : 0.5 }}
+                className="rounded-xl p-3.5 flex flex-col gap-3"
+                style={{
+                  backgroundColor: "#111111",
+                  border: `1px solid ${rule.enabled ? "#14532d" : BORDER}`,
+                  opacity: rule.enabled ? 1 : 0.6,
+                }}
               >
-                <div className="min-w-0 flex items-start gap-2">
-                  {rule.mediaThumbnail && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={rule.mediaThumbnail} alt="" className="w-9 h-9 rounded object-cover flex-shrink-0 mt-0.5" />
-                  )}
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold truncate" style={{ color: TEXT }}>
-                      &ldquo;{rule.keyword}&rdquo;
-                    </p>
-                    <p className="text-xs mt-0.5 truncate" style={{ color: MUTED }}>
-                      {[rule.dmEnabled && "DM", rule.replyEnabled && "Comment reply"].filter(Boolean).join(" + ") || "No action set"}
-                      {" · "}
-                      {rule.mediaId ? `on "${(rule.mediaCaption ?? "that post").slice(0, 30)}"` : "on any post"}
-                    </p>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex items-start gap-2.5">
+                    {rule.mediaThumbnail ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={rule.mediaThumbnail} alt="" className="w-11 h-11 rounded-lg object-cover flex-shrink-0" />
+                    ) : (
+                      <div className="w-11 h-11 rounded-lg flex items-center justify-center flex-shrink-0 text-base" style={{ backgroundColor: BG, border: `1px solid ${BORDER}` }}>
+                        🌐
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold truncate" style={{ color: TEXT }}>
+                        When a comment says &ldquo;{rule.keyword}&rdquo;
+                      </p>
+                      <p className="text-xs mt-0.5 truncate" style={{ color: MUTED }}>
+                        {rule.mediaId ? `On: ${(rule.mediaCaption ?? "that post").slice(0, 36)}` : "On any post on this account"}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    <span className="text-xs font-medium" style={{ color: rule.enabled ? "#4ade80" : MUTED }}>
+                      {rule.enabled ? "On" : "Off"}
+                    </span>
+                    <Switch
+                      checked={rule.enabled}
+                      disabled={togglingId === rule.id}
+                      onChange={() => setConfirmToggle(rule)}
+                    />
                   </div>
                 </div>
-                <div className="flex items-center gap-1 flex-shrink-0">
-                  <button
-                    onClick={() => updateRule(rule.id, { enabled: !rule.enabled })}
-                    className="text-xs font-medium px-2 py-1 rounded-lg"
-                    style={{ color: rule.enabled ? "#4ade80" : MUTED, backgroundColor: BG, border: `1px solid ${BORDER}` }}
-                  >
-                    {rule.enabled ? "On" : "Off"}
-                  </button>
-                  <button onClick={() => setEditingId(rule.id)} className="text-xs font-medium px-2 py-1" style={{ color: MUTED }}>
+
+                <div className="pl-[54px] flex flex-col gap-0.5">
+                  {rule.dmEnabled && <ActionLine icon="📩" text={`DM: "${rule.dmMessage}"`} />}
+                  {rule.replyEnabled && rule.replyMessage && <ActionLine icon="💬" text={`Reply: "${rule.replyMessage}"`} />}
+                </div>
+
+                <div className="pl-[54px] flex gap-3">
+                  <button onClick={() => setEditingId(rule.id)} className="text-xs font-medium" style={{ color: "#9ba2ee" }}>
                     Edit
                   </button>
-                  <button onClick={() => deleteRule(rule.id)} className="text-xs font-medium px-2 py-1" style={{ color: "#f87171" }}>
+                  <button onClick={() => setConfirmDelete(rule)} className="text-xs font-medium" style={{ color: "#f87171" }}>
                     Delete
                   </button>
                 </div>
@@ -351,8 +436,8 @@ export function AutoReplyRulesPanel({ accountId, accountName }: { accountId: str
           ) : (
             <button
               onClick={() => setAdding(true)}
-              className="text-sm font-medium px-3 py-2 rounded-lg text-center"
-              style={{ backgroundColor: "#151515", color: "#9ba2ee", border: `1px dashed ${BORDER}` }}
+              className="text-sm font-semibold px-3 py-2.5 rounded-lg text-center"
+              style={{ backgroundColor: "#151515", color: "#9ba2ee", border: `1px dashed #5b63d3` }}
             >
               + Add a rule
             </button>
@@ -363,6 +448,75 @@ export function AutoReplyRulesPanel({ accountId, accountName }: { accountId: str
           )}
         </div>
       )}
+
+      {/* Confirm before flipping a rule on/off -- it changes what happens to real comments */}
+      <Modal open={!!confirmToggle} onClose={() => setConfirmToggle(null)} maxWidth={420}>
+        {confirmToggle && (
+          <div className="p-5">
+            <h2 className="text-sm font-semibold" style={{ color: TEXT }}>
+              {confirmToggle.enabled ? "Turn off this rule?" : "Turn on this rule?"}
+            </h2>
+            <p className="text-sm mt-2" style={{ color: MUTED }}>
+              {confirmToggle.enabled ? (
+                <>Comments matching &ldquo;{confirmToggle.keyword}&rdquo; will stop getting a DM{confirmToggle.replyEnabled ? " or reply" : ""}.</>
+              ) : (
+                <>
+                  Starting now, anyone who comments &ldquo;{confirmToggle.keyword}&rdquo;{" "}
+                  {confirmToggle.mediaId ? "on that post" : "on any post on this account"} will
+                  automatically get {confirmToggle.dmEnabled ? "a DM" : ""}
+                  {confirmToggle.dmEnabled && confirmToggle.replyEnabled ? " and " : ""}
+                  {confirmToggle.replyEnabled ? "a public reply" : ""}.
+                </>
+              )}
+            </p>
+            <div className="flex gap-2 mt-5 justify-end">
+              <button
+                onClick={() => setConfirmToggle(null)}
+                disabled={togglingId === confirmToggle.id}
+                className="px-3.5 py-1.5 text-sm rounded-xl font-medium disabled:opacity-40"
+                style={{ backgroundColor: "#1a1a1a", color: MUTED, border: `1px solid ${BORDER}` }}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={confirmToggleRule}
+                disabled={togglingId === confirmToggle.id}
+                className="px-3.5 py-1.5 text-sm rounded-xl font-semibold disabled:opacity-40"
+                style={{ backgroundColor: confirmToggle.enabled ? "#7f1d1d" : "#14532d", color: "#fff" }}
+              >
+                {togglingId === confirmToggle.id ? "…" : confirmToggle.enabled ? "Turn off" : "Turn on"}
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      <Modal open={!!confirmDelete} onClose={() => setConfirmDelete(null)} maxWidth={420}>
+        {confirmDelete && (
+          <div className="p-5">
+            <h2 className="text-sm font-semibold" style={{ color: TEXT }}>Delete this rule?</h2>
+            <p className="text-sm mt-2" style={{ color: MUTED }}>
+              The rule for &ldquo;{confirmDelete.keyword}&rdquo; will be gone. This can&apos;t be undone.
+            </p>
+            <div className="flex gap-2 mt-5 justify-end">
+              <button
+                onClick={() => setConfirmDelete(null)}
+                className="px-3.5 py-1.5 text-sm rounded-xl font-medium"
+                style={{ backgroundColor: "#1a1a1a", color: MUTED, border: `1px solid ${BORDER}` }}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={confirmDeleteRule}
+                className="px-3.5 py-1.5 text-sm rounded-xl font-semibold"
+                style={{ backgroundColor: "#7f1d1d", color: "#fff" }}
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }
