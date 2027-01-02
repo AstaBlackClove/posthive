@@ -10,6 +10,7 @@ export interface Plan {
   allowReels: boolean;                    // Instagram Reels & Stories
   allowOverrides: boolean;                // per-platform text/comment overrides
   allowClientApproval: boolean;            // shareable unauthenticated review link for drafts
+  allowAutoDm: boolean;                    // Instagram comment-keyword auto-DM (Pro & Team only)
   maxImagesPerPost: number;               // max carousel images per post
   allowTwitter: boolean;                  // X/Twitter posting (Pro & Team only)
   maxTwitterPostsPerMonth: number | null; // null = unlimited; 0 = blocked
@@ -33,6 +34,7 @@ export const PLANS: Record<PlanId, Plan> = {
     allowReels: true,
     allowOverrides: true,
     allowClientApproval: false,
+    allowAutoDm: false,
     maxImagesPerPost: 4,
     allowTwitter: false,
     maxTwitterPostsPerMonth: 0,
@@ -53,6 +55,7 @@ export const PLANS: Record<PlanId, Plan> = {
     allowReels: true,
     allowOverrides: true,
     allowClientApproval: false,
+    allowAutoDm: false,
     maxImagesPerPost: 4,
     allowTwitter: false,
     maxTwitterPostsPerMonth: 0,
@@ -73,6 +76,7 @@ export const PLANS: Record<PlanId, Plan> = {
     allowReels: true,
     allowOverrides: true,
     allowClientApproval: true,
+    allowAutoDm: true,
     maxImagesPerPost: 10,
     allowTwitter: true,
     maxTwitterPostsPerMonth: 100,
@@ -93,6 +97,7 @@ export const PLANS: Record<PlanId, Plan> = {
     allowReels: true,
     allowOverrides: true,
     allowClientApproval: true,
+    allowAutoDm: true,
     maxImagesPerPost: 10,
     allowTwitter: true,
     maxTwitterPostsPerMonth: 100,
@@ -113,6 +118,7 @@ export const PLANS: Record<PlanId, Plan> = {
     allowReels: false,
     allowOverrides: false,
     allowClientApproval: false,
+    allowAutoDm: false,
     maxImagesPerPost: 0,
     allowTwitter: false,
     maxTwitterPostsPerMonth: 0,

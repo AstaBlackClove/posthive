@@ -10,7 +10,7 @@ import type { PrismaClient } from "@prisma/client";
  * "seats"      — checks team member seat limit (Team plan only allows invites)
  * "clientApproval" — checks allowClientApproval flag (Pro/Team only)
  */
-export type PlanResource = "accounts" | "scheduling" | "reels" | "overrides" | "seats" | "libraries" | "libraryItems" | "mediaAssets" | "clientApproval";
+export type PlanResource = "accounts" | "scheduling" | "reels" | "overrides" | "seats" | "libraries" | "libraryItems" | "mediaAssets" | "clientApproval" | "autoDm";
 
 export interface PlanError {
   error: string;
@@ -136,6 +136,14 @@ export async function enforcePlan(
   if (resource === "clientApproval" && !plan.allowClientApproval) {
     return {
       error: `Client approval links are available on the Pro plan and above. Upgrade to unlock.`,
+      code: "PLAN_LIMIT",
+      upgradeRequired: true,
+    };
+  }
+
+  if (resource === "autoDm" && !plan.allowAutoDm) {
+    return {
+      error: `Instagram comment-keyword auto-DM is available on the Pro plan and above. Upgrade to unlock.`,
       code: "PLAN_LIMIT",
       upgradeRequired: true,
     };

@@ -9,6 +9,7 @@ import { checkTextLimits, formatTextLimitError } from "../lib/platformLimits.js"
 import { validatePlatformContent, validateStoredContent, type StoredContent } from "../lib/platformValidation.js";
 import { imageLimitError, enforcePlan } from "../lib/enforcePlan.js";
 import { findDeadMediaUrl } from "../lib/mediaFormat.js";
+import { getOwnedInstagramAccount, resolveMediaTarget, validateCreateRuleInput, MAX_MESSAGE_LENGTH, type CreateRuleInput } from "./autoReplyRules.js";
 
 // Checked on every request, not just at key creation: a key made on Pro must stop
 // working once the plan is cancelled, on hold, or downgraded.
@@ -716,5 +717,105 @@ export async function publicApiRoutes(
     const url = await storage.upload(buffer, mimeType);
     await prisma.upload.create({ data: { url, userId } });
     return reply.status(201).send({ url, type: "image" });
+  });
+
+  // GET /api/v1/accounts/:accountId/auto-reply-rules — Instagram comment-keyword auto-DM rules
+  app.get("/api/v1/accounts/:accountId/auto-reply-rules", { preHandler }, async (req, reply) => {
+    const { workspaceId } = req.apiKeyUser!;
+    const { accountId } = req.params as { accountId: string };
+    const account = await getOwnedInstagramAccount(accountId, workspaceId);
+    if (!account) return reply.status(404).send({ error: "Instagram account not found" });
+
+    const rules = await prisma.autoReplyRule.findMany({ where: { accountId }, orderBy: { createdAt: "asc" } });
+    return reply.send({ rules });
+  });
+
+  // POST /api/v1/accounts/:accountId/auto-reply-rules
+  app.post("/api/v1/accounts/:accountId/auto-reply-rules", { preHandler }, async (req, reply) => {
+    const { id: userId, workspaceId } = req.apiKeyUser!;
+    const { accountId } = req.params as { accountId: string };
+    const account = await getOwnedInstagramAccount(accountId, workspaceId);
+    if (!account) return reply.status(404).send({ error: "Instagram account not found" });
+
+    const planErr = await enforcePlan(userId, workspaceId, "autoDm");
+    if (planErr) return reply.status(403).send(planErr);
+
+    const body = req.body as CreateRuleInput;
+    const validated = validateCreateRuleInput(body);
+    if (!validated.ok) return reply.status(400).send({ error: validated.error });
+
+    const target = await resolveMediaTarget(account, body.mediaId);
+    if (!target.ok) return reply.status(400).send({ error: target.error });
+
+    const rule = await prisma.autoReplyRule.create({
+      data: {
+        accountId, keyword: validated.keyword, dmEnabled: validated.dmEnabled, dmMessage: validated.dmMessage,
+        replyEnabled: validated.replyEnabled, replyMessage: validated.replyMessage,
+        mediaId: target.mediaId, mediaCaption: target.mediaCaption, mediaThumbnail: target.mediaThumbnail,
+      },
+    });
+    return reply.status(201).send(rule);
+  });
+
+  // PATCH /api/v1/auto-reply-rules/:id
+  app.patch("/api/v1/auto-reply-rules/:id", { preHandler }, async (req, reply) => {
+    const { workspaceId } = req.apiKeyUser!;
+    const { id } = req.params as { id: string };
+    const existing = await prisma.autoReplyRule.findUnique({ where: { id }, include: { account: true } });
+    if (!existing || existing.account.workspaceId !== workspaceId) return reply.status(404).send({ error: "Rule not found" });
+
+    const body = req.body as Partial<{
+      keyword: string; enabled: boolean; dmEnabled: boolean; dmMessage: string;
+      replyEnabled: boolean; replyMessage: string | null; mediaId: string | null;
+    }>;
+
+    const data: Record<string, unknown> = {};
+    if (body.keyword !== undefined) {
+      const keyword = body.keyword.trim();
+      if (!keyword) return reply.status(400).send({ error: "keyword cannot be empty" });
+      if (keyword.length > 100) return reply.status(400).send({ error: "keyword is too long" });
+      data.keyword = keyword;
+    }
+    if (body.enabled !== undefined) data.enabled = body.enabled;
+    if (body.dmEnabled !== undefined) data.dmEnabled = body.dmEnabled;
+    if (body.dmMessage !== undefined) {
+      if (body.dmMessage.length > MAX_MESSAGE_LENGTH) return reply.status(400).send({ error: "dmMessage is too long" });
+      data.dmMessage = body.dmMessage.trim();
+    }
+    if (body.replyEnabled !== undefined) data.replyEnabled = body.replyEnabled;
+    if (body.replyMessage !== undefined) {
+      const replyMessage = body.replyMessage?.trim() || null;
+      if (replyMessage && replyMessage.length > MAX_MESSAGE_LENGTH) return reply.status(400).send({ error: "replyMessage is too long" });
+      data.replyMessage = replyMessage;
+    }
+    if (body.mediaId !== undefined) {
+      const target = await resolveMediaTarget(existing.account, body.mediaId);
+      if (!target.ok) return reply.status(400).send({ error: target.error });
+      data.mediaId = target.mediaId;
+      data.mediaCaption = target.mediaCaption;
+      data.mediaThumbnail = target.mediaThumbnail;
+    }
+
+    const dmEnabled = (data.dmEnabled as boolean | undefined) ?? existing.dmEnabled;
+    const replyEnabled = (data.replyEnabled as boolean | undefined) ?? existing.replyEnabled;
+    const dmMessage = (data.dmMessage as string | undefined) ?? existing.dmMessage;
+    const replyMessage = (data.replyMessage as string | null | undefined) ?? existing.replyMessage;
+    if (dmEnabled && !dmMessage) return reply.status(400).send({ error: "dmMessage is required when the DM action is on" });
+    if (replyEnabled && !replyMessage) return reply.status(400).send({ error: "replyMessage is required when the comment-reply action is on" });
+    if (!dmEnabled && !replyEnabled) return reply.status(400).send({ error: "Turn on at least one action (DM or comment reply)" });
+
+    const updated = await prisma.autoReplyRule.update({ where: { id }, data });
+    return reply.send(updated);
+  });
+
+  // DELETE /api/v1/auto-reply-rules/:id
+  app.delete("/api/v1/auto-reply-rules/:id", { preHandler }, async (req, reply) => {
+    const { workspaceId } = req.apiKeyUser!;
+    const { id } = req.params as { id: string };
+    const existing = await prisma.autoReplyRule.findUnique({ where: { id }, include: { account: true } });
+    if (!existing || existing.account.workspaceId !== workspaceId) return reply.status(404).send({ error: "Rule not found" });
+
+    await prisma.autoReplyRule.delete({ where: { id } });
+    return reply.status(204).send();
   });
 }

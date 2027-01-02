@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { prisma } from "./prisma.js";
-import { checkMediaStorageQuota } from "./enforcePlan.js";
+import { checkMediaStorageQuota, enforcePlan } from "./enforcePlan.js";
 
 test("checkMediaStorageQuota is a no-op when billing is disabled", async () => {
   const original = process.env.ENABLE_BILLING;
@@ -10,6 +10,28 @@ test("checkMediaStorageQuota is a no-op when billing is disabled", async () => {
     assert.equal(await checkMediaStorageQuota("ws1", 999_999_999_999), null);
   } finally {
     if (original !== undefined) process.env.ENABLE_BILLING = original;
+  }
+});
+
+test("enforcePlan blocks autoDm on Creator, allows it on Pro", async () => {
+  const originalEnabled = process.env.ENABLE_BILLING;
+  const originalFindUnique = prisma.workspace.findUnique;
+  process.env.ENABLE_BILLING = "true";
+
+  try {
+    // @ts-expect-error — test double, only the fields enforcePlan reads are implemented
+    prisma.workspace.findUnique = async () => ({ plan: "creator", planStatus: "active" });
+    const blocked = await enforcePlan("user1", "ws1", "autoDm");
+    assert.ok(blocked, "expected Creator plan to be blocked from auto-DM");
+    assert.equal(blocked?.code, "PLAN_LIMIT");
+
+    // @ts-expect-error — test double
+    prisma.workspace.findUnique = async () => ({ plan: "pro", planStatus: "active" });
+    const allowed = await enforcePlan("user1", "ws1", "autoDm");
+    assert.equal(allowed, null);
+  } finally {
+    process.env.ENABLE_BILLING = originalEnabled;
+    prisma.workspace.findUnique = originalFindUnique;
   }
 });
 

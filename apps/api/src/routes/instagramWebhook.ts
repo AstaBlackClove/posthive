@@ -3,6 +3,7 @@ import { Redis } from "ioredis";
 import { prisma } from "../lib/prisma.js";
 import { verifyWebhookSignature, parseCommentEvents, selectMatchingRule, type CommentEvent } from "../lib/instagramWebhook.js";
 import { getCredentials, sendPrivateReply, replyToComment } from "../adapters/instagram.js";
+import { enforcePlan } from "../lib/enforcePlan.js";
 
 const redis = new Redis(process.env.REDIS_URL!, { lazyConnect: true });
 
@@ -86,6 +87,14 @@ async function processCommentEvent(event: CommentEvent): Promise<void> {
     } catch { return false; }
   });
   if (!account) { console.log(`[ig-webhook] ${event.commentId}: IG account ${event.igAccountId} isn't connected here -- skipped`); return; }
+
+  // Re-checked on every event, not just at rule-creation time: a workspace
+  // that downgraded off Pro/Team, or whose payment failed/cancelled after the
+  // rule was made, must stop sending immediately, not just stop letting new
+  // rules be created.
+  if (!account.workspaceId) { console.log(`[ig-webhook] ${event.commentId}: account ${account.id} has no workspace -- skipped`); return; }
+  const planErr = await enforcePlan(account.userId, account.workspaceId, "autoDm");
+  if (planErr) { console.log(`[ig-webhook] ${event.commentId}: workspace ${account.workspaceId} can't use auto-DM (${planErr.code}) -- skipped`); return; }
 
   if (event.fromUserId === event.igAccountId) { console.log(`[ig-webhook] ${event.commentId}: that's our own comment -- skipped`); return; }
 

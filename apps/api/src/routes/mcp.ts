@@ -25,6 +25,7 @@ import { validateStoredContent, type StoredContent } from "../lib/platformValida
 import { imageLimitError, enforcePlan } from "../lib/enforcePlan.js";
 import { findDeadMediaUrl } from "../lib/mediaFormat.js";
 import { withApiKey, canUseApi } from "../lib/auth/withApiKey.js";
+import { getOwnedInstagramAccount, resolveMediaTarget, validateCreateRuleInput, MAX_MESSAGE_LENGTH, type CreateRuleInput } from "./autoReplyRules.js";
 
 async function withMcpGate(req: FastifyRequest, reply: FastifyReply): Promise<void> {
   const user = req.apiKeyUser!;
@@ -402,6 +403,102 @@ const TOOLS = [
       },
     },
     annotations: { title: "Create from Template", readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+  },
+  {
+    name: "list_auto_reply_rules",
+    description:
+      "List Instagram comment-keyword auto-DM rules for a connected Instagram account. " +
+      "When a commenter's text matches a rule's keyword, Posthive sends them a DM and/or replies to the comment. " +
+      "Use list_accounts to get the account_id.",
+    inputSchema: {
+      type: "object" as const,
+      properties: { account_id: { type: "string", description: "Instagram account ID from list_accounts." } },
+      required: ["account_id"],
+    },
+    outputSchema: {
+      type: "object" as const,
+      properties: {
+        rules: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              id: { type: "string" }, keyword: { type: "string" }, enabled: { type: "boolean" },
+              dmEnabled: { type: "boolean" }, dmMessage: { type: "string" },
+              replyEnabled: { type: "boolean" }, replyMessage: { type: ["string", "null"] },
+              mediaId: { type: ["string", "null"] }, createdAt: { type: "string" },
+            },
+          },
+        },
+      },
+    },
+    annotations: { title: "List Auto-DM Rules", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: "create_auto_reply_rule",
+    description:
+      "Create an Instagram comment-keyword auto-DM rule. When someone comments with text containing the keyword " +
+      "(case-insensitive substring match) on this account's posts, Posthive sends them a DM and/or replies to the comment. " +
+      "Requires the instagram_business_manage_messages permission to actually be approved for this app — creating the " +
+      "rule always works, but sends will fail until that permission is live. " +
+      "Set media_id to scope the rule to one specific post (from list_accounts's account, fetch via the Posthive UI) or leave it unset for account-wide.",
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        account_id: { type: "string", description: "Instagram account ID from list_accounts." },
+        keyword: { type: "string", description: "Substring to match against comment text, case-insensitive. Max 100 chars." },
+        dm_enabled: { type: "boolean", description: "Send a DM to the commenter when matched. Defaults to true." },
+        dm_message: { type: "string", description: `The DM text to send. Required when dm_enabled is true. Max ${MAX_MESSAGE_LENGTH} chars.` },
+        reply_enabled: { type: "boolean", description: "Also post a public reply to the comment when matched. Defaults to false." },
+        reply_message: { type: "string", description: `The public reply text. Required when reply_enabled is true. Max ${MAX_MESSAGE_LENGTH} chars.` },
+        media_id: { type: "string", description: "Scope this rule to one specific post's media ID instead of the whole account. Must be one of this account's recent posts." },
+      },
+      required: ["account_id", "keyword"],
+    },
+    outputSchema: {
+      type: "object" as const,
+      properties: {
+        id: { type: "string" }, keyword: { type: "string" }, dmEnabled: { type: "boolean" },
+        replyEnabled: { type: "boolean" }, mediaId: { type: ["string", "null"] },
+      },
+    },
+    annotations: { title: "Create Auto-DM Rule", readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: "update_auto_reply_rule",
+    description: "Update an existing Instagram auto-DM rule. Only the fields provided are changed.",
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        rule_id: { type: "string", description: "Rule ID from list_auto_reply_rules." },
+        keyword: { type: "string" },
+        enabled: { type: "boolean", description: "Turn the whole rule on or off." },
+        dm_enabled: { type: "boolean" },
+        dm_message: { type: "string" },
+        reply_enabled: { type: "boolean" },
+        reply_message: { type: "string" },
+      },
+      required: ["rule_id"],
+    },
+    outputSchema: {
+      type: "object" as const,
+      properties: { id: { type: "string" }, keyword: { type: "string" }, enabled: { type: "boolean" } },
+    },
+    annotations: { title: "Update Auto-DM Rule", readOnlyHint: false, destructiveHint: true, openWorldHint: false },
+  },
+  {
+    name: "delete_auto_reply_rule",
+    description: "Delete an Instagram auto-DM rule.",
+    inputSchema: {
+      type: "object" as const,
+      properties: { rule_id: { type: "string", description: "Rule ID from list_auto_reply_rules." } },
+      required: ["rule_id"],
+    },
+    outputSchema: {
+      type: "object" as const,
+      properties: { ok: { type: "boolean" }, deleted: { type: "string" } },
+    },
+    annotations: { title: "Delete Auto-DM Rule", readOnlyHint: false, destructiveHint: true, openWorldHint: false },
   },
 ];
 
@@ -842,6 +939,91 @@ async function handleTool(
           ? "Post created from template as DRAFT. Use approve_draft to schedule it."
           : "Post created from template and scheduled.",
       });
+    }
+
+    case "list_auto_reply_rules": {
+      const accountId = args.account_id as string;
+      const account = await getOwnedInstagramAccount(accountId, workspaceId);
+      if (!account) throw new Error("Instagram account not found");
+      const rules = await prisma.autoReplyRule.findMany({ where: { accountId }, orderBy: { createdAt: "asc" } });
+      return ok({ rules });
+    }
+
+    case "create_auto_reply_rule": {
+      const accountId = args.account_id as string;
+      const account = await getOwnedInstagramAccount(accountId, workspaceId);
+      if (!account) throw new Error("Instagram account not found");
+
+      const planErr = await enforcePlan(userId, workspaceId, "autoDm");
+      if (planErr) throw new Error(planErr.error);
+
+      const input: CreateRuleInput = {
+        keyword: args.keyword as string | undefined,
+        dmEnabled: args.dm_enabled as boolean | undefined,
+        dmMessage: args.dm_message as string | undefined,
+        replyEnabled: args.reply_enabled as boolean | undefined,
+        replyMessage: args.reply_message as string | null | undefined,
+        mediaId: args.media_id as string | null | undefined,
+      };
+      const validated = validateCreateRuleInput(input);
+      if (!validated.ok) throw new Error(validated.error);
+
+      const target = await resolveMediaTarget(account, input.mediaId);
+      if (!target.ok) throw new Error(target.error);
+
+      const rule = await prisma.autoReplyRule.create({
+        data: {
+          accountId, keyword: validated.keyword, dmEnabled: validated.dmEnabled, dmMessage: validated.dmMessage,
+          replyEnabled: validated.replyEnabled, replyMessage: validated.replyMessage,
+          mediaId: target.mediaId, mediaCaption: target.mediaCaption, mediaThumbnail: target.mediaThumbnail,
+        },
+      });
+      return ok(rule);
+    }
+
+    case "update_auto_reply_rule": {
+      const ruleId = args.rule_id as string;
+      const existing = await prisma.autoReplyRule.findUnique({ where: { id: ruleId }, include: { account: true } });
+      if (!existing || existing.account.workspaceId !== workspaceId) throw new Error("Rule not found");
+
+      const data: Record<string, unknown> = {};
+      if (args.keyword !== undefined) {
+        const keyword = (args.keyword as string).trim();
+        if (!keyword) throw new Error("keyword cannot be empty");
+        if (keyword.length > 100) throw new Error("keyword is too long");
+        data.keyword = keyword;
+      }
+      if (args.enabled !== undefined) data.enabled = args.enabled;
+      if (args.dm_enabled !== undefined) data.dmEnabled = args.dm_enabled;
+      if (args.dm_message !== undefined) {
+        if ((args.dm_message as string).length > MAX_MESSAGE_LENGTH) throw new Error("dm_message is too long");
+        data.dmMessage = (args.dm_message as string).trim();
+      }
+      if (args.reply_enabled !== undefined) data.replyEnabled = args.reply_enabled;
+      if (args.reply_message !== undefined) {
+        const replyMessage = (args.reply_message as string)?.trim() || null;
+        if (replyMessage && replyMessage.length > MAX_MESSAGE_LENGTH) throw new Error("reply_message is too long");
+        data.replyMessage = replyMessage;
+      }
+
+      const dmEnabled = (data.dmEnabled as boolean | undefined) ?? existing.dmEnabled;
+      const replyEnabled = (data.replyEnabled as boolean | undefined) ?? existing.replyEnabled;
+      const dmMessage = (data.dmMessage as string | undefined) ?? existing.dmMessage;
+      const replyMessage = (data.replyMessage as string | null | undefined) ?? existing.replyMessage;
+      if (dmEnabled && !dmMessage) throw new Error("dm_message is required when the DM action is on");
+      if (replyEnabled && !replyMessage) throw new Error("reply_message is required when the comment-reply action is on");
+      if (!dmEnabled && !replyEnabled) throw new Error("Turn on at least one action (DM or comment reply)");
+
+      const updated = await prisma.autoReplyRule.update({ where: { id: ruleId }, data });
+      return ok(updated);
+    }
+
+    case "delete_auto_reply_rule": {
+      const ruleId = args.rule_id as string;
+      const existing = await prisma.autoReplyRule.findUnique({ where: { id: ruleId }, include: { account: true } });
+      if (!existing || existing.account.workspaceId !== workspaceId) throw new Error("Rule not found");
+      await prisma.autoReplyRule.delete({ where: { id: ruleId } });
+      return ok({ ok: true, deleted: ruleId });
     }
 
     default:
