@@ -356,6 +356,9 @@ export function LandingFooter() {
             <a href="https://startupfa.me/s/posthive?utm_source=posthive.co" target="_blank" rel="noopener noreferrer">
               <img src="https://startupfa.me/badges/featured-badge-small.webp" alt="Posthive - Featured on Startup Fame" style={{ height: 28, width: "auto", display: "block" }} />
             </a>
+            <a href="https://www.tinyshelf.co" title="Featured on TinyShelf">
+              <img src="https://www.tinyshelf.co/badge/tinyshelf-badge-dark-f4d1216a.svg" alt="Featured on TinyShelf" width={216} height={64} style={{ height: 28, width: "auto", display: "block" }} />
+            </a>
           </div>
         </div>
       </div>
