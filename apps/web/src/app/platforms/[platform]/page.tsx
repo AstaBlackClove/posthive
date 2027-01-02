@@ -1003,7 +1003,7 @@ export default async function PlatformPage({ params }: { params: Promise<{ platf
       </section>
 
       {platform === "instagram" && (
-        <div className="plat-wrap" style={{ padding: "0 clamp(20px,5vw,72px) 48px" }}>
+        <div className="plat-wrap" style={{ padding: "0 clamp(20px,5vw,72px) 48px", display: "flex", flexDirection: "column", gap: 10, alignItems: "flex-start" }}>
           <Link
             href="/blog/how-to-schedule-instagram-reels"
             style={{
@@ -1014,6 +1014,33 @@ export default async function PlatformPage({ params }: { params: Promise<{ platf
             }}
           >
             📖 Read the full guide: How to Schedule Instagram Reels in 2026 →
+          </Link>
+          <Link
+            href="/blog/automate-short-form-video-reels-tiktok-shorts"
+            style={{
+              display: "inline-flex", alignItems: "center", gap: 8,
+              fontSize: 14, color: accent, textDecoration: "none",
+              border: `1px solid rgba(91,99,211,0.3)`, borderRadius: 8,
+              padding: "10px 18px", background: "rgba(91,99,211,0.05)",
+            }}
+          >
+            📖 Read the guide: Automate Short-Form Video on Reels, TikTok and Shorts →
+          </Link>
+        </div>
+      )}
+
+      {(platform === "tiktok" || platform === "youtube") && (
+        <div className="plat-wrap" style={{ padding: "0 clamp(20px,5vw,72px) 48px" }}>
+          <Link
+            href="/blog/automate-short-form-video-reels-tiktok-shorts"
+            style={{
+              display: "inline-flex", alignItems: "center", gap: 8,
+              fontSize: 14, color: accent, textDecoration: "none",
+              border: `1px solid rgba(91,99,211,0.3)`, borderRadius: 8,
+              padding: "10px 18px", background: "rgba(91,99,211,0.05)",
+            }}
+          >
+            📖 Read the guide: Automate Short-Form Video on Reels, TikTok and Shorts →
           </Link>
         </div>
       )}

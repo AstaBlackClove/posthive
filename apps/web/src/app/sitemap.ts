@@ -42,6 +42,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/blog/introducing-posthive`,                      lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${base}/blog/best-social-media-scheduler`,               lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/blog/how-to-schedule-instagram-reels`,           lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${base}/blog/automate-short-form-video-reels-tiktok-shorts`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/blog/canva-social-media-scheduler-alternative`,  lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/blog/buffer-alternative-open-source`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/blog/hootsuite-alternative`,                        lastModified: now, changeFrequency: "monthly", priority: 0.8 },

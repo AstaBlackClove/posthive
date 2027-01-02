@@ -2599,7 +2599,7 @@ export default async function FeaturePage({
 
       {/* ── FAQ ── */}
       {slug === "instagram-reels-scheduler" && (
-        <div className="feat-wrap" style={{ padding: "0 clamp(20px,5vw,72px) 48px" }}>
+        <div className="feat-wrap" style={{ padding: "0 clamp(20px,5vw,72px) 48px", display: "flex", flexDirection: "column", gap: 10, alignItems: "flex-start" }}>
           <a
             href="/blog/how-to-schedule-instagram-reels"
             style={{
@@ -2610,6 +2610,33 @@ export default async function FeaturePage({
             }}
           >
             📖 Read the full guide: How to Schedule Instagram Reels in 2026 →
+          </a>
+          <a
+            href="/blog/automate-short-form-video-reels-tiktok-shorts"
+            style={{
+              display: "inline-flex", alignItems: "center", gap: 8,
+              fontSize: 14, color: accent, textDecoration: "none",
+              border: `1px solid ${accent}33`, borderRadius: 8,
+              padding: "10px 18px", background: `${accent}0d`,
+            }}
+          >
+            📖 Read the guide: Automate Short-Form Video on Reels, TikTok and Shorts →
+          </a>
+        </div>
+      )}
+
+      {slug === "multi-platform-posting" && (
+        <div className="feat-wrap" style={{ padding: "0 clamp(20px,5vw,72px) 48px" }}>
+          <a
+            href="/blog/automate-short-form-video-reels-tiktok-shorts"
+            style={{
+              display: "inline-flex", alignItems: "center", gap: 8,
+              fontSize: 14, color: accent, textDecoration: "none",
+              border: `1px solid ${accent}33`, borderRadius: 8,
+              padding: "10px 18px", background: `${accent}0d`,
+            }}
+          >
+            📖 Read the guide: Automate Short-Form Video on Reels, TikTok and Shorts →
           </a>
         </div>
       )}

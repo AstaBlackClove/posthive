@@ -5,6 +5,14 @@ import Link from "next/link";
 
 const POSTS = [
   {
+    slug: "automate-short-form-video-reels-tiktok-shorts",
+    title: "How to Automate Short-Form Video on Instagram Reels, TikTok and YouTube Shorts",
+    date: "January 2, 2027",
+    readTime: "11 min read",
+    category: "Guide",
+    excerpt: "Official platform limits for Reels, TikTok and YouTube Shorts side by side, what a scheduling tool can and cannot automate, and why scheduled videos fail to publish.",
+  },
+  {
     slug: "postiz-alternative-open-source",
     title: "The Best Postiz Alternative in 2026 (Open Source, Lower Price)",
     date: "November 29, 2026",
