@@ -38,6 +38,7 @@ const COMPARISON = [
   { feature: "Content Library + RSS",   trial: "—",       creator: "1,000 items",        pro: "20,000 items",        team: "100,000 items" },
   { feature: "Media Library",           trial: "500 MB, 50 assets", creator: "1 GB, 500 assets", pro: "5 GB, 5,000 assets", team: "10 GB, 20,000 assets" },
   { feature: "X/Twitter posting",       trial: "—",       creator: "—",        pro: "100/mo",   team: "100/mo" },
+  { feature: "Instagram comment-keyword auto-DM", trial: "—", creator: "—",    pro: "✓",        team: "✓" },
   { feature: "API access & MCP",        trial: "—",       creator: "—",        pro: "✓",        team: "✓" },
   { feature: "Webhook outbound",        trial: "—",       creator: "—",        pro: "✓",        team: "✓" },
 ];

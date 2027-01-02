@@ -96,55 +96,72 @@ const landingFaqSchema = {
 const FEATURE_INDEX = [
   {
     icon: () => <ChatIcon />,
+    color: "#d4a83c",
     title: "First comment automation",
     href: "/features/first-comment",
     tag: "RARE",
     body: "The reply fires the second your post lands, on every platform, not just Instagram.",
   },
   {
+    icon: () => <SendDmIcon />,
+    color: "#e86b6b",
+    title: "Comment-keyword auto-DM",
+    href: "/features/comment-keyword-auto-dm",
+    tag: "NEW",
+    body: "Someone comments the keyword, Posthive DMs them and/or replies automatically.",
+  },
+  {
     icon: () => <LayersIcon />,
+    color: "#8b91e8",
     title: "Multi-platform posting",
     href: "/features/multi-platform-posting",
     body: "Draft once and ship to all 17 networks in a single click.",
   },
   {
     icon: () => <PlayIcon />,
+    color: "#e86b6b",
     title: "Reels & Stories scheduling",
     href: "/features/instagram-reels-scheduler",
     body: "Full Instagram media support, plus YouTube Shorts with native previews.",
   },
   {
     icon: () => <CalGridIcon />,
+    color: "#5cb88a",
     title: "Drag-to-reschedule calendar",
     href: "/features/drag-to-reschedule",
     body: "See the whole week at a glance. Drag any post to a new slot.",
   },
   {
     icon: () => <PenIcon />,
+    color: "#a07ee0",
     title: "Per-platform overrides",
     href: "/features/per-platform-overrides",
     body: "Tweak copy and media per network without leaving the composer.",
   },
   {
     icon: () => <ServerIcon />,
+    color: "#5b63d3",
     title: "Reliable scheduling",
     href: "/features/multi-platform-posting",
     body: "Posts fire on the exact second. Queue-backed, with automatic retries.",
   },
   {
     icon: () => <CsvIcon />,
+    color: "#3db8c8",
     title: "Bulk CSV scheduling",
     href: "/features/bulk-csv-scheduling",
     body: "Upload a spreadsheet and schedule hundreds of posts at once.",
   },
   {
     icon: () => <RssIcon />,
+    color: "#f5a623",
     title: "Content Library & RSS",
     href: "/docs#content-library",
     body: "Drip an evergreen queue, or auto-post new articles from an RSS feed.",
   },
   {
     icon: () => <McpIcon />,
+    color: "#8b91e8",
     title: "Give your agents hands",
     href: "/docs#mcp-overview",
     tag: "MCP",
@@ -152,18 +169,21 @@ const FEATURE_INDEX = [
   },
   {
     icon: () => <RepeatIcon />,
+    color: "#5cb88a",
     title: "Repeat post scheduling",
     href: "/docs#repeat-posts",
     body: "Repeat daily, weekly or monthly. Each run schedules the next one.",
   },
   {
     icon: () => <SparklesIcon />,
+    color: "#a07ee0",
     title: "AI caption assist",
     href: "/features/ai-caption-assist",
     body: "Fix grammar, shorten, expand or rephrase a caption in one click.",
   },
   {
     icon: () => <MediaIcon />,
+    color: "#3db8c8",
     title: "Media Library",
     href: "/media",
     body: "Reuse images and video across posts. Import straight from Google Drive.",
@@ -175,39 +195,54 @@ const FEATURE_INDEX = [
 const FEATURE_BENTO = [
   {
     label: "CALENDAR",
+    labelColor: "#5cb88a",
     title: "Drag to reschedule. Instantly.",
     desc: "See the whole pipeline on a month, week, or day calendar. Drag any post to a new slot and the job is rescheduled server-side in real time.",
     visual: () => <DragCalendarMockup />,
   },
   {
     label: "MULTI-PLATFORM",
+    labelColor: "#8b91e8",
     title: "Write once, post everywhere",
     desc: "Compose in a single editor and publish to every connected account at once. Each platform renders its own preview, limits and link handling.",
     visual: () => <ComposeTypingMockup />,
   },
   {
     label: "INSTAGRAM",
+    labelColor: "#e86b6b",
+    full: true,
     title: "Reels, Stories and Carousels",
     desc: "Full Instagram media support baked in. Schedule a Reel, a Story, or a carousel of up to 10 slides from the same composer.",
     visual: () => <InstagramMediaMockup />,
   },
   {
     label: "FIRST COMMENT",
+    labelColor: "#d4a83c",
     title: "First comment, on every platform",
     desc: "Posthive fires the reply the second your post goes live on Bluesky, Threads, Mastodon and LinkedIn too. Hashtag stacks and links, without cluttering the main copy.",
     visual: () => <FirstCommentMockup />,
   },
   {
     label: "PER-PLATFORM",
+    labelColor: "#a07ee0",
     title: "Tailor every post per account",
     desc: "One base post, multiple voices. Override the caption and first comment per connected account so each audience gets the right take.",
     visual: () => <PerPlatformMockup />,
   },
   {
     label: "BULK CSV",
+    labelColor: "#3db8c8",
     title: "Schedule hundreds from a CSV",
     desc: "Upload a spreadsheet and Posthive schedules every row. Mix platforms per row, attach images, and exclude networks from a single file.",
     visual: () => <BulkCsvMockup />,
+  },
+  {
+    label: "AUTO-DM",
+    labelColor: "#e86b6b",
+    badge: "Pro & Team",
+    title: "A comment becomes a DM",
+    desc: "Set a keyword on an Instagram post or your whole account. When someone comments it, Posthive sends them a DM and/or replies to the comment automatically.",
+    visual: () => <AutoDmBentoMockup />,
   },
 ];
 
@@ -1334,9 +1369,30 @@ export default function RootPage() {
 
             <div className="ph-bento-grid">
               {FEATURE_BENTO.map((f) => (
-                <div key={f.label} className="ph-bento-card scroll-hidden">
+                <div
+                  key={f.label}
+                  className={`ph-bento-card scroll-hidden${"full" in f && f.full ? " ph-bento-card--full" : ""}`}
+                >
                   <div className="ph-bento-copy">
-                    <span className="ph-bento-label mono">{f.label}</span>
+                    <span className="ph-bento-label mono" style={{ color: f.labelColor }}>{f.label}</span>
+                    {"badge" in f && f.badge && (
+                      <span
+                        className="mono"
+                        style={{
+                          marginLeft: 8,
+                          fontSize: 10,
+                          fontWeight: 700,
+                          color: "#9ba2ee",
+                          background: "rgba(91,99,211,.15)",
+                          border: "1px solid rgba(91,99,211,.3)",
+                          borderRadius: 5,
+                          padding: "2px 7px",
+                          letterSpacing: ".04em",
+                        }}
+                      >
+                        {f.badge}
+                      </span>
+                    )}
                     <h3 className="ph-bento-title">{f.title}</h3>
                     <p className="ph-bento-desc">{f.desc}</p>
                   </div>
@@ -1356,6 +1412,8 @@ export default function RootPage() {
               overflow: hidden; transition: border-color .2s, transform .2s;
             }
             .ph-bento-card:hover { border-color: #2e2e38; transform: translateY(-2px); }
+            .ph-bento-card--full { grid-column: 1 / -1; }
+            .ph-bento-card--full .ph-bento-visual { height: 340px; }
             .ph-bento-copy { margin-bottom: 22px; }
             .ph-bento-label {
               font-size: 11px; letter-spacing: .14em; color: #8b91e8; font-weight: 600;
@@ -1418,10 +1476,19 @@ export default function RootPage() {
           </div>
 
           <div className="ph-feat-grid">
-            {FEATURE_INDEX.map(({ icon, title, href, body, tag }) => (
+            {FEATURE_INDEX.map(({ icon, title, href, body, tag, color }) => (
               <Link key={title} href={href} className="ph-feat-card">
                 <span className="ph-feat-top">
-                  <span className="ph-feat-icon">{icon()}</span>
+                  <span
+                    className="ph-feat-icon"
+                    style={{
+                      color,
+                      background: `${color}2e`,
+                      borderColor: `${color}4d`,
+                    }}
+                  >
+                    {icon()}
+                  </span>
                   {tag && <span className="ph-feat-tag">{tag}</span>}
                   <svg
                     className="ph-feat-arrow"
@@ -1456,6 +1523,9 @@ export default function RootPage() {
             .ph-feat-card:hover {
               border-color: #32324a; background: #13131b; transform: translateY(-2px);
             }
+            /* Odd count (13 cards, 3 columns) leaves the last card alone in its row --
+               span it full width instead of a dead empty gap beside it. */
+            .ph-feat-card:last-child { grid-column: 1 / -1; }
             .ph-feat-top {
               display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
             }
@@ -3202,6 +3272,155 @@ function PerPlatformMockup() {
   );
 }
 
+function AutoDmBentoMockup() {
+  const DM = "Hey! Here's the link you asked about 👇 posthive.co";
+  const [phase, setPhase] = useState<
+    "comment" | "match" | "typing" | "done" | "reset"
+  >("comment");
+  const [typed, setTyped] = useState("");
+
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout>;
+    if (phase === "comment") {
+      t = setTimeout(() => setPhase("match"), 1400);
+    } else if (phase === "match") {
+      t = setTimeout(() => setPhase("typing"), 700);
+    } else if (phase === "typing") {
+      if (typed.length < DM.length) {
+        t = setTimeout(() => setTyped(DM.slice(0, typed.length + 1)), 26);
+      } else {
+        t = setTimeout(() => setPhase("done"), 400);
+      }
+    } else if (phase === "done") {
+      t = setTimeout(() => setPhase("reset"), 2600);
+    } else {
+      t = setTimeout(() => {
+        setTyped("");
+        setPhase("comment");
+      }, 400);
+    }
+    return () => clearTimeout(t);
+  }, [phase, typed]);
+
+  const matched = phase === "match" || phase === "typing" || phase === "done" || phase === "reset";
+  const showDm = phase === "typing" || phase === "done" || phase === "reset";
+  const isDone = phase === "done" || phase === "reset";
+
+  return (
+    <div
+      className="feature-visual"
+      style={{
+        background: "#111111",
+        border: "1px solid #1e1e1e",
+        borderRadius: 16,
+        padding: 28,
+        direction: "ltr",
+      }}
+    >
+      {/* The comment */}
+      <div style={{ display: "flex", gap: 12, marginBottom: 20 }}>
+        <div
+          style={{
+            width: 32,
+            height: 32,
+            borderRadius: "50%",
+            background: "linear-gradient(135deg,#e86b6b,#f5a623)",
+            flexShrink: 0,
+          }}
+        />
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 6, color: "#ededed" }}>
+            visitor_27 <span style={{ fontWeight: 400, color: "#888" }}>· just now</span>
+          </div>
+          <div style={{ fontSize: 13, color: "#bbb", lineHeight: 1.6 }}>
+            Comment{" "}
+            <span
+              style={{
+                color: matched ? "#e86b6b" : "#bbb",
+                fontWeight: 700,
+                background: matched ? "rgba(232,107,107,.15)" : "transparent",
+                borderRadius: 4,
+                padding: matched ? "1px 5px" : 0,
+                transition: "all .3s ease",
+              }}
+            >
+              LINK
+            </span>{" "}
+            and I&apos;ll send it 👀
+          </div>
+        </div>
+      </div>
+
+      {/* DM sent — slides in */}
+      <div
+        style={{
+          display: "flex",
+          gap: 12,
+          opacity: showDm ? 1 : 0,
+          transform: showDm ? "translateY(0)" : "translateY(8px)",
+          transition: "opacity .3s ease, transform .3s ease",
+        }}
+      >
+        <div
+          style={{
+            width: 28,
+            height: 28,
+            borderRadius: "50%",
+            background: "linear-gradient(135deg,#5b63d3,#9ba2ee)",
+            flexShrink: 0,
+          }}
+        />
+        <div
+          style={{
+            flex: 1,
+            background: "rgba(91,99,211,.07)",
+            border: "1px solid rgba(91,99,211,.2)",
+            borderRadius: 10,
+            padding: "10px 14px",
+          }}
+        >
+          <div
+            className="mono"
+            style={{
+              fontSize: 11,
+              color: "#8b91e8",
+              fontWeight: 600,
+              marginBottom: 6,
+              letterSpacing: ".04em",
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+            }}
+          >
+            AUTO-DM · SENT
+            {isDone && (
+              <span style={{ color: "#4ade80", fontWeight: 400, fontSize: 10 }}>
+                ✓ delivered
+              </span>
+            )}
+          </div>
+          <div style={{ fontSize: 12, color: "#aaa", lineHeight: 1.6, minHeight: 18, wordBreak: "break-word" }}>
+            {typed}
+            {phase === "typing" && (
+              <span
+                style={{
+                  display: "inline-block",
+                  width: 1.5,
+                  height: 11,
+                  background: "#5b63d3",
+                  verticalAlign: "middle",
+                  marginLeft: 1,
+                  animation: "ph-blink .75s step-end infinite",
+                }}
+              />
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function FirstCommentMockup() {
   const COMMENT = "#buildinpublic #saas #indiedev #productivity #scheduling";
   const [phase, setPhase] = useState<
@@ -4319,6 +4538,14 @@ function ChatIcon() {
       strokeWidth="1.7"
     >
       <path d="M21 11.5a8 8 0 0 1-11.5 7.2L4 20l1.3-4.8A8 8 0 1 1 21 11.5z" />
+    </svg>
+  );
+}
+function SendDmIcon() {
+  return (
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+      <path d="M22 2 11 13" />
+      <path d="M22 2 15 22l-4-9-9-4 20-7z" />
     </svg>
   );
 }

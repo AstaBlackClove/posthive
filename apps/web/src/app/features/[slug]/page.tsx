@@ -561,6 +561,72 @@ const FEATURES: Record<string, FeatureData> = {
       },
     ],
   },
+  "comment-keyword-auto-dm": {
+    title: "Comment-keyword auto-DM",
+    badge: "Instagram",
+    badgeColor: "#e86b6b",
+    badgeBg: "rgba(225,100,100,.15)",
+    headline: "A comment becomes a DM. Automatically.",
+    subheadline:
+      "Set a keyword on an Instagram post or your whole account. When someone comments it, Posthive sends them a private DM and/or replies to the comment - no manual watching required.",
+    image: "",
+    imageAlt: "",
+    why: [
+      {
+        title: "Turn engagement into conversation",
+        desc: "\"Comment LINK and I'll DM you\" is one of the most-used growth tactics on Instagram. Posthive runs it for you instead of you checking comments all day.",
+      },
+      {
+        title: "Scope it to one post or the whole account",
+        desc: "Point a rule at a single Reel for a launch, or leave it account-wide so every post can trigger the same keyword.",
+      },
+      {
+        title: "DM, comment reply, or both",
+        desc: "Send a private DM, post a public reply to the comment, or both at once - your call per rule.",
+      },
+    ],
+    how: [
+      {
+        n: "01",
+        title: "Connect Instagram and open Automations",
+        desc: "Link your Instagram Business or Creator account, then open the Auto-DM rules page for that account.",
+      },
+      {
+        n: "02",
+        title: "Set a keyword and a message",
+        desc: "Type the keyword to match (case-insensitive), write the DM and/or the public reply, and optionally scope it to one recent post.",
+      },
+      {
+        n: "03",
+        title: "Posthive watches the webhook",
+        desc: "Every new comment on that account is checked against your rules. A match fires the DM and/or reply within seconds, once per commenter per cooldown window.",
+      },
+    ],
+    usecases: [
+      "Creators running \"comment X for the link\" growth posts",
+      "Coaches delivering a lead magnet the moment someone asks for it in a comment",
+      "Brands auto-replying to a giveaway keyword on a launch Reel",
+      "Anyone who wants consistent comment follow-up without watching notifications",
+    ],
+    faq: [
+      {
+        q: "How does comment-keyword auto-DM work?",
+        a: "You set a keyword on an Instagram account or a specific post. When a comment's text contains that keyword (case-insensitive), Posthive automatically sends the commenter a DM and/or posts a public reply, based on what you turned on for that rule.",
+      },
+      {
+        q: "Can I scope a rule to just one post?",
+        a: "Yes. When creating a rule, pick one of the account's recent posts to scope it to, or leave it unscoped to match comments on any post from that account.",
+      },
+      {
+        q: "Does this require a special Instagram permission?",
+        a: "Yes - Meta's instagram_business_manage_messages permission, which is reviewed by Meta before it works for accounts outside the app's own admins/testers. Posthive requests this alongside the permissions it already uses for publishing and comments.",
+      },
+      {
+        q: "What stops the same commenter from getting spammed?",
+        a: "A per-rule, per-commenter cooldown - if the same person triggers the same rule again shortly after, Posthive skips the repeat send instead of DMing them every time.",
+      },
+    ],
+  },
 };
 
 // ── Inline mockup components ───────────────────────────────────────────────
@@ -1694,6 +1760,45 @@ function SelfHostMockup() {
   );
 }
 
+function AutoDmMockup() {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 440, width: "100%" }}>
+      {/* The comment */}
+      <div style={{ background: "#111", border: "1px solid #1e1e1e", borderRadius: 16, padding: 20 }}>
+        <div style={{ display: "flex", gap: 12, marginBottom: 4 }}>
+          <div style={{ width: 30, height: 30, borderRadius: "50%", background: "linear-gradient(135deg,#e86b6b,#f5a623)", flexShrink: 0 }} />
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: 12.5, color: "#ededed" }}>
+              <span style={{ fontWeight: 700 }}>@visitor_27</span>{" "}
+              <span style={{ color: "#bbb" }}>Comment <span style={{ color: "#e86b6b", fontWeight: 700 }}>LINK</span> and I&apos;ll send it 👀</span>
+            </div>
+            <div style={{ fontSize: 10.5, color: "#444", marginTop: 4 }}>2s ago</div>
+          </div>
+        </div>
+      </div>
+      {/* Connector */}
+      <div style={{ display: "flex", alignItems: "center", gap: 8, paddingLeft: 14 }}>
+        <div style={{ width: 2, height: 22, background: "#1e1e1e" }} />
+        <span style={{ fontSize: 10.5, color: "#555" }}>keyword matched &quot;LINK&quot;</span>
+      </div>
+      {/* The DM sent */}
+      <div style={{ background: "#0e0e0e", border: "1px solid #e86b6b33", borderRadius: 16, padding: 20 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+          <span style={{ fontSize: 10, fontWeight: 700, color: "#e86b6b", letterSpacing: ".08em", textTransform: "uppercase" }}>Auto-DM sent</span>
+          <span style={{ fontSize: 10, background: "rgba(74,222,128,.1)", color: "#4ade80", border: "1px solid #4ade8044", borderRadius: 6, padding: "3px 8px" }}>✓ Delivered</span>
+        </div>
+        <div style={{ fontSize: 13, color: "#bbb", lineHeight: 1.65, background: "#0d0d0d", borderRadius: 10, padding: "12px 14px" }}>
+          Hey! Here&apos;s the link you asked about 👇 <span style={{ color: "#5b63d3" }}>posthive.co</span>
+        </div>
+      </div>
+      {/* Rule summary */}
+      <div style={{ background: "#0d0d0d", border: "1px dashed #2a2a2a", borderRadius: 10, padding: "10px 14px", fontSize: 11, color: "#555", textAlign: "center" }}>
+        Rule: keyword &quot;LINK&quot; · this post only · DM + comment reply on
+      </div>
+    </div>
+  );
+}
+
 // ── Layout variants ────────────────────────────────────────────────────────
 
 type Layout = "split-right" | "split-left" | "center";
@@ -1707,6 +1812,7 @@ const LAYOUT_MAP: Record<string, Layout> = {
   "bulk-csv-scheduling": "center",
   "self-hostable": "center",
   "ai-caption-assist": "split-right",
+  "comment-keyword-auto-dm": "split-right",
 };
 
 function getMockup(slug: string) {
@@ -1727,6 +1833,8 @@ function getMockup(slug: string) {
       return <SelfHostMockup />;
     case "ai-caption-assist":
       return <AiCaptionMockup />;
+    case "comment-keyword-auto-dm":
+      return <AutoDmMockup />;
     default:
       return null;
   }
@@ -1829,6 +1937,18 @@ const SLUG_OVERRIDES: Record<
       "open source social media tool",
       "self-host Buffer alternative",
       "AGPL social media scheduler",
+    ],
+  },
+  "comment-keyword-auto-dm": {
+    title: "Instagram Comment-Keyword Auto-DM | Posthive",
+    description:
+      "Set a keyword and Posthive automatically DMs anyone who comments it on your Instagram post, plus an optional public reply. Scope to one post or your whole account.",
+    keywords: [
+      "Instagram comment to DM automation",
+      "auto DM on comment Instagram",
+      "comment keyword DM",
+      "Instagram comment automation",
+      "send DM when someone comments",
     ],
   },
 };
