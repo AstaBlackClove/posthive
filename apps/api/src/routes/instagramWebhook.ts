@@ -10,6 +10,12 @@ const redis = new Redis(process.env.REDIS_URL!, { lazyConnect: true });
 // that with margin so a retried delivery can't double-fire a rule.
 const DEDUP_TTL_SECONDS = 3 * 24 * 60 * 60;
 
+// Same commenter re-triggering a rule repeatedly (spam, or just excited
+// re-commenting) gets one DM + reply per cooldown window, not one per
+// comment -- each comment has a unique commentId so DEDUP_TTL above doesn't
+// catch this case.
+const USER_COOLDOWN_SECONDS = 15 * 60;
+
 export async function instagramWebhookRoutes(app: FastifyInstance): Promise<void> {
   // GET — Meta's one-time verify handshake when you register the webhook URL.
   app.get("/webhooks/instagram", async (req, reply) => {
@@ -48,8 +54,15 @@ export async function instagramWebhookRoutes(app: FastifyInstance): Promise<void
     reply.status(200).send({ ok: true });
 
     const events = parseCommentEvents(req.body);
-    for (const event of events) {
-      processCommentEvent(event).catch((err) => console.error("[ig-webhook] event processing failed:", err));
+    // Cap concurrency instead of firing every event at once -- one batched
+    // payload from a viral post shouldn't spike DB + decrypt + Graph API
+    // calls all in the same instant.
+    const EVENT_CONCURRENCY = 5;
+    for (let i = 0; i < events.length; i += EVENT_CONCURRENCY) {
+      const batch = events.slice(i, i + EVENT_CONCURRENCY);
+      await Promise.allSettled(
+        batch.map((event) => processCommentEvent(event).catch((err) => console.error("[ig-webhook] event processing failed:", err)))
+      );
     }
   });
 }
@@ -81,6 +94,10 @@ async function processCommentEvent(event: CommentEvent): Promise<void> {
   if (!rule) { console.log(`[ig-webhook] ${event.commentId}: no enabled rule matched ("${event.text}" against ${rules.length} rule(s)) -- skipped`); return; }
 
   console.log(`[ig-webhook] ${event.commentId}: matched rule "${rule.keyword}" (${account.displayName})`);
+
+  const cooledDown = await redis.set(`ig-webhook:cooldown:${rule.id}:${event.fromUserId}`, "1", "EX", USER_COOLDOWN_SECONDS, "NX");
+  if (!cooledDown) { console.log(`[ig-webhook] ${event.commentId}: user ${event.fromUserId} already got this rule's DM/reply recently -- skipped`); return; }
+
   const { accessToken, userId } = getCredentials(account);
 
   if (rule.dmEnabled) {
